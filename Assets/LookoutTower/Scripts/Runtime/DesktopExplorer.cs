@@ -7,15 +7,15 @@ namespace LookoutTower
 {
     /// <summary>
     /// Minimal first-person walker for checking the tower on a desktop before the VR rig exists.
-    /// WASD move, mouse look, Shift sprint, C crouch, E interact, F flashlight,
-    /// T teleport between the ground and the cab, Esc releases the cursor (click to re-capture).
+    /// WASD move, mouse look, Shift sprint, C crouch, E interact or pick up, F use what you're carrying (the flashlight
+    /// switches on and off), G drop it, T teleport between the ground and the cab, Esc releases the cursor (click to
+    /// re-capture).
     /// Ducks automatically under anything lower than standing height (hatch edges, a closed trapdoor).
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class DesktopExplorer : MonoBehaviour
     {
         public Camera cam;
-        public Light flashlight;
         [Tooltip("Where T teleports you (the cab). Leave empty to disable.")]
         public Transform cabSpawn;
         [Tooltip("Allow the T teleport between where you started and the cab. Off in the escape room (it skips the hatch lock).")]
@@ -27,6 +27,8 @@ namespace LookoutTower
         public float lookSensitivity = 0.1f;
         public float gravity = -15f;
         public float interactDistance = 2.6f;
+        [Tooltip("How hard G tosses what you're carrying, on top of your own speed.")]
+        public float dropSpeed = 0.8f;
         public float standHeight = 1.8f;
         public float crouchHeight = 1.15f;
         [Tooltip("Lowest the body will squash down to when ducking under something automatically.")]
@@ -39,6 +41,8 @@ namespace LookoutTower
         Vector3 _groundSpawn;
         Quaternion _groundRot;
         IInteractable _focus;
+        /// <summary>What the player is carrying (picked up with E), or null.</summary>
+        public Pickup Held { get; private set; }
         string _toast;
         float _toastUntil;
         readonly RaycastHit[] _headHits = new RaycastHit[16];
@@ -77,7 +81,7 @@ namespace LookoutTower
             cam.transform.localEulerAngles = new Vector3(_pitch, 0f, 0f);
 
             Vector2 mv = MoveInput();
-            float spd = _crouch ? crouchSpeed : (Held(Key.LeftShift) ? sprintSpeed : walkSpeed);
+            float spd = _crouch ? crouchSpeed : (IsDown(Key.LeftShift) ? sprintSpeed : walkSpeed);
             Vector3 move = (transform.right * mv.x + transform.forward * mv.y) * spd;
             if (_cc.isGrounded && _vy < 0f) _vy = -2f;
             _vy += gravity * Time.deltaTime;
@@ -90,7 +94,9 @@ namespace LookoutTower
                 _focus.Interact();
                 if (_focus is HingedOpenable h && h.locked) Toast($"The {h.displayName} won't budge.");
             }
-            if (Pressed(Key.F) && flashlight != null) flashlight.enabled = !flashlight.enabled;
+            if (Held != null && !Held.IsHeld) Held = null;     // something else took it
+            if (Pressed(Key.F) && Held != null) Held.Use();
+            if (Pressed(Key.G) && Held != null) Drop();
             if (Pressed(Key.T) && allowCabTeleport && cabSpawn != null) TeleportToggle();
         }
 
@@ -128,7 +134,41 @@ namespace LookoutTower
                 if (c == _cc || c.transform.IsChildOf(transform)) continue;
                 if (_focusHits[i].distance < best) { best = _focusHits[i].distance; nearest = c; }
             }
-            if (nearest != null) _focus = nearest.GetComponentInParent<IInteractable>();
+            if (nearest == null) return;
+            var target = nearest.GetComponentInParent<IInteractable>();
+            // an empty prompt means there's nothing to do with it right now (e.g. an empty charger, hands empty)
+            if (target != null && !string.IsNullOrEmpty(target.Prompt)) _focus = target;
+        }
+
+        /// <summary>Carry <paramref name="item"/> in front of the camera, dropping whatever was carried before.</summary>
+        public void Hold(Pickup item)
+        {
+            if (item == null || item == Held) return;
+            if (Held != null) Drop();
+            item.AttachTo(cam.transform);
+            Held = item;
+        }
+
+        /// <summary>Drop what's carried: it falls from where it's held, with a small toss forward.</summary>
+        public void Drop()
+        {
+            if (Held == null) return;
+            // don't let go of it on the far side of a wall or window the carried item is poking through
+            Vector3 eye = cam.transform.position;
+            Vector3 to = Held.transform.position - eye;
+            Vector3 at = Held.transform.position;
+            if (Physics.SphereCast(eye, 0.04f, to.normalized, out var hit, to.magnitude, ~0, QueryTriggerInteraction.Ignore))
+                at = eye + to.normalized * Mathf.Max(0f, hit.distance - 0.02f);
+            LetGo(at, Held.transform.rotation, _cc.velocity + cam.transform.forward * dropSpeed);
+        }
+
+        /// <summary>Let go of what's carried at a pose (e.g. a charger putting it in its cradle).</summary>
+        public void LetGo(Vector3 position, Quaternion rotation, Vector3 velocity = default)
+        {
+            if (Held == null) return;
+            var item = Held;
+            Held = null;
+            item.Detach(position, rotation, velocity);
         }
 
         /// <summary>
@@ -172,7 +212,7 @@ namespace LookoutTower
             _vy = 0f;
         }
 
-        void Toast(string msg)
+        public void Toast(string msg)
         {
             _toast = msg;
             _toastUntil = Time.time + 2f;
@@ -197,12 +237,17 @@ namespace LookoutTower
                 GUI.Label(new Rect(cx - 200f, cy + 18f, 400f, 24f), $"[E] {_focus.Prompt}", style);
             if (Time.time < _toastUntil)
                 GUI.Label(new Rect(cx - 200f, cy + 42f, 400f, 24f), _toast, style);
+            if (Held != null)
+            {
+                string hint = string.IsNullOrEmpty(Held.useHint) ? "" : $"[F] {Held.useHint}    ";
+                GUI.Label(new Rect(cx - 250f, Screen.height - 48f, 500f, 24f), $"{hint}[G] Drop {Held.displayName}", style);
+            }
             if (Cursor.lockState != CursorLockMode.Locked)
-                GUI.Label(new Rect(cx - 220f, cy - 40f, 440f, 24f), "Click to look around  ·  WASD  E  F  C  T", style);
+                GUI.Label(new Rect(cx - 220f, cy - 40f, 440f, 24f), "Click to look around  ·  WASD  E  F  G  C  T", style);
         }
 
         // ------------------------------------------------------------------ input (new Input System, legacy fallback)
-        enum Key { Escape, C, E, F, T, LeftShift }
+        enum Key { Escape, C, E, F, G, T, LeftShift }
 
 #if ENABLE_INPUT_SYSTEM
         static UnityEngine.InputSystem.Key Map(Key k)
@@ -213,13 +258,14 @@ namespace LookoutTower
                 case Key.C: return UnityEngine.InputSystem.Key.C;
                 case Key.E: return UnityEngine.InputSystem.Key.E;
                 case Key.F: return UnityEngine.InputSystem.Key.F;
+                case Key.G: return UnityEngine.InputSystem.Key.G;
                 case Key.T: return UnityEngine.InputSystem.Key.T;
                 default: return UnityEngine.InputSystem.Key.LeftShift;
             }
         }
 
         static bool Pressed(Key k) => Keyboard.current != null && Keyboard.current[Map(k)].wasPressedThisFrame;
-        static bool Held(Key k) => Keyboard.current != null && Keyboard.current[Map(k)].isPressed;
+        static bool IsDown(Key k) => Keyboard.current != null && Keyboard.current[Map(k)].isPressed;
         static bool ClickedLeft() => Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
         static Vector2 LookDelta() => Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
 
@@ -240,13 +286,14 @@ namespace LookoutTower
                 case Key.C: return KeyCode.C;
                 case Key.E: return KeyCode.E;
                 case Key.F: return KeyCode.F;
+                case Key.G: return KeyCode.G;
                 case Key.T: return KeyCode.T;
                 default: return KeyCode.LeftShift;
             }
         }
 
         static bool Pressed(Key k) => Input.GetKeyDown(Map(k));
-        static bool Held(Key k) => Input.GetKey(Map(k));
+        static bool IsDown(Key k) => Input.GetKey(Map(k));
         static bool ClickedLeft() => Input.GetMouseButtonDown(0);
         static Vector2 LookDelta() => new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 10f;
 
