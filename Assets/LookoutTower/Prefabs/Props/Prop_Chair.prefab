@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7586558898257761472}
   - component: {fileID: 4678119975990867550}
+  - component: {fileID: 6958029852226116550}
   m_Layer: 0
   m_Name: Prop_Chair
   m_TagString: Untagged
@@ -52,8 +53,29 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.42999983, y: 0.9200001, z: 0.43}
-  m_Center: {x: 0, y: 0.45999908, z: -0.000000014901161}
+  m_Size: {x: 0.42999983, y: 0.50000095, z: 0.43}
+  m_Center: {x: 0, y: 0.24999952, z: -0.000000014901161}
+--- !u!65 &6958029852226116550
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 474035463445350032}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.036000013, y: 0.42000008, z: 0.416}
+  m_Center: {x: -0.18999994, y: 0.71000004, z: 0.000000014901161}
 --- !u!1 &3893258891191954881
 GameObject:
   m_ObjectHideFlags: 0

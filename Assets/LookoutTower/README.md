@@ -24,6 +24,8 @@ Edit the prefabs and scene directly instead.
 | `Audio/` | CC0 recordings from BigSoundBank (credits in `Audio/CREDITS.md`). Wind, owl, creaks, doors, windows, the fire finder's ratchet and the radio static are still used. The clock tick, heartbeat, alarm clock and paper rustle belonged to the timer and notes; they're unused now and kept for the horror game. |
 | `Settings/` | Terrain data and layers, lighting settings, the post-processing profile |
 
+The radio task built on top of this lives in [`Assets/Game`](../Game/README.md). It uses the scene's VR rig for grabbing and poking.
+
 ## Walk around (desktop)
 
 Open the scene and press Play. The player starts in the cab (`Markers/CabSpawn`).
