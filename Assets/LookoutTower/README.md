@@ -17,7 +17,7 @@ Edit the prefabs and scene directly instead.
 | Path | What it is |
 |---|---|
 | `Scenes/LookoutTower_ForestClearing.unity` | Night scene: 200 m terrain, ~380 trees, deadfall, path to the tower, moonlight, fog, night sky with drifting clouds, snow, post-processing, ambience, a desktop player. First scene in Build Settings. |
-| `Prefabs/LookoutTower.prefab` | The tower: frame, stairs, cab, roof, openable door/windows/trapdoor, colliders, cab props, reflection probe, `Markers/CabSpawn` and `Markers/CabCentre` |
+| `Prefabs/LookoutTower.prefab` | The tower: frame, stairs, cab, roof, openable door and trapdoor, cab windows (shut for good: the stove task fogs them), colliders, cab props, reflection probe, `Markers/CabSpawn` and `Markers/CabCentre` |
 | `Prefabs/Props/Prop_*.prefab` | Fire finder, cot, wood stove, desk, chair, radio and its table, logbook, binoculars, lantern (flickering light), map board, cupboard, firewood |
 | `Prefabs/Nature/` | 5 pine variants (3 LODs each), 4 conifers from the Conifers [BOTD] pack in `Assets/Forst`, a dead snag, 4 rocks, a stump, a fallen log |
 | `Materials/`, `Textures/`, `Models/`, `Shaders/` | URP Lit materials with generated PBR textures (UVs in metres), the FBX sources, the `NightSkyClouds` sky shader |
@@ -31,8 +31,8 @@ The radio task built on top of this lives in [`Assets/Game`](../Game/README.md).
 Open the scene and press Play. The player starts in the cab (`Markers/CabSpawn`).
 
 - **WASD** walk, **mouse** look, **Shift** sprint, **C** crouch (you also duck automatically under anything low)
-- **E** open/close doors, the trapdoor and windows, turn the fire finder sight, or pick things up (the flashlight on
-  its charger by the radio, or wherever it was dropped). **E** on the charger while carrying the flashlight puts it back.
+- **E** open/close the door and the trapdoor, turn the fire finder sight, or pick things up (the flashlight on its
+  charger by the radio, or wherever it was dropped). **E** on the charger while carrying the flashlight puts it back.
 - **F** uses what you're carrying (switches the flashlight on and off), **G** drops it
 - **Esc** frees the cursor
 - **T** jumps between where you started and the cab (`allowCabTeleport` on `DesktopExplorer`)
@@ -67,7 +67,7 @@ on Play, so Play in the Editor gives the VR rig. Tick `desktopInEditor` on `Play
 
 ## Scripts (`Scripts/Runtime`, namespace `LookoutTower`)
 
-- `HingedOpenable`: every door, window and the trapdoor (`Openables/` in the prefab). `openAngle`, `speed`,
+- `HingedOpenable`: the door, the trapdoor and the stove door (`Openables/` in the prefab). `openAngle`, `speed`,
   `locked`, `startOpen`; `Lock()`, `Unlock()`, `Open()`; `onOpened` / `onClosed` / `onLockedAttempt` events. A swing
   pauses instead of pushing through a player in the way.
   ```csharp

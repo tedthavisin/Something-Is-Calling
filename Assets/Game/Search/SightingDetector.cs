@@ -104,8 +104,8 @@ namespace SomethingIsCalling
                 if (c is CharacterController) continue;
                 if (IsRailing(_hits[i].point)) continue;
                 if (c.GetComponentInParent<RadioHandset>() != null) continue;
-                var openable = c.GetComponentInParent<HingedOpenable>();
-                if (openable != null && openable.displayName == "window") continue;    // glass
+                // cab glass is see-through until it fogs up
+                if (c.GetComponentInParent<CabWindow>() != null && !CabFog.BlocksView) continue;
                 return false;
             }
             return true;

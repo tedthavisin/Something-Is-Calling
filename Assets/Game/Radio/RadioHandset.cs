@@ -7,8 +7,7 @@ namespace SomethingIsCalling
     /// The microphone and the radio's sounds. Lifting the microphone answers; putting it back hangs up.
     /// Desktop: <b>E</b> on the radio. VR: call <see cref="GrabStarted"/> and <see cref="GrabEnded"/> from the grab events.
     /// </summary>
-    [DefaultExecutionOrder(100)]
-    public class RadioHandset : MonoBehaviour, IInteractable
+    public class RadioHandset : HeldItem, IInteractable
     {
         public RadioController radio;
 
@@ -19,10 +18,6 @@ namespace SomethingIsCalling
         [Min(0f)] public float cordSag = 0.12f;
         [Tooltip("Desktop: walking further than this from the radio puts the microphone back.")]
         public float cordReach = 2.2f;
-
-        [Header("Desktop hold, relative to the camera")]
-        public Vector3 holdPosition = new Vector3(0.17f, -0.13f, 0.36f);
-        public Vector3 holdRotation = new Vector3(0f, 18f, 0f);
 
         [Header("Sound")]
         [Tooltip("On the radio's speaker. The voice line and static have their own sources: pooled voices can be stolen.")]
@@ -38,24 +33,22 @@ namespace SomethingIsCalling
 
         Vector3 _restPosition;
         Quaternion _restRotation;
-        Collider _collider;
-        Camera _holder;
         bool _ringing;
-        int _grabs;
         float _nextRing;
         AudioSource _ringVoice;
 
-        public bool IsHeld => _grabs > 0 || _holder != null;
+        protected override Transform Leash => cordJack;
+        protected override float LeashLength => cordReach;
 
         public string Prompt => radio == null ? "Radio"
             : radio.OffHook ? "Hang up the microphone"
             : radio.State == RadioState.Ringing ? "Answer the radio" : "Pick up the microphone";
 
-        void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             _restPosition = transform.localPosition;
             _restRotation = transform.localRotation;
-            _collider = GetComponent<Collider>();
             ShowCaption(null);
         }
 
@@ -69,8 +62,9 @@ namespace SomethingIsCalling
             radio.Resolved += OnResolved;
         }
 
-        void OnDisable()
+        protected override void OnDisable()
         {
+            base.OnDisable();
             if (radio == null) return;
             radio.RingStarted -= OnRingStarted;
             radio.RingStopped -= OnRingStopped;
@@ -83,41 +77,28 @@ namespace SomethingIsCalling
         public void Interact()
         {
             // in VR the microphone is picked up by grabbing it, not by pointing and pulling the trigger
-            if (radio == null || _grabs > 0 || PlayerModeSwitch.VrActive) return;
-            if (_holder != null) { PutBack(); return; }
-            _holder = Camera.main;
-            if (_holder == null) return;
-            if (_collider != null) _collider.enabled = false;   // don't block the interaction ray while held
-            Lift();
+            if (radio == null || HeldInHand || InVr) return;
+            if (HeldOnDesktop) ReleaseDesktop();
+            else HoldOnDesktop();
         }
 
-        public void GrabStarted()
+        protected override void OnTaken()
         {
-            if (radio == null || ++_grabs > 1) return;      // the second hand taking hold changes nothing
-            _holder = null;
-            Lift();
-        }
-
-        public void GrabEnded()
-        {
-            if (_grabs == 0 || --_grabs > 0) return;
-            PutBack();
-        }
-
-        void Lift()
-        {
+            if (radio == null) return;
             Sfx.Play(lift, transform.position, 1f, 8f);
             radio.PickUp();
         }
 
-        void PutBack()
+        protected override void OnReleased()
         {
-            _holder = null;
-            if (_collider != null) _collider.enabled = true;
             Rest();
+            if (radio == null) return;
             Sfx.Play(putBack, transform.position, 1f, 8f);
             radio.HangUp();
         }
+
+        // a released grab always ends up back on the clip
+        protected override void WhileFree() => Rest();
 
         void Rest()
         {
@@ -132,16 +113,9 @@ namespace SomethingIsCalling
             _ringVoice = Sfx.Play(ring, Speaker, 1f, 40f, 1f, 3f);
         }
 
-        void LateUpdate()
+        protected override void LateUpdate()
         {
-            if (_holder != null)
-            {
-                var cam = _holder.transform;
-                transform.SetPositionAndRotation(cam.TransformPoint(holdPosition), cam.rotation * Quaternion.Euler(holdRotation));
-                if (!_holder.isActiveAndEnabled || cordJack != null
-                    && Vector3.Distance(cam.position, cordJack.position) > cordReach) PutBack();
-            }
-            else if (_grabs == 0) Rest();    // a released grab always ends up back on the clip
+            base.LateUpdate();
             DrawCord();
         }
 

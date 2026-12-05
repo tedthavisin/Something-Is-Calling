@@ -13,8 +13,23 @@ namespace SomethingIsCalling
 
         public static void Report(in TaskResult result) => Reported?.Invoke(result);
 
+        /// <summary>
+        /// Gradual insanity from an ongoing condition (e.g. fogged windows), as opposed to one task's result.
+        /// Arguments: source, amount.
+        /// </summary>
+        public static event Action<string, float> InsanityAdded;
+
+        public static void AddInsanity(string source, float amount)
+        {
+            if (amount != 0f) InsanityAdded?.Invoke(source, amount);
+        }
+
         // Clears listeners left over from the last Play session when domain reload is turned off.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() => Reported = null;
+        static void Reset()
+        {
+            Reported = null;
+            InsanityAdded = null;
+        }
     }
 }

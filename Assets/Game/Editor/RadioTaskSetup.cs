@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using static SomethingIsCalling.EditorTools.SetupUtil;
 
 namespace SomethingIsCalling.EditorTools
 {
@@ -20,8 +21,7 @@ namespace SomethingIsCalling.EditorTools
         const string ChairPrefab = "Assets/LookoutTower/Prefabs/Props/Prop_Chair.prefab";
         const string ModelPath = "Assets/Game/Models/RadioParts.fbx";
         const string CallDir = "Assets/Game/Calls";
-        const string MaterialDir = "Assets/Game/Materials";
-        const string RootName = "RadioTask";
+                const string RootName = "RadioTask";
 
         // Positions copied from SourceArt/build_radio.py, in Blender axes (x, y, z up) relative to the radio.
         const float BaseYaw = 4f;
@@ -56,7 +56,7 @@ namespace SomethingIsCalling.EditorTools
             try
             {
                 var body = root.transform.Find("Radio").gameObject;
-                UseModel(body, "RadioBase");
+                UseModel(body, ModelPath, "RadioBase");
                 var bodyBounds = body.GetComponent<MeshFilter>().sharedMesh.bounds;
                 var box = Get<BoxCollider>(root);
                 box.center = bodyBounds.center;
@@ -65,7 +65,7 @@ namespace SomethingIsCalling.EditorTools
                 var mic = Child(root.transform, "Handset");
                 mic.localPosition = Cradle;
                 mic.localRotation = Quaternion.Euler(0f, BaseYaw, 0f);
-                UseModel(mic.gameObject, "RadioHandset");
+                UseModel(mic.gameObject, ModelPath, "RadioHandset");
                 var micBounds = mic.GetComponent<MeshFilter>().sharedMesh.bounds;
                 var micBox = Get<BoxCollider>(mic.gameObject);
                 micBox.center = micBounds.center;
@@ -133,15 +133,6 @@ namespace SomethingIsCalling.EditorTools
             {
                 PrefabUtility.UnloadPrefabContents(root);
             }
-        }
-
-        static void UseModel(GameObject target, string meshName)
-        {
-            var source = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
-            var filter = source.GetComponentsInChildren<MeshFilter>(true).First(f => f.sharedMesh.name == meshName);
-            Get<MeshFilter>(target).sharedMesh = filter.sharedMesh;
-            Get<MeshRenderer>(target).sharedMaterials =
-                filter.GetComponent<MeshRenderer>().sharedMaterials.Select(m => LookoutMaterial(m.name)).ToArray();
         }
 
         // The desk chair came with one box up to the top of its back, which swallowed E on the logbook behind it.
@@ -473,35 +464,6 @@ namespace SomethingIsCalling.EditorTools
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        // ------------------------------------------------------------------ helpers
-        static Transform Child(Transform parent, string name)
-        {
-            var child = parent.Find(name);
-            if (child != null) return child;
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            return go.transform;
-        }
-
-        static T Get<T>(GameObject go) where T : Component
-            => go.TryGetComponent(out T c) ? c : go.AddComponent<T>();
-
-        static TextMesh Label(Transform parent, string name, Material material, float size, Color color)
-        {
-            var go = Child(parent, name).gameObject;
-            var text = Get<TextMesh>(go);
-            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            text.font = font;
-            text.fontSize = 64;
-            text.characterSize = size;
-            text.anchor = TextAnchor.MiddleCenter;
-            text.alignment = TextAlignment.Center;
-            text.color = color;
-            Get<MeshRenderer>(go).sharedMaterial = material;
-            Get<WorldLabel>(go);
-            return text;
-        }
-
         static Material Anomaly(string name, Color color, float flicker)
             => MakeMaterial(name, "SomethingIsCalling/AnomalyUnlit", m =>
             {
@@ -509,33 +471,5 @@ namespace SomethingIsCalling.EditorTools
                 m.SetFloat("_Flicker", flicker);
                 m.enableInstancing = true;
             });
-
-        static Material MakeMaterial(string name, string shader, System.Action<Material> configure)
-        {
-            Folder(MaterialDir);
-            string path = $"{MaterialDir}/{name}.mat";
-            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (material != null) return material;
-            material = new Material(Shader.Find(shader));
-            configure?.Invoke(material);
-            AssetDatabase.CreateAsset(material, path);
-            return material;
-        }
-
-        static void Folder(string path)
-        {
-            if (AssetDatabase.IsValidFolder(path)) return;
-            int slash = path.LastIndexOf('/');
-            AssetDatabase.CreateFolder(path.Substring(0, slash), path.Substring(slash + 1));
-        }
-
-        static Material LookoutMaterial(string name)
-        {
-            var m = AssetDatabase.LoadAssetAtPath<Material>($"Assets/LookoutTower/Materials/{name}.mat");
-            if (m == null) throw new System.InvalidOperationException($"Missing material {name}");
-            return m;
-        }
-
-        static AudioClip Clip(string name) => AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/LookoutTower/Audio/{name}.ogg");
     }
 }

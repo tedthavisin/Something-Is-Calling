@@ -14,8 +14,8 @@ namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
     /// Makes the radio task work with the scene's VR rig (<c>Player (VR Rig)</c>, the XR Interaction Toolkit starter
-    /// rig): the microphone becomes an <see cref="XRGrabInteractable"/> and the logbook buttons can be poked. Run after
-    /// <b>Set Up Radio Task</b>, which rebuilds the buttons. Safe to run again.
+    /// rig): the microphone and the firewood log become <see cref="XRGrabInteractable"/>s and the logbook buttons can be
+    /// poked. Run after the other "Set Up ..." items (<b>Set Up Radio Task</b> rebuilds the buttons). Safe to run again.
     /// </summary>
     public static class RadioVrSetup
     {
@@ -30,8 +30,8 @@ namespace SomethingIsCalling.EditorTools
             if (mode == null || mode.xrRig == null)
                 throw new System.InvalidOperationException("The scene has no VR rig on Player Mode.");
 
-            var handset = Find<RadioHandset>(scene);
-            MakeGrabbable(handset.gameObject, handset.GrabStarted, handset.GrabEnded, false);
+            MakeGrabbable(Find<RadioHandset>(scene));
+            MakeLogGrabbable();
             foreach (var choice in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<LogbookChoice>(true)))
                 MakePokeable(choice);
 
@@ -39,6 +39,26 @@ namespace SomethingIsCalling.EditorTools
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log("[Radio] VR set up.");
+        }
+
+        static void MakeGrabbable(HeldItem item)
+        {
+            if (item != null) MakeGrabbable(item.gameObject, item.GrabStarted, item.GrabEnded, false);
+        }
+
+        /// <summary>The firewood log prefab gets the same grab.</summary>
+        static void MakeLogGrabbable()
+        {
+            var root = PrefabUtility.LoadPrefabContents(StoveTaskSetup.LogPrefabPath);
+            try
+            {
+                MakeGrabbable(root.GetComponent<FirewoodLog>());
+                PrefabUtility.SaveAsPrefabAsset(root, StoveTaskSetup.LogPrefabPath);
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
         }
 
         /// <summary>

@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 6731790719086271818}
   - component: {fileID: 6027402434015223605}
   - component: {fileID: 8710854060480428806}
-  - component: {fileID: 6051673752542905483}
+  - component: {fileID: 6336183312024439509}
   m_Layer: 0
   m_Name: Window_S1
   m_TagString: Untagged
@@ -33,7 +33,8 @@ Transform:
   m_LocalPosition: {x: -1.44, y: 32.896, z: -3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1703596997746883442}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3413088883992455516
@@ -144,7 +145,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &6051673752542905483
+--- !u!114 &6336183312024439509
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -153,58 +154,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 202156610923638083}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 2833607851206395040}
 --- !u!1 &305873434009019397
 GameObject:
   m_ObjectHideFlags: 0
@@ -440,6 +393,96 @@ Transform:
   m_Children: []
   m_Father: {fileID: 5894178057226065025}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &424297027092349961
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8279388038186680450}
+  - component: {fileID: 7205421438334776485}
+  - component: {fileID: 582974354073112006}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8279388038186680450
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424297027092349961}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5837390662428803060}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7205421438334776485
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424297027092349961}
+  m_Mesh: {fileID: 4300000, guid: 8c54c27839314d84c8f97188dbc7c58d, type: 2}
+--- !u!23 &582974354073112006
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 424297027092349961}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &606419277032685161
 GameObject:
   m_ObjectHideFlags: 0
@@ -453,7 +496,7 @@ GameObject:
   - component: {fileID: 5348393945230161220}
   - component: {fileID: 6733008044970265674}
   - component: {fileID: 6199908129039880456}
-  - component: {fileID: 1859181325396972159}
+  - component: {fileID: 1280503570136199796}
   m_Layer: 0
   m_Name: Window_E0
   m_TagString: Untagged
@@ -473,7 +516,8 @@ Transform:
   m_LocalPosition: {x: 3.635, y: 32.896, z: -2.88}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4964812221252059475}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2352762573653085011
@@ -584,7 +628,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &1859181325396972159
+--- !u!114 &1280503570136199796
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -593,58 +637,100 @@ MonoBehaviour:
   m_GameObject: {fileID: 606419277032685161}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: 1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 4394655739082903305}
+--- !u!1 &830834204533409658
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2462588783614449381}
+  - component: {fileID: 4447512482872845136}
+  - component: {fileID: 5716178555726332269}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2462588783614449381
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830834204533409658}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3294560270526119815}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4447512482872845136
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830834204533409658}
+  m_Mesh: {fileID: 4300000, guid: d602f4395b6356e42a156078557f9996, type: 2}
+--- !u!23 &5716178555726332269
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 830834204533409658}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &897537459535191531
 GameObject:
   m_ObjectHideFlags: 0
@@ -658,7 +744,7 @@ GameObject:
   - component: {fileID: 676379424440470801}
   - component: {fileID: 3382392676866172691}
   - component: {fileID: 1575665067752449128}
-  - component: {fileID: 4853336892923049591}
+  - component: {fileID: 7624303931448842743}
   m_Layer: 0
   m_Name: Window_S0
   m_TagString: Untagged
@@ -678,7 +764,8 @@ Transform:
   m_LocalPosition: {x: -2.88, y: 32.896, z: -3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2792817293702046022}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &32131526319291987
@@ -789,7 +876,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &4853336892923049591
+--- !u!114 &7624303931448842743
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -798,58 +885,100 @@ MonoBehaviour:
   m_GameObject: {fileID: 897537459535191531}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 3522121851733161954}
+--- !u!1 &1043807252501559014
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6171862750243257914}
+  - component: {fileID: 4787141475862866594}
+  - component: {fileID: 8466258283221505718}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6171862750243257914
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043807252501559014}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6214180539086458682}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4787141475862866594
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043807252501559014}
+  m_Mesh: {fileID: 4300000, guid: b0355cdd5ca5ae7489d6035f4cb2d222, type: 2}
+--- !u!23 &8466258283221505718
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1043807252501559014}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &1256872712851533829
 GameObject:
   m_ObjectHideFlags: 0
@@ -863,7 +992,7 @@ GameObject:
   - component: {fileID: 3548988141504925720}
   - component: {fileID: 4342662191934942746}
   - component: {fileID: 7275541059873820637}
-  - component: {fileID: 8914806713965776363}
+  - component: {fileID: 7724797653230009873}
   m_Layer: 0
   m_Name: Window_E3
   m_TagString: Untagged
@@ -883,7 +1012,8 @@ Transform:
   m_LocalPosition: {x: 3.635, y: 32.896, z: 1.44}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 3709951689808686639}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3934047092177760690
@@ -994,7 +1124,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &8914806713965776363
+--- !u!114 &7724797653230009873
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1003,58 +1133,100 @@ MonoBehaviour:
   m_GameObject: {fileID: 1256872712851533829}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: 1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 2536437293971404632}
+--- !u!1 &1361842490317640884
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3629810100156437719}
+  - component: {fileID: 6220048236952616352}
+  - component: {fileID: 6783016165378293756}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3629810100156437719
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1361842490317640884}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6431528052140536742}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &6220048236952616352
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1361842490317640884}
+  m_Mesh: {fileID: 4300000, guid: 85ae3f773ebc22543b234056bd08ca09, type: 2}
+--- !u!23 &6783016165378293756
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1361842490317640884}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &1553840872344221774
 GameObject:
   m_ObjectHideFlags: 0
@@ -1160,7 +1332,7 @@ GameObject:
   - component: {fileID: 1234939177846375297}
   - component: {fileID: 9006505805445110859}
   - component: {fileID: 5454079820227766607}
-  - component: {fileID: 390174174240380794}
+  - component: {fileID: 5539737816386818641}
   m_Layer: 0
   m_Name: Window_E2
   m_TagString: Untagged
@@ -1180,7 +1352,8 @@ Transform:
   m_LocalPosition: {x: 3.635, y: 32.896, z: 4.0285984e-15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2534707205258039976}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2119223035599404749
@@ -1291,7 +1464,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &390174174240380794
+--- !u!114 &5539737816386818641
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1300,58 +1473,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1610779620400400527}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: 1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 1104254036827740258}
 --- !u!1 &1751495858579887687
 GameObject:
   m_ObjectHideFlags: 0
@@ -1365,7 +1490,7 @@ GameObject:
   - component: {fileID: 7651288974570905320}
   - component: {fileID: 1803725889752991104}
   - component: {fileID: 9143177518017992872}
-  - component: {fileID: 6225170356885646140}
+  - component: {fileID: 8803244156321131733}
   m_Layer: 0
   m_Name: Window_E4
   m_TagString: Untagged
@@ -1385,7 +1510,8 @@ Transform:
   m_LocalPosition: {x: 3.635, y: 32.896, z: 2.88}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 3629810100156437719}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7126961233197561231
@@ -1496,7 +1622,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &6225170356885646140
+--- !u!114 &8803244156321131733
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1505,58 +1631,100 @@ MonoBehaviour:
   m_GameObject: {fileID: 1751495858579887687}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: 1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 6783016165378293756}
+--- !u!1 &1948562177516715164
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6189134851490838596}
+  - component: {fileID: 7830325543101753165}
+  - component: {fileID: 5541028362443798000}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6189134851490838596
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1948562177516715164}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 427143737754384853}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7830325543101753165
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1948562177516715164}
+  m_Mesh: {fileID: 4300000, guid: 810a7f7db2900d5438857648691082bb, type: 2}
+--- !u!23 &5541028362443798000
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1948562177516715164}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &1953005237782958434
 GameObject:
   m_ObjectHideFlags: 0
@@ -1570,7 +1738,7 @@ GameObject:
   - component: {fileID: 7568607923920701386}
   - component: {fileID: 5576686979281413350}
   - component: {fileID: 8571433878826270448}
-  - component: {fileID: 7260346425266343089}
+  - component: {fileID: 23872615398665013}
   m_Layer: 0
   m_Name: Window_W3
   m_TagString: Untagged
@@ -1590,7 +1758,8 @@ Transform:
   m_LocalPosition: {x: -3.635, y: 32.896, z: -1.44}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6171862750243257914}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8793660609736055129
@@ -1701,7 +1870,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &7260346425266343089
+--- !u!114 &23872615398665013
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1710,58 +1879,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1953005237782958434}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: -1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 8466258283221505718}
 --- !u!1 &2114492787936187032
 GameObject:
   m_ObjectHideFlags: 0
@@ -1806,7 +1927,7 @@ GameObject:
   - component: {fileID: 8795960869310499541}
   - component: {fileID: 4717991705646153460}
   - component: {fileID: 7070357045615812977}
-  - component: {fileID: 5155045302802530552}
+  - component: {fileID: 985487801223378046}
   m_Layer: 0
   m_Name: Window_S3
   m_TagString: Untagged
@@ -1826,7 +1947,8 @@ Transform:
   m_LocalPosition: {x: 1.44, y: 32.896, z: -3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5714767188937324137}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &869637513334327775
@@ -1937,7 +2059,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &5155045302802530552
+--- !u!114 &985487801223378046
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1946,58 +2068,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 2143264036230054835}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 7757953214259606458}
 --- !u!1 &2205731745327063104
 GameObject:
   m_ObjectHideFlags: 0
@@ -2011,7 +2085,7 @@ GameObject:
   - component: {fileID: 5471945847795199755}
   - component: {fileID: 7003702052075316560}
   - component: {fileID: 8586118235233228050}
-  - component: {fileID: 4790118946559714295}
+  - component: {fileID: 5278966989507722590}
   m_Layer: 0
   m_Name: Window_W0
   m_TagString: Untagged
@@ -2031,7 +2105,8 @@ Transform:
   m_LocalPosition: {x: -3.635, y: 32.896, z: 2.88}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4613431915276092081}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &240197020189589088
@@ -2142,7 +2217,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &4790118946559714295
+--- !u!114 &5278966989507722590
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2151,58 +2226,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 2205731745327063104}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: -1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 4339983209808200768}
 --- !u!1 &2213405487805243527
 GameObject:
   m_ObjectHideFlags: 0
@@ -2320,6 +2347,276 @@ ReflectionProbe:
   m_UseOcclusionCulling: 1
   m_Importance: 1
   m_CustomBakedTexture: {fileID: 0}
+--- !u!1 &2439988408492488165
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1948061471555963620}
+  - component: {fileID: 687387567348328272}
+  - component: {fileID: 7077779873395856642}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1948061471555963620
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2439988408492488165}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4876274358729574844}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &687387567348328272
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2439988408492488165}
+  m_Mesh: {fileID: 4300000, guid: b1a10ffd6d6a0cb46a0fc69a50153d2a, type: 2}
+--- !u!23 &7077779873395856642
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2439988408492488165}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2521656279675975357
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5714767188937324137}
+  - component: {fileID: 4128415694086520953}
+  - component: {fileID: 7757953214259606458}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5714767188937324137
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2521656279675975357}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2180796118227166620}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4128415694086520953
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2521656279675975357}
+  m_Mesh: {fileID: 4300000, guid: 28018ba20b438ba49b7b35755e62fd8a, type: 2}
+--- !u!23 &7757953214259606458
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2521656279675975357}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2704055314198502561
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3709951689808686639}
+  - component: {fileID: 5521711295284652043}
+  - component: {fileID: 2536437293971404632}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3709951689808686639
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2704055314198502561}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6163411729906293120}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &5521711295284652043
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2704055314198502561}
+  m_Mesh: {fileID: 4300000, guid: 014a76b4897ce5745817eeec4514d548, type: 2}
+--- !u!23 &2536437293971404632
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2704055314198502561}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &3179768329153931311
 GameObject:
   m_ObjectHideFlags: 0
@@ -2333,7 +2630,7 @@ GameObject:
   - component: {fileID: 3141269553232621243}
   - component: {fileID: 5300889017150064420}
   - component: {fileID: 2831663177301667596}
-  - component: {fileID: 7174282468166735445}
+  - component: {fileID: 2624089166513955122}
   m_Layer: 0
   m_Name: Window_E1
   m_TagString: Untagged
@@ -2353,7 +2650,8 @@ Transform:
   m_LocalPosition: {x: 3.635, y: 32.896, z: -1.44}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 672145769761053549}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5795055694576920257
@@ -2464,7 +2762,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &7174282468166735445
+--- !u!114 &2624089166513955122
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2473,58 +2771,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 3179768329153931311}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: 1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 831454556861641068}
 --- !u!1 &3499710649948968727
 GameObject:
   m_ObjectHideFlags: 0
@@ -2538,7 +2788,7 @@ GameObject:
   - component: {fileID: 1535336195603672800}
   - component: {fileID: 7923016045420637241}
   - component: {fileID: 7514923071519869936}
-  - component: {fileID: 884062574068040239}
+  - component: {fileID: 6073567893873870979}
   m_Layer: 0
   m_Name: Window_W4
   m_TagString: Untagged
@@ -2558,7 +2808,8 @@ Transform:
   m_LocalPosition: {x: -3.635, y: 32.896, z: -2.88}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 8279388038186680450}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &731917092786700362
@@ -2669,7 +2920,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &884062574068040239
+--- !u!114 &6073567893873870979
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -2678,58 +2929,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 3499710649948968727}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: -1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 582974354073112006}
 --- !u!1 &3544200294102238773
 GameObject:
   m_ObjectHideFlags: 0
@@ -2827,6 +3030,96 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3646221285922023582
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2534707205258039976}
+  - component: {fileID: 7941082278741126210}
+  - component: {fileID: 1104254036827740258}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2534707205258039976
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3646221285922023582}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3443659201332455646}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7941082278741126210
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3646221285922023582}
+  m_Mesh: {fileID: 4300000, guid: ea1e278b2b05a654484759440da6a0a0, type: 2}
+--- !u!23 &1104254036827740258
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3646221285922023582}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &3825473703064326701
 GameObject:
   m_ObjectHideFlags: 0
@@ -2841,6 +3134,7 @@ GameObject:
   - component: {fileID: 6686868243652612483}
   - component: {fileID: 323429060866556580}
   - component: {fileID: 5958497232742746997}
+  - component: {fileID: 468794532852319796}
   m_Layer: 0
   m_Name: Door
   m_TagString: Untagged
@@ -2860,7 +3154,8 @@ Transform:
   m_LocalPosition: {x: -0.43, y: 30.5, z: -3.65}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 3579605944477638595}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &978745584470009417
@@ -3031,6 +3326,19 @@ MonoBehaviour:
   onLockedAttempt:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &468794532852319796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3825473703064326701}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 6065635441339183946}
 --- !u!1 &3906923875448000832
 GameObject:
   m_ObjectHideFlags: 0
@@ -3044,7 +3352,7 @@ GameObject:
   - component: {fileID: 8690233460972265241}
   - component: {fileID: 5786215517606198719}
   - component: {fileID: 9160706836199770494}
-  - component: {fileID: 5329558105778782360}
+  - component: {fileID: 4557701010619464680}
   m_Layer: 0
   m_Name: Window_W1
   m_TagString: Untagged
@@ -3064,7 +3372,8 @@ Transform:
   m_LocalPosition: {x: -3.635, y: 32.896, z: 1.44}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2462588783614449381}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2335423460718742047
@@ -3175,7 +3484,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &5329558105778782360
+--- !u!114 &4557701010619464680
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3184,58 +3493,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 3906923875448000832}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: -1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 5716178555726332269}
 --- !u!1 &4009458998713873215
 GameObject:
   m_ObjectHideFlags: 0
@@ -3330,6 +3591,96 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4054268326556465501
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7932154032577973219}
+  - component: {fileID: 5954970074085728163}
+  - component: {fileID: 164749317011106840}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7932154032577973219
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4054268326556465501}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8413910313082756982}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &5954970074085728163
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4054268326556465501}
+  m_Mesh: {fileID: 4300000, guid: ecf8806e24558974682aa63a54004d23, type: 2}
+--- !u!23 &164749317011106840
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4054268326556465501}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &4754630364931010618
 GameObject:
   m_ObjectHideFlags: 0
@@ -3374,6 +3725,96 @@ Transform:
   - {fileID: 5147665368114645789}
   m_Father: {fileID: 7936337101892859111}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4958544442901525192
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9131012988502440614}
+  - component: {fileID: 1581773216562647448}
+  - component: {fileID: 6987751394501907245}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9131012988502440614
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4958544442901525192}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7534653137598984642}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &1581773216562647448
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4958544442901525192}
+  m_Mesh: {fileID: 4300000, guid: 4badcd7df8d4e574d8bc350e0043fdc0, type: 2}
+--- !u!23 &6987751394501907245
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4958544442901525192}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &5247594739875788174
 GameObject:
   m_ObjectHideFlags: 0
@@ -3387,7 +3828,7 @@ GameObject:
   - component: {fileID: 7263401439078495450}
   - component: {fileID: 4695472638597308635}
   - component: {fileID: 3940643863778851804}
-  - component: {fileID: 4225014376790037959}
+  - component: {fileID: 8491009997749367429}
   m_Layer: 0
   m_Name: Window_N4
   m_TagString: Untagged
@@ -3407,7 +3848,8 @@ Transform:
   m_LocalPosition: {x: -2.88, y: 32.896, z: 3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 9131012988502440614}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7908384745506955125
@@ -3518,7 +3960,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &4225014376790037959
+--- !u!114 &8491009997749367429
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3527,58 +3969,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 5247594739875788174}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: -1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 6987751394501907245}
 --- !u!1 &5317008663130808821
 GameObject:
   m_ObjectHideFlags: 0
@@ -3619,6 +4013,186 @@ Transform:
   - {fileID: 3475679025401587083}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5652611255626332301
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5752339504984087232}
+  - component: {fileID: 2951689572564248708}
+  - component: {fileID: 7421982446679959628}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5752339504984087232
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5652611255626332301}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1607694646538943139}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &2951689572564248708
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5652611255626332301}
+  m_Mesh: {fileID: 4300000, guid: ef897617fbef96645976f70f9b10aafc, type: 2}
+--- !u!23 &7421982446679959628
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5652611255626332301}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5782278749345136204
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4964812221252059475}
+  - component: {fileID: 4510518172429430304}
+  - component: {fileID: 4394655739082903305}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4964812221252059475
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5782278749345136204}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1987861495466111972}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4510518172429430304
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5782278749345136204}
+  m_Mesh: {fileID: 4300000, guid: e3f65814078e3514492ceb06128602ae, type: 2}
+--- !u!23 &4394655739082903305
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5782278749345136204}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &6223636528901984503
 GameObject:
   m_ObjectHideFlags: 0
@@ -3632,7 +4206,7 @@ GameObject:
   - component: {fileID: 4424143913085507423}
   - component: {fileID: 8566031446931596955}
   - component: {fileID: 5287248964092949367}
-  - component: {fileID: 296477439916861583}
+  - component: {fileID: 375564355282235830}
   m_Layer: 0
   m_Name: Window_N1
   m_TagString: Untagged
@@ -3652,7 +4226,8 @@ Transform:
   m_LocalPosition: {x: 1.44, y: 32.896, z: 3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5752339504984087232}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &8817292453954398673
@@ -3763,7 +4338,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &296477439916861583
+--- !u!114 &375564355282235830
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3772,58 +4347,100 @@ MonoBehaviour:
   m_GameObject: {fileID: 6223636528901984503}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: -1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 7421982446679959628}
+--- !u!1 &6238975105752139352
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4613431915276092081}
+  - component: {fileID: 3838380188187628743}
+  - component: {fileID: 4339983209808200768}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4613431915276092081
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6238975105752139352}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1337920378992823729}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &3838380188187628743
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6238975105752139352}
+  m_Mesh: {fileID: 4300000, guid: ce2e811e3f44c6f4eba30dc7a5c4f31c, type: 2}
+--- !u!23 &4339983209808200768
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6238975105752139352}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &6708578000351477505
 GameObject:
   m_ObjectHideFlags: 0
@@ -3837,7 +4454,7 @@ GameObject:
   - component: {fileID: 4939434936480045597}
   - component: {fileID: 1345382888006958473}
   - component: {fileID: 7030079309435894076}
-  - component: {fileID: 4705220417629210591}
+  - component: {fileID: 2769352386626230828}
   m_Layer: 0
   m_Name: Window_W2
   m_TagString: Untagged
@@ -3857,7 +4474,8 @@ Transform:
   m_LocalPosition: {x: -3.635, y: 32.896, z: 4.0285984e-15}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4830959769230281703}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7817766229514287438
@@ -3968,7 +4586,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &4705220417629210591
+--- !u!114 &2769352386626230828
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -3977,58 +4595,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 6708578000351477505}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 0, y: 0, z: -1}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 6994344339699542888}
 --- !u!1 &6803176220363232799
 GameObject:
   m_ObjectHideFlags: 0
@@ -4121,6 +4691,96 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6924731637158719610
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1703596997746883442}
+  - component: {fileID: 3395487461053404834}
+  - component: {fileID: 2833607851206395040}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1703596997746883442
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6924731637158719610}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9201681235934581064}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &3395487461053404834
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6924731637158719610}
+  m_Mesh: {fileID: 4300000, guid: 531d553b70ca69a4398d356d9792ed5f, type: 2}
+--- !u!23 &2833607851206395040
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6924731637158719610}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &7144932693623170357
 GameObject:
   m_ObjectHideFlags: 0
@@ -4134,7 +4794,7 @@ GameObject:
   - component: {fileID: 7344386472166351532}
   - component: {fileID: 9011589521095604549}
   - component: {fileID: 855939745012045563}
-  - component: {fileID: 4854316061092066434}
+  - component: {fileID: 2589977708796658034}
   m_Layer: 0
   m_Name: Window_N2
   m_TagString: Untagged
@@ -4154,7 +4814,8 @@ Transform:
   m_LocalPosition: {x: -4.0285984e-15, y: 32.896, z: 3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 6189134851490838596}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4046888518458238935
@@ -4265,7 +4926,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &4854316061092066434
+--- !u!114 &2589977708796658034
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4274,58 +4935,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 7144932693623170357}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: -1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 5541028362443798000}
 --- !u!1 &7659693017752415822
 GameObject:
   m_ObjectHideFlags: 0
@@ -4339,7 +4952,7 @@ GameObject:
   - component: {fileID: 8035198896151843067}
   - component: {fileID: 8549805221769885112}
   - component: {fileID: 2284011052939497206}
-  - component: {fileID: 6916276856837767450}
+  - component: {fileID: 1944992593078655336}
   m_Layer: 0
   m_Name: Window_N3
   m_TagString: Untagged
@@ -4359,7 +4972,8 @@ Transform:
   m_LocalPosition: {x: -1.44, y: 32.896, z: 3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 7932154032577973219}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &6384365540984834465
@@ -4470,7 +5084,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &6916276856837767450
+--- !u!114 &1944992593078655336
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4479,58 +5093,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 7659693017752415822}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: -1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 164749317011106840}
 --- !u!1 &7861515412450622816
 GameObject:
   m_ObjectHideFlags: 0
@@ -4544,7 +5110,7 @@ GameObject:
   - component: {fileID: 4382819359055470355}
   - component: {fileID: 8350086872595129978}
   - component: {fileID: 4026646968526183357}
-  - component: {fileID: 778864876120719087}
+  - component: {fileID: 8496463086450427081}
   m_Layer: 0
   m_Name: Window_N0
   m_TagString: Untagged
@@ -4564,7 +5130,8 @@ Transform:
   m_LocalPosition: {x: 2.88, y: 32.896, z: 3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2328037194021044018}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5731932038267066109
@@ -4675,7 +5242,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &778864876120719087
+--- !u!114 &8496463086450427081
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4684,58 +5251,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 7861515412450622816}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: -1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 7500353364921947514}
 --- !u!1 &7887463624501245354
 GameObject:
   m_ObjectHideFlags: 0
@@ -4769,6 +5288,186 @@ Transform:
   - {fileID: 2545322345699213316}
   m_Father: {fileID: 7936337101892859111}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7897385431657904468
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3579605944477638595}
+  - component: {fileID: 3529551031880793700}
+  - component: {fileID: 6065635441339183946}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3579605944477638595
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897385431657904468}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2604845511471068268}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &3529551031880793700
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897385431657904468}
+  m_Mesh: {fileID: 4300000, guid: 66bf3b383870ce4469d58249e7d9b68c, type: 2}
+--- !u!23 &6065635441339183946
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7897385431657904468}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7970214723886177621
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2792817293702046022}
+  - component: {fileID: 2893418756886836515}
+  - component: {fileID: 3522121851733161954}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2792817293702046022
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7970214723886177621}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4951477196337445878}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &2893418756886836515
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7970214723886177621}
+  m_Mesh: {fileID: 4300000, guid: b92cdf566de7f1747a5b820e0459557c, type: 2}
+--- !u!23 &3522121851733161954
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7970214723886177621}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &8591852535469852207
 GameObject:
   m_ObjectHideFlags: 0
@@ -4823,6 +5522,276 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -4817796670014668090, guid: f6ea7d8b56fdf46a090c14b4e91c9fd7, type: 3}
+--- !u!1 &9015661012906404524
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2328037194021044018}
+  - component: {fileID: 6406787190181146682}
+  - component: {fileID: 7500353364921947514}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2328037194021044018
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9015661012906404524}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5166828036699854834}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &6406787190181146682
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9015661012906404524}
+  m_Mesh: {fileID: 4300000, guid: 838c66cd5340ebf43a8ac2904ee86228, type: 2}
+--- !u!23 &7500353364921947514
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9015661012906404524}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &9080591221974480404
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 672145769761053549}
+  - component: {fileID: 7552563953860408062}
+  - component: {fileID: 831454556861641068}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &672145769761053549
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9080591221974480404}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5755756407086726685}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7552563953860408062
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9080591221974480404}
+  m_Mesh: {fileID: 4300000, guid: 282b5d9c47883ee42b16d61579bdfe85, type: 2}
+--- !u!23 &831454556861641068
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9080591221974480404}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &9128619376332567844
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4830959769230281703}
+  - component: {fileID: 968331927622931870}
+  - component: {fileID: 6994344339699542888}
+  m_Layer: 0
+  m_Name: Fog
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4830959769230281703
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9128619376332567844}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2943508110581862340}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &968331927622931870
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9128619376332567844}
+  m_Mesh: {fileID: 4300000, guid: 8ab14de0040bedb42b60ba897d6f66ad, type: 2}
+--- !u!23 &6994344339699542888
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9128619376332567844}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 0
+  m_ReflectionProbeUsage: 0
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9bdeaea623dabff419d3df05c03c2ae0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &9168833184232758348
 GameObject:
   m_ObjectHideFlags: 0
@@ -4836,7 +5805,7 @@ GameObject:
   - component: {fileID: 7461626377077248268}
   - component: {fileID: 2492317506040820719}
   - component: {fileID: 1162797195542290778}
-  - component: {fileID: 7779371860807836775}
+  - component: {fileID: 3566955375739174469}
   m_Layer: 0
   m_Name: Window_S4
   m_TagString: Untagged
@@ -4856,7 +5825,8 @@ Transform:
   m_LocalPosition: {x: 2.88, y: 32.896, z: -3.635}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1948061471555963620}
   m_Father: {fileID: 6173362116499061088}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &2140732952698365185
@@ -4967,7 +5937,7 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &7779371860807836775
+--- !u!114 &3566955375739174469
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -4976,58 +5946,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 9168833184232758348}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Script: {fileID: 11500000, guid: 1cbe3c855f7a7594b89408b439e719bf, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
-  localAxis: {x: 1, y: 0, z: 0}
-  openAngle: 55
-  speed: 70
-  startOpen: 0
-  locked: 0
-  displayName: window
-  stopAtCharacters: 1
-  onlyCharactersInOpening: 0
-  audioSource: {fileID: 0}
-  openClip: {fileID: 0}
-  closeClip: {fileID: 0}
-  lockedClip: {fileID: 0}
-  openSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 0
-    length: 1.6
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closeSound:
-    clip: {fileID: 8300000, guid: c7e6dd2496ca243dbbfc9a8163c1a787, type: 3}
-    start: 3
-    length: 1.9
-    volume: 0.8
-    pitch: 1
-    pitchJitter: 0.06
-  closedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  lockedSound:
-    clip: {fileID: 0}
-    start: 0
-    length: 0
-    volume: 0
-    pitch: 0
-    pitchJitter: 0
-  onOpened:
-    m_PersistentCalls:
-      m_Calls: []
-  onClosed:
-    m_PersistentCalls:
-      m_Calls: []
-  onLockedAttempt:
-    m_PersistentCalls:
-      m_Calls: []
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.CabWindow
+  fogOverlay: {fileID: 7077779873395856642}
 --- !u!1001 &2220620857311633218
 PrefabInstance:
   m_ObjectHideFlags: 0
