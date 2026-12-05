@@ -23,7 +23,7 @@ namespace SomethingIsCalling
         void Update()
         {
             if (!LookoutTower.PlayerModeSwitch.VrActive) return;
-            bool ringing = radio != null && radio.State == RadioState.Ringing && Time.time % 2.6f < 0.5f;
+            bool ringing = radio != null && radio.Powered && radio.State == RadioState.Ringing && Time.time % 2.6f < 0.5f;
             bool pulsing = Time.time < _pulseUntil;
             float strength = pulsing ? pressStrength : ringing ? ringStrength : 0f;
             if (strength <= 0f || Time.time < _nextImpulse) return;

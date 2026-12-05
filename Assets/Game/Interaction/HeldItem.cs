@@ -1,5 +1,6 @@
 using LookoutTower;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 namespace SomethingIsCalling
 {
@@ -18,6 +19,19 @@ namespace SomethingIsCalling
         Camera _holder;
         int _grabs;
         Collider[] _colliders;
+        XRGrabInteractable _grab;
+
+        /// <summary>
+        /// Desktop: the one thing the player is carrying (a log or the mallet). The radio microphone doesn't count: it
+        /// stays on its cord and can be picked up with something else in hand.
+        /// </summary>
+        public static HeldItem DesktopHeld { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetCarried() => DesktopHeld = null;
+
+        /// <summary>False for things that don't fill the player's hands on the desktop.</summary>
+        protected virtual bool FillsHands => true;
 
         public bool IsHeld => _grabs > 0 || _holder != null;
         public bool HeldOnDesktop => _holder != null;
@@ -37,14 +51,27 @@ namespace SomethingIsCalling
         /// <summary>Called every frame while nobody holds it.</summary>
         protected virtual void WhileFree() { }
 
-        protected virtual void Awake() => _colliders = GetComponentsInChildren<Collider>(true);
+        protected virtual void Awake()
+        {
+            _colliders = GetComponentsInChildren<Collider>(true);
+            _grab = GetComponent<XRGrabInteractable>();
+        }
+
+        /// <summary>
+        /// VR: the attach point of the hand holding it, or null. For items whose grab doesn't move them (they follow the
+        /// hand themselves, within limits).
+        /// </summary>
+        protected Transform Hand => _grab != null && _grab.isSelected
+            ? _grab.firstInteractorSelecting.GetAttachTransform(_grab) : null;
 
         /// <summary>Desktop: put it in front of the camera.</summary>
         public void HoldOnDesktop()
         {
             if (IsHeld) return;
+            if (FillsHands && DesktopHeld != null && DesktopHeld != this) return;   // hands full
             _holder = Camera.main;
             if (_holder == null) return;
+            if (FillsHands) DesktopHeld = this;
             SetColliders(false);      // don't block the interaction ray while carried
             FollowCamera();
             OnTaken();
@@ -55,6 +82,7 @@ namespace SomethingIsCalling
         {
             if (_holder == null) return;
             _holder = null;
+            if (DesktopHeld == this) DesktopHeld = null;
             SetColliders(true);
             OnReleased();
         }
@@ -62,7 +90,12 @@ namespace SomethingIsCalling
         public void GrabStarted()
         {
             if (++_grabs > 1) return;       // a second hand taking hold changes nothing
-            if (_holder != null) { _holder = null; SetColliders(true); }
+            if (_holder != null)
+            {
+                _holder = null;
+                if (DesktopHeld == this) DesktopHeld = null;
+                SetColliders(true);
+            }
             OnTaken();
         }
 
@@ -89,6 +122,7 @@ namespace SomethingIsCalling
         {
             _grabs = 0;
             _holder = null;
+            if (DesktopHeld == this) DesktopHeld = null;
         }
 
         void FollowCamera()

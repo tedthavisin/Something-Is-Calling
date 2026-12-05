@@ -16,7 +16,7 @@ namespace SomethingIsCalling
         public float lingerSeconds = 4f;
 
         /// <summary>The log carried on the desktop, if any.</summary>
-        public static FirewoodLog Carried { get; private set; }
+        public static FirewoodLog Carried => DesktopHeld as FirewoodLog;
 
         /// <summary>Raised the first time the log is picked up (the pile listens to lay out the next one).</summary>
         public event System.Action<FirewoodLog> Taken;
@@ -29,9 +29,6 @@ namespace SomethingIsCalling
         bool _wasTaken, _dropPending;
         float _vanishAt = float.PositiveInfinity;
         Vector3 _scale;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Carried = null;
 
         protected override void Awake()
         {
@@ -54,13 +51,11 @@ namespace SomethingIsCalling
             _vanishAt = float.PositiveInfinity;
             transform.localScale = _scale;
             CanBeRefused = true;
-            if (HeldOnDesktop) Carried = this;
             if (!_wasTaken) { _wasTaken = true; Taken?.Invoke(this); }
         }
 
         protected override void OnReleased()
         {
-            if (Carried == this) Carried = null;
             if (IsConsumed) return;
             // the grab system may still be restoring the body's state this frame, so let it fall from the next one
             _dropPending = true;
@@ -93,7 +88,6 @@ namespace SomethingIsCalling
         {
             if (IsConsumed) return;
             IsConsumed = true;
-            if (Carried == this) Carried = null;
             gameObject.SetActive(false);      // lets go of any hand holding it
             Destroy(gameObject);
         }
@@ -105,12 +99,6 @@ namespace SomethingIsCalling
             _body.isKinematic = true;
             transform.SetPositionAndRotation(position, rotation);
             _vanishAt = Time.time + lingerSeconds * 3f;
-        }
-
-        protected override void OnDisable()
-        {
-            base.OnDisable();
-            if (Carried == this) Carried = null;
         }
     }
 }

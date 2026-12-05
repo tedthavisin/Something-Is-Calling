@@ -23,12 +23,12 @@ namespace SomethingIsCalling
         public bool IsEmpty => stock == 0;
 
         public string Prompt => IsEmpty ? "The woodpile is empty"
-            : FirewoodLog.Carried != null ? "Your hands are full" : "Take a log";
+            : HeldItem.DesktopHeld != null ? "Your hands are full" : "Take a log";
 
         public void Interact()
         {
             // in VR logs are grabbed off the pile, not taken with the trigger
-            if (PlayerModeSwitch.VrActive || FirewoodLog.Carried != null) return;
+            if (PlayerModeSwitch.VrActive || HeldItem.DesktopHeld != null) return;
             var log = Spawn(Camera.main != null ? Camera.main.transform.position : transform.position, transform.rotation);
             if (log == null) return;
             Sfx.Play(takeSound, transform.position, 1f, 8f);

@@ -34,6 +34,11 @@ namespace SomethingIsCalling
         /// <summary>Seconds left to answer (while ringing) or to search (once answered).</summary>
         public float TimeLeft { get; private set; }
         public int QueuedCalls => _queue.Count;
+        /// <summary>
+        /// False while the generator is down: calls still come in and their timers run (so they end Missed), but the
+        /// radio is silent and lifting the microphone does nothing until the power is back.
+        /// </summary>
+        public bool Powered { get; private set; } = true;
 
         public event Action<RadioCall> RingStarted;
         public event Action<RadioCall> RingStopped;
@@ -43,6 +48,7 @@ namespace SomethingIsCalling
         public event Action<RadioCall> SearchStarted;
         public event Action<RadioCall> Sighted;
         public event Action<RadioCall, TaskResult> Resolved;
+        public event Action<bool> PowerChanged;
 
         readonly Queue<RadioCall> _queue = new Queue<RadioCall>();
         float _gap;
@@ -59,16 +65,50 @@ namespace SomethingIsCalling
         {
             if (OffHook) return;
             OffHook = true;
-            if (State == RadioState.Ringing)
-            {
-                RingStopped?.Invoke(Current);
-                State = RadioState.Answered;
-                TimeLeft = Current.searchSeconds;
-                MessageStarted?.Invoke(Current);
-                SearchStarted?.Invoke(Current);
-            }
+            if (!Powered) return;           // a dead radio: nothing on the line
+            if (State == RadioState.Ringing) Answer();
             else if (State == RadioState.Answered) MessageStarted?.Invoke(Current);
         }
+
+        void Answer()
+        {
+            RingStopped?.Invoke(Current);
+            State = RadioState.Answered;
+            TimeLeft = Current.searchSeconds;
+            MessageStarted?.Invoke(Current);
+            SearchStarted?.Invoke(Current);
+        }
+
+        /// <summary>
+        /// Power off silences a ringing call and cuts off a message mid-way; power back on rings again, answers a call
+        /// whose microphone was lifted in the dark, or plays a live call's message from the start.
+        /// </summary>
+        public void SetPowered(bool on)
+        {
+            if (on == Powered) return;
+            Powered = on;
+            PowerChanged?.Invoke(on);
+            if (!on)
+            {
+                if (State == RadioState.Ringing) RingStopped?.Invoke(Current);
+                else if (State == RadioState.Answered && OffHook) MessageStopped?.Invoke();
+                return;
+            }
+            if (State == RadioState.Ringing)
+            {
+                if (OffHook) Answer();
+                else RingStarted?.Invoke(Current);
+            }
+            else if (State == RadioState.Answered && OffHook) MessageStarted?.Invoke(Current);
+        }
+
+        void OnEnable()
+        {
+            Power.Changed += SetPowered;
+            SetPowered(Power.On);
+        }
+
+        void OnDisable() => Power.Changed -= SetPowered;
 
         public void HangUp()
         {

@@ -37,6 +37,7 @@ namespace SomethingIsCalling
         float _nextRing;
         AudioSource _ringVoice;
 
+        protected override bool FillsHands => false;
         protected override Transform Leash => cordJack;
         protected override float LeashLength => cordReach;
 
@@ -60,6 +61,7 @@ namespace SomethingIsCalling
             radio.MessageStarted += OnMessageStarted;
             radio.MessageStopped += OnMessageStopped;
             radio.Resolved += OnResolved;
+            radio.PowerChanged += OnPowerChanged;
         }
 
         protected override void OnDisable()
@@ -71,6 +73,7 @@ namespace SomethingIsCalling
             radio.MessageStarted -= OnMessageStarted;
             radio.MessageStopped -= OnMessageStopped;
             radio.Resolved -= OnResolved;
+            radio.PowerChanged -= OnPowerChanged;
         }
 
         /// <summary>Desktop: toggles the microphone in and out of the player's hand.</summary>
@@ -108,7 +111,7 @@ namespace SomethingIsCalling
 
         void Update()
         {
-            if (!_ringing || Time.time < _nextRing) return;
+            if (!_ringing || Time.time < _nextRing || radio != null && !radio.Powered) return;
             _nextRing = Time.time + ringEvery;
             _ringVoice = Sfx.Play(ring, Speaker, 1f, 40f, 1f, 3f);
         }
@@ -122,15 +125,7 @@ namespace SomethingIsCalling
         void DrawCord()
         {
             if (cord == null || cordJack == null || cordSocket == null) return;
-            Vector3 a = cordJack.position, b = cordSocket.position;
-            Vector3 down = Vector3.down * cordSag;
-            Vector3 c1 = a + cordJack.forward * 0.07f + down, c2 = b + down;
-            int n = cord.positionCount;
-            for (int i = 0; i < n; i++)
-            {
-                float t = i / (n - 1f), u = 1f - t;
-                cord.SetPosition(i, u * u * u * a + 3f * u * u * t * c1 + 3f * u * t * t * c2 + t * t * t * b);
-            }
+            CordLine.Draw(cord, cordJack.position, cordSocket.position, cordJack.forward * 0.07f, cordSag);
         }
 
         Vector3 Speaker => voiceSource != null ? voiceSource.transform.position : transform.position;
@@ -167,6 +162,14 @@ namespace SomethingIsCalling
         }
 
         void OnResolved(RadioCall call, TaskResult result) => OnMessageStopped();
+
+        // the controller raises RingStopped/MessageStopped too; this catches a ring sound already playing
+        void OnPowerChanged(bool on)
+        {
+            if (on) return;
+            if (_ringVoice != null) _ringVoice.Stop();
+            _ringVoice = null;
+        }
 
         void ShowCaption(string text)
         {

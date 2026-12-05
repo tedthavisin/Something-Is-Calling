@@ -14,8 +14,8 @@ namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
     /// Makes the radio task work with the scene's VR rig (<c>Player (VR Rig)</c>, the XR Interaction Toolkit starter
-    /// rig): the microphone and the firewood log become <see cref="XRGrabInteractable"/>s and the logbook buttons can be
-    /// poked. Run after the other "Set Up ..." items (<b>Set Up Radio Task</b> rebuilds the buttons). Safe to run again.
+    /// rig): the microphone, the firewood log, the ice mallet and the generator's starter handle become
+    /// <see cref="XRGrabInteractable"/>s and the logbook buttons can be poked. Run after the other "Set Up ..." items (<b>Set Up Radio Task</b> rebuilds the buttons). Safe to run again.
     /// </summary>
     public static class RadioVrSetup
     {
@@ -32,6 +32,10 @@ namespace SomethingIsCalling.EditorTools
 
             MakeGrabbable(Find<RadioHandset>(scene));
             MakeLogGrabbable();
+            // generator task (if it's been set up): the ice mallet, and the starter handle, which follows the hand itself
+            MakeGrabbable(Find<IceMallet>(scene));
+            var starter = Find<StarterCord>(scene);
+            if (starter != null) MakeGrabbable(starter.gameObject, starter.GrabStarted, starter.GrabEnded, false, followHand: false);
             foreach (var choice in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<LogbookChoice>(true)))
                 MakePokeable(choice);
 

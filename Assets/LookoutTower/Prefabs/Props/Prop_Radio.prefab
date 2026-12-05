@@ -483,6 +483,7 @@ GameObject:
   - component: {fileID: 4260336024114702181}
   - component: {fileID: 1679173468905333540}
   - component: {fileID: 9149085505769449994}
+  - component: {fileID: 581140084990939057}
   m_Layer: 0
   m_Name: Prop_Radio
   m_TagString: Untagged
@@ -558,6 +559,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioCradle
   handset: {fileID: 3622363723571811354}
+--- !u!114 &581140084990939057
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5824105881878868188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fed1cdd8b2258cf43b99fa3ce4d9b226, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.PoweredLight
+  lamp: {fileID: 0}
+  flicker: {fileID: 0}
+  intensity: 0
+  glowRenderers:
+  - {fileID: 921140046244342641}
+  glowMaterial: {fileID: 2100000, guid: 9a37f78a2ee3445a5aab22da5c4ccade, type: 2}
+  restoreFlickerSeconds: 1.1
 --- !u!1 &6655474521495856060
 GameObject:
   m_ObjectHideFlags: 0

@@ -18,7 +18,7 @@ Edit the prefabs and scene directly instead.
 |---|---|
 | `Scenes/LookoutTower_ForestClearing.unity` | Night scene: 200 m terrain, ~380 trees, deadfall, path to the tower, moonlight, fog, night sky with drifting clouds, snow, post-processing, ambience, a desktop player. First scene in Build Settings. |
 | `Prefabs/LookoutTower.prefab` | The tower: frame, stairs, cab, roof, openable door and trapdoor, cab windows (shut for good: the stove task fogs them), colliders, cab props, reflection probe, `Markers/CabSpawn` and `Markers/CabCentre` |
-| `Prefabs/Props/Prop_*.prefab` | Fire finder, cot, wood stove, desk, chair, radio and its table, logbook, binoculars, lantern (flickering light), map board, cupboard, firewood |
+| `Prefabs/Props/Prop_*.prefab` | Fire finder, cot, wood stove, desk, chair, radio and its table, logbook, binoculars, lantern (now an electric work lamp on the generator, see `Assets/Game`), map board, cupboard, firewood |
 | `Prefabs/Nature/` | 5 pine variants (3 LODs each), 4 conifers from the Conifers [BOTD] pack in `Assets/Forst`, a dead snag, 4 rocks, a stump, a fallen log |
 | `Materials/`, `Textures/`, `Models/`, `Shaders/` | URP Lit materials with generated PBR textures (UVs in metres), the FBX sources, the `NightSkyClouds` sky shader |
 | `Audio/` | CC0 recordings from BigSoundBank (credits in `Audio/CREDITS.md`). Wind, owl, creaks, doors, windows, the fire finder's ratchet and the radio static are still used. The clock tick, heartbeat, alarm clock and paper rustle belonged to the timer and notes; they're unused now and kept for the horror game. |
@@ -78,7 +78,8 @@ on Play, so Play in the Editor gives the VR rig. Tick `desktopInEditor` on `Play
 - `IInteractable` (`Prompt`, `Interact()`): anything implementing it works with **E** on the desktop and the VR
   trigger through `XRInteractBridge`.
 - `TurnOnInteract`: the fire finder sight turns 15° per press (`CurrentAngle`, `onTurned`).
-- `LanternFlicker`: `sputter` (0–1) makes the lantern gutter, which is good for scares.
+- `LanternFlicker`: `sputter` (0–1) makes a light gutter. The electric lights use it to flicker while the generator
+  sputters.
 - `ViewFader`: fade-to-black helper (uses `Materials/M_ScreenFade` as its template).
 - `AmbienceDirector`: gusting wind, timber creaks in strong gusts, a distant owl every 25–60 s.
 - `SoundCue` / `SfxVoice` / `ProximitySound`: trimmed one-shot sounds, and a sound that plays when you walk up to something.
