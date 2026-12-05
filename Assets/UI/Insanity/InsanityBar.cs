@@ -13,13 +13,14 @@ namespace SomethingIsCalling
     /// <para>
     /// With the desktop player it is a screen-space overlay in the lower-left corner. Overlay UI isn't drawn in a
     /// headset, so when the main camera belongs to an <see cref="XROrigin"/> (the VR rig) the same canvas becomes a
-    /// small world-space panel parented to that camera: <see cref="vrOffset"/> in front of the eyes, slightly below
-    /// eye level, following the head. It is drawn over the scene so the cab's walls can't hide it.
+    /// small world-space panel parented to that camera, in the lower-left of the view (<see cref="vrOffset"/>), turned
+    /// to face the eyes and following the head, so it stays out of the middle of the view. It is drawn over the scene
+    /// so the cab's walls can't hide it.
     /// The mode is picked once, on the first frame a main camera exists.
     /// </para>
     /// <code>
     /// // Move the VR panel before it appears (e.g. from a comfort setting), or tune the fields in the Inspector:
-    /// insanityBar.vrOffset = new Vector3(0f, -0.2f, 1.3f);  // x right, y up, z forward from the eyes, in metres
+    /// insanityBar.vrOffset = new Vector3(-0.4f, -0.35f, 1f);  // x right, y up, z forward from the eyes, in metres
     /// insanityBar.vrMetresPerPixel = 0.001f;                // bigger panel
     /// if (insanityBar.InVR) Debug.Log("HUD is a world-space panel");
     /// </code>
@@ -46,8 +47,9 @@ namespace SomethingIsCalling
 
         [Header("VR")]
         [Tooltip("Where the panel's centre sits relative to the VR camera, in metres (x right, y up, z forward). "
-                 + "Read when the panel is set up, on the first frame with a main camera.")]
-        public Vector3 vrOffset = new Vector3(0f, -0.17f, 1.1f);
+                 + "The default puts it about 27° left of and 22° below the centre of the view, 1.2 m away. "
+                 + "The panel turns to face the eyes. Read when the panel is set up, on the first frame with a main camera.")]
+        public Vector3 vrOffset = new Vector3(-0.5f, -0.45f, 1f);
         [Tooltip("Size of one canvas pixel in VR, in metres. 0.0009 makes the 340 px bar about 0.3 m wide, "
                  + "with 20 px text about 1° tall at 1.1 m.")]
         public float vrMetresPerPixel = 0.0009f;
@@ -120,9 +122,9 @@ namespace SomethingIsCalling
         }
 
         /// <summary>
-        /// Turns the overlay into a small panel on the VR camera: only the bar, centred, at <see cref="vrOffset"/>.
-        /// Parenting to the camera keeps it steady in front of the eyes, because the camera's tracked pose is
-        /// applied just before rendering.
+        /// Turns the overlay into a small panel on the VR camera: only the bar, at <see cref="vrOffset"/>, square
+        /// to the line of sight so it isn't foreshortened. Parenting to the camera keeps it steady in view, because
+        /// the camera's tracked pose is applied just before rendering.
         /// </summary>
         void UseWorldSpace(Camera cam)
         {
@@ -142,7 +144,7 @@ namespace SomethingIsCalling
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = size;
             rt.localPosition = vrOffset;
-            rt.localRotation = Quaternion.identity;
+            rt.localRotation = Quaternion.LookRotation(vrOffset, Vector3.up); // face the eyes
             rt.localScale = Vector3.one * vrMetresPerPixel;
 
             if (vrDrawOnTop) DrawOnTop();
