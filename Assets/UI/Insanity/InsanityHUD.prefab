@@ -874,6 +874,12 @@ MonoBehaviour:
   easeTime: 0.35
   unstableAbove: 75
   maxShakePixels: 3
+  vrPlacement: 0
+  vrDrawOnTop: 1
+  wristOffset: {x: -0.04, y: 0.1, z: -0.01}
+  wristMetresPerPixel: 0.0003
+  wristFacingAngle: 50
+  wristGazeAngle: 35
+  wristFadeTime: 0.15
   vrOffset: {x: -0.5, y: -0.45, z: 1}
   vrMetresPerPixel: 0.0009
-  vrDrawOnTop: 1
