@@ -20370,8 +20370,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 093a9271f279b72479109c613670f063, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.InsanityDebugLog
-  total: 0
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.TaskInsanityFeed
+  meter: {fileID: 0}
+  logToConsole: 1
 --- !u!114 &929728997
 MonoBehaviour:
   m_ObjectHideFlags: 0

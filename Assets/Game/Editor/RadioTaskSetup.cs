@@ -220,7 +220,7 @@ namespace SomethingIsCalling.EditorTools
             var scheduler = root.AddComponent<RadioCallScheduler>();
             scheduler.radio = controller;
             scheduler.calls = calls.Select((c, i) => new RadioCallScheduler.Entry { call = c, delay = i == 0 ? 15f : 30f }).ToList();
-            root.AddComponent<InsanityDebugLog>();
+            root.AddComponent<TaskInsanityFeed>();
             var haptics = root.AddComponent<RadioHaptics>();
             haptics.radio = controller;
 

@@ -70,7 +70,10 @@ void OnEnable()
 }
 ```
 
-`InsanityDebugLog` on the `RadioTask` object is a placeholder listener; remove it once the real meter exists.
+`TaskInsanityFeed` on the `RadioTask` object passes both into the `InsanityMeter` (0 to 100) on the scene's
+`InsanityHUD` (`Assets/UI/Insanity`), and logs them to the Console while `logToConsole` is on. The amounts are on the
+meter's scale: a radio call is -5 / +15 / +10 (succeeded / failed / missed, set per call), the fire going out +10, and
+fully fogged windows +0.5 a second (+30 a minute).
 
 ## Adding a call (voice lines)
 

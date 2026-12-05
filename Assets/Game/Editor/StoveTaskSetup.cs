@@ -61,8 +61,8 @@ namespace SomethingIsCalling.EditorTools
             SceneManager.MoveGameObjectToScene(root, scene);
             var cabFog = root.AddComponent<CabFog>();
             cabFog.stove = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<WoodStove>(true)).First();
-            if (!scene.GetRootGameObjects().Any(g => g.GetComponentInChildren<InsanityDebugLog>(true) != null))
-                root.AddComponent<InsanityDebugLog>();
+            if (!scene.GetRootGameObjects().Any(g => g.GetComponentInChildren<TaskInsanityFeed>(true) != null))
+                root.AddComponent<TaskInsanityFeed>();
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
