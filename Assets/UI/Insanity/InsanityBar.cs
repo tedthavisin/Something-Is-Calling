@@ -1,13 +1,28 @@
+using System.Collections.Generic;
 using TMPro;
+using Unity.XR.CoreUtils;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.UI;
 
 namespace SomethingIsCalling
 {
     /// <summary>
-    /// Draws an <see cref="InsanityMeter"/> as a bar in the lower-left of the view. On a flat screen it is a normal
-    /// overlay HUD; when the camera renders in stereo (a headset or the Meta XR Simulator) the canvas becomes a small
-    /// world-space panel riding in front of the camera, because overlay UI isn't drawn in a headset.
-    /// The bar eases toward the value, shifts from bone to blood red, and shakes and flickers when insanity is high.
+    /// Draws an <see cref="InsanityMeter"/> as a bar. The bar eases toward the value, shifts from bone to blood red,
+    /// and shakes and flickers when insanity is high.
+    /// <para>
+    /// With the desktop player it is a screen-space overlay in the lower-left corner. Overlay UI isn't drawn in a
+    /// headset, so when the main camera belongs to an <see cref="XROrigin"/> (the VR rig) the same canvas becomes a
+    /// small world-space panel parented to that camera: <see cref="vrOffset"/> in front of the eyes, slightly below
+    /// eye level, following the head. It is drawn over the scene so the cab's walls can't hide it.
+    /// The mode is picked once, on the first frame a main camera exists.
+    /// </para>
+    /// <code>
+    /// // Move the VR panel before it appears (e.g. from a comfort setting), or tune the fields in the Inspector:
+    /// insanityBar.vrOffset = new Vector3(0f, -0.2f, 1.3f);  // x right, y up, z forward from the eyes, in metres
+    /// insanityBar.vrMetresPerPixel = 0.001f;                // bigger panel
+    /// if (insanityBar.InVR) Debug.Log("HUD is a world-space panel");
+    /// </code>
     /// </summary>
     [RequireComponent(typeof(Canvas))]
     public class InsanityBar : MonoBehaviour
@@ -17,7 +32,7 @@ namespace SomethingIsCalling
         [Header("Parts")]
         public RectTransform bar;
         public RectTransform fill;
-        public UnityEngine.UI.Image fillImage;
+        public Image fillImage;
         public TMP_Text valueText;
         public CanvasGroup group;
 
@@ -30,15 +45,24 @@ namespace SomethingIsCalling
         public float maxShakePixels = 3f;
 
         [Header("VR")]
-        [Tooltip("Where the panel sits relative to the camera in VR (metres).")]
-        public Vector3 vrOffset = new Vector3(0f, -0.05f, 0.55f);
-        public float vrMetresPerPixel = 0.0004f;
+        [Tooltip("Where the panel's centre sits relative to the VR camera, in metres (x right, y up, z forward). "
+                 + "Read when the panel is set up, on the first frame with a main camera.")]
+        public Vector3 vrOffset = new Vector3(0f, -0.17f, 1.1f);
+        [Tooltip("Size of one canvas pixel in VR, in metres. 0.0009 makes the 340 px bar about 0.3 m wide, "
+                 + "with 20 px text about 1° tall at 1.1 m.")]
+        public float vrMetresPerPixel = 0.0009f;
+        [Tooltip("Draw the VR panel over the scene, so a wall or window frame closer than the panel can't hide it.")]
+        public bool vrDrawOnTop = true;
+
+        /// <summary>True once the HUD has become a world-space panel on the VR camera.</summary>
+        public bool InVR { get; private set; }
 
         Canvas _canvas;
         float _shown;
         float _velocity;
         Vector2 _barHome;
         bool _modeChosen;
+        readonly List<Material> _onTopMaterials = new List<Material>();
 
         void Awake()
         {
@@ -87,18 +111,76 @@ namespace SomethingIsCalling
         void ChooseMode()
         {
             Camera cam = Camera.main;
-            if (cam == null) return; // the player may not be active yet
+            if (cam == null) return; // PlayerModeSwitch may not have turned a player on yet
             _modeChosen = true;
-            if (!cam.stereoEnabled) return; // stays a screen overlay
+            // Only the VR rig's camera sits under an XROrigin. The desktop player keeps the overlay, even when an
+            // XR runtime is running in the Editor with desktopInEditor ticked.
+            if (cam.GetComponentInParent<XROrigin>() == null) return;
+            UseWorldSpace(cam);
+        }
 
+        /// <summary>
+        /// Turns the overlay into a small panel on the VR camera: only the bar, centred, at <see cref="vrOffset"/>.
+        /// Parenting to the camera keeps it steady in front of the eyes, because the camera's tracked pose is
+        /// applied just before rendering.
+        /// </summary>
+        void UseWorldSpace(Camera cam)
+        {
             _canvas.renderMode = RenderMode.WorldSpace;
             _canvas.worldCamera = cam;
+
+            Vector2 size = new Vector2(340f, 52f);
+            if (bar != null)
+            {
+                size = bar.rect.size;
+                bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(0.5f, 0.5f);
+                bar.anchoredPosition = _barHome = Vector2.zero;
+            }
+
             var rt = (RectTransform)transform;
             rt.SetParent(cam.transform, false);
-            rt.sizeDelta = new Vector2(900f, 500f);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = size;
             rt.localPosition = vrOffset;
             rt.localRotation = Quaternion.identity;
             rt.localScale = Vector3.one * vrMetresPerPixel;
+
+            if (vrDrawOnTop) DrawOnTop();
+            InVR = true;
+        }
+
+        /// <summary>
+        /// Gives every graphic a copy of its material that skips the depth test. UI and TextMesh Pro shaders read
+        /// their ZTest from <c>unity_GUIZTestMode</c>, which the canvas sets to LessEqual in world space; a value set
+        /// on the material wins. One copy per source material, so the bar still draws in a couple of batches.
+        /// </summary>
+        void DrawOnTop()
+        {
+            var copies = new Dictionary<Material, Material>();
+            Material OnTop(Material source)
+            {
+                if (source == null) return null;
+                if (copies.TryGetValue(source, out Material copy)) return copy;
+                copy = new Material(source) { name = source.name + " (HUD on top)" };
+                copy.SetFloat(GuiZTestMode, (float)CompareFunction.Always);
+                copies.Add(source, copy);
+                _onTopMaterials.Add(copy);
+                return copy;
+            }
+
+            foreach (Graphic graphic in GetComponentsInChildren<Graphic>(true))
+            {
+                if (graphic is TMP_Text text) text.fontSharedMaterial = OnTop(text.fontSharedMaterial);
+                else graphic.material = OnTop(graphic.material);
+            }
+        }
+
+        static readonly int GuiZTestMode = Shader.PropertyToID("unity_GUIZTestMode");
+
+        void OnDestroy()
+        {
+            foreach (Material material in _onTopMaterials) Destroy(material);
+            _onTopMaterials.Clear();
         }
 
         static Gradient DefaultGradient()

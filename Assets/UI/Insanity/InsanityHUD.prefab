@@ -874,5 +874,6 @@ MonoBehaviour:
   easeTime: 0.35
   unstableAbove: 75
   maxShakePixels: 3
-  vrOffset: {x: 0, y: -0.05, z: 0.55}
-  vrMetresPerPixel: 0.0004
+  vrOffset: {x: 0, y: -0.17, z: 1.1}
+  vrMetresPerPixel: 0.0009
+  vrDrawOnTop: 1

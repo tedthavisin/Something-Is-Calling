@@ -53,7 +53,10 @@ on Play, so Play in the Editor gives the VR rig. Tick `desktopInEditor` on `Play
   the ray), the trigger uses what you're holding (flashlight on/off), and letting go drops or throws it. Put the
   flashlight back in its charger to dock it. With empty hands, the trigger opens doors and windows (`XRInteractBridge`,
   the same `IInteractable`s as **E**). **Y**/**B** jumps between the ground and the cab.
-- Screen-space UI (the insanity HUD's canvas) doesn't show in a headset; it needs a world-space canvas for VR.
+- **HUD:** screen-space overlay UI doesn't show in a headset. With the VR rig, `InsanityBar` turns the insanity HUD's
+  canvas into a small world-space panel on the rig's camera, 1.1 m ahead and about 9° below eye level, drawn over the
+  scene so walls can't hide it (`vrOffset`, `vrMetresPerPixel`, `vrDrawOnTop`). The desktop player keeps the overlay
+  in the lower-left corner, also with `desktopInEditor` ticked.
 
 ## Scripts (`Scripts/Runtime`, namespace `LookoutTower`)
 
