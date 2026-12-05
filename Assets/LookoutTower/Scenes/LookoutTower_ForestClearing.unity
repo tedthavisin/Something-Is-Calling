@@ -15,14 +15,14 @@ RenderSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 10
   m_Fog: 1
-  m_FogColor: {r: 0.10980392, g: 0.13333334, b: 0.18039216, a: 1}
+  m_FogColor: {r: 0.071499996, g: 0.086449996, b: 0.117, a: 1}
   m_FogMode: 3
   m_FogDensity: 0.032
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.34, g: 0.4, b: 0.54, a: 1}
-  m_AmbientEquatorColor: {r: 0.21, g: 0.24, b: 0.31, a: 1}
-  m_AmbientGroundColor: {r: 0.09, g: 0.09, b: 0.11, a: 1}
+  m_AmbientSkyColor: {r: 0.221, g: 0.26, b: 0.351, a: 1}
+  m_AmbientEquatorColor: {r: 0.13649999, g: 0.15599999, b: 0.2015, a: 1}
+  m_AmbientGroundColor: {r: 0.0585, g: 0.0585, b: 0.071499996, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -35,7 +35,7 @@ RenderSettings:
   m_DefaultReflectionMode: 0
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 0.6
+  m_ReflectionIntensity: 0.39000002
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 614653911}
   m_UseRadianceAmbientProbe: 0
@@ -11362,7 +11362,7 @@ Light:
   serializedVersion: 13
   m_Type: 1
   m_Color: {r: 0.66, g: 0.74, b: 1, a: 1}
-  m_Intensity: 1.15
+  m_Intensity: 0.75
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.802082

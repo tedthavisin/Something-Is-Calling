@@ -18,7 +18,7 @@ Edit the prefabs and scene directly instead.
 |---|---|
 | `Scenes/LookoutTower_ForestClearing.unity` | Night scene: 200 m terrain, ~380 trees, deadfall, path to the tower, moonlight, fog, night sky with drifting clouds, snow, post-processing, ambience, a desktop player. First scene in Build Settings. |
 | `Prefabs/LookoutTower.prefab` | The tower: frame, stairs, cab, roof, openable door/windows/trapdoor, colliders, cab props, reflection probe, `Markers/CabSpawn` and `Markers/CabCentre` |
-| `Prefabs/Props/Prop_*.prefab` | Fire finder, cot, wood stove, desk, chair, radio, logbook, binoculars, lantern (flickering light), map board, cupboard, firewood |
+| `Prefabs/Props/Prop_*.prefab` | Fire finder, cot, wood stove, desk, chair, radio and its table, logbook, binoculars, lantern (flickering light), map board, cupboard, firewood |
 | `Prefabs/Nature/` | 5 pine variants (3 LODs each), 4 conifers from the Conifers [BOTD] pack in `Assets/Forst`, a dead snag, 4 rocks, a stump, a fallen log |
 | `Materials/`, `Textures/`, `Models/`, `Shaders/` | URP Lit materials with generated PBR textures (UVs in metres), the FBX sources, the `NightSkyClouds` sky shader |
 | `Audio/` | CC0 recordings from BigSoundBank (credits in `Audio/CREDITS.md`). Wind, owl, creaks, doors, windows, the fire finder's ratchet and the radio static are still used. The clock tick, heartbeat, alarm clock and paper rustle belonged to the timer and notes; they're unused now and kept for the horror game. |
@@ -68,15 +68,20 @@ the same `IInteractable`s as **E**) are ready for when one is added.
   window bays per wall. Legs taper from 9.6 m apart at the ground to 6.4 m at the top.
 - Stairs: twenty 36° switchback flights (8 risers each) with landings every 1.4 m, then a 63° ship's-ladder flight
   through a 0.82 × 1.6 m hatch.
-- Furniture hugs the walls (desk east, stove NE, cot NW, cupboard SE, map board south), so the middle of the cab is open.
+- Furniture hugs the walls (desk east, radio table west, stove NE, cot NW, cupboard SE, map board south), so the middle
+  of the cab is open. The radio table (`Prop_RadioTable`, mesh `Models/RadioTable.asset`) is the desk's height, so the
+  radio sits at the same 0.76 m.
 - Coordinates: tower origin is the ground at the centre of the tower; +Z is north; the door faces south.
 
 ## Sky and snow
 
 - `M_SkyNight` uses `LookoutTower/NightSkyClouds`: a star panorama with a drifting cloud layer. Tune it on the
   material: `_CloudCoverage`, `_CloudSoftness`, `_CloudColor`, `_CloudOpacity`, `_CloudScale`, `_CloudSpeed`, `_HorizonFade`.
-- Fog is exp² at 0.032. The skybox exposure (1.2) makes the sky below the horizon render exactly the fog colour, so
+- Fog is exp² at 0.032. The skybox exposure (0.78) makes the sky below the horizon render exactly the fog colour, so
   change fog colour, sky texture and exposure together.
+- The night was darkened for the horror game: fog colour, the trilight ambient, reflection intensity and sky exposure
+  are all 0.65× the Escape Room's values (scale them together to re-tune), and the moonlight is 0.75 (was 1.15).
+  The lantern and flashlight are unchanged, so they're now the main light in the cab.
 - Snow on Quest: about 260 flakes/s, at most 4500 alive, unlit, no shadows or soft particles.
 
 ## Quest 3 notes
@@ -85,7 +90,10 @@ the same `IInteractable`s as **E**) are ready for when one is added.
   lantern and flashlight don't cast shadows there.
 - For best performance, bake lighting (Window ▸ Rendering ▸ Lighting ▸ Generate). The scene is set up for Subtractive
   mixed lighting; the tower and terrain are lightmap-static, and trees and props use light probes.
-- Post-processing (vignette/bloom) is tuned for desktop. Trim it for VR.
+- Post-processing on Quest runs through the **On-Tile Post Processing** renderer feature on `Mobile_Renderer`: the
+  vignette (0.45), colour adjustments and ACES tonemapping apply, but not bloom. Leave the renderer's own Post Process
+  Data empty: if it is set, the feature logs an error and turns itself off. The desktop (PC) renderer uses URP's
+  regular post-processing, bloom included. An XR rig's camera needs Post Processing ticked to get any of it.
 
 ## Troubleshooting
 
