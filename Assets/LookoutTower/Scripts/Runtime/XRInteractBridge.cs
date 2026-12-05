@@ -58,7 +58,7 @@ namespace LookoutTower
 
         void TryInteract(Transform hand)
         {
-            if (hand == null) return;
+            if (hand == null || Holding(hand)) return;   // a held item's trigger is its own (e.g. the flashlight switch)
             var ray = new Ray(hand.position, hand.forward);
             // nearest hit that isn't part of the rig itself (its CharacterController body can sit in the ray's path)
             int n = Physics.RaycastNonAlloc(ray, _hits, reach, ~0, QueryTriggerInteraction.Ignore);
@@ -75,6 +75,14 @@ namespace LookoutTower
             if (target == null) return;
             target.Interact();
             if (target is HingedOpenable h && h.locked) Debug.Log($"[LookoutTower] The {h.displayName} won't budge.");
+        }
+
+        /// <summary>Whether this controller is holding something (an XRI grab), whose trigger then belongs to that item.</summary>
+        static bool Holding(Transform hand)
+        {
+            foreach (var interactor in hand.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor>())
+                if (interactor.hasSelection) return true;
+            return false;
         }
 
         void CabJump()

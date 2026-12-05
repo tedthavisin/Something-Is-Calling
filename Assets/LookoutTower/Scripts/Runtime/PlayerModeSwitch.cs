@@ -14,6 +14,8 @@ namespace LookoutTower
         public GameObject xrRig;
         [Tooltip("How long to wait for the XR runtime to start before settling on desktop mode.")]
         public float waitForXrSeconds = 2f;
+        [Tooltip("In the Editor, use the desktop player even when an XR runtime (e.g. the Meta XR Simulator) is running.")]
+        public bool desktopInEditor;
 
         bool _decided;
         float _until;
@@ -30,8 +32,8 @@ namespace LookoutTower
         void Update()
         {
             if (_decided) return;
-            bool xr = XrRunning();
-            if (!xr && Time.realtimeSinceStartup < _until) return;
+            bool xr = XrRunning() && !(Application.isEditor && desktopInEditor);
+            if (!xr && !(Application.isEditor && desktopInEditor) && Time.realtimeSinceStartup < _until) return;
             _decided = true;
             if (xrRig != null) xrRig.SetActive(xr);
             if (desktopPlayer != null) desktopPlayer.SetActive(!xr || xrRig == null);

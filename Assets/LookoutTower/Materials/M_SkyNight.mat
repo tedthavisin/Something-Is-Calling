@@ -38,7 +38,7 @@ Material:
     - _CloudOpacity: 0.93
     - _CloudScale: 0.16
     - _CloudSoftness: 0.1
-    - _Exposure: 1.2
+    - _Exposure: 0.78000003
     - _HorizonFade: 0.22
     - _ImageType: 0
     - _Layout: 0
