@@ -112,3 +112,11 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Placeholder radio voices (Tools/RadioPlaceholders): its local Python env and downloaded voice model
+/Tools/RadioPlaceholders/.venv/
+/Tools/RadioPlaceholders/models/
+__pycache__/
+
+# macOS Finder metadata
+.DS_Store

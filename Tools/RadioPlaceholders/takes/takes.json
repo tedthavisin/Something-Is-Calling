@@ -1,0 +1,314 @@
+{
+  "about": "ElevenLabs takes behind Assets/RadioCalls/Audio. One take per recorded line, model eleven_v4, text exactly as in RadioScript.md (tags included). All on the ElevenLabs flow 'Radio voice samples'. words/<ID>.json are ElevenLabs Scribe word timings [text, start, end] for the lines the Echo cuts its fakes from.",
+  "model": "eleven_v4",
+  "flow_id": "kzI9ePhzIK1fsylY2kq3",
+  "cast": {
+    "Dispatch": {
+      "elevenlabs_voice": "Eryn",
+      "voice_id": "kdnRe2koJdOK4Ovxn2DI"
+    },
+    "Walt": {
+      "elevenlabs_voice": "Jessie",
+      "voice_id": "KgUSWQPFmuiZ5ycRbnty"
+    },
+    "Mom": {
+      "elevenlabs_voice": "Carol",
+      "voice_id": "5u41aNhyCU6hXOcjPPv0"
+    },
+    "Dale": {
+      "elevenlabs_voice": "Nav",
+      "voice_id": "BAOICrHKJseZwwbJTrqi"
+    },
+    "You": {
+      "elevenlabs_voice": "Jerry B.",
+      "voice_id": "1t1EeRixsJrKbiF1zwM6"
+    }
+  },
+  "takes": {
+    "I01": {
+      "voice": "Dispatch",
+      "generation_id": "ahGej1C75WlN3StiGJ7i",
+      "node_id": "hPJVAu8kMAW0tkyZQLwJ"
+    },
+    "I02": {
+      "voice": "You",
+      "generation_id": "WZBxf4QYAhItjokSUeAu",
+      "node_id": "wUkaTeP9zGZb5oXfKf3o"
+    },
+    "I03": {
+      "voice": "You",
+      "generation_id": "GVZwS8uHTqZeQB2cZhHq",
+      "node_id": "c8Dt8rHgQSDTrj1iYaKI"
+    },
+    "I04": {
+      "voice": "Dispatch",
+      "generation_id": "uDtoBRXrOAevqPg1z2fI",
+      "node_id": "GOadAkY7R5627FAY1S1p"
+    },
+    "I05": {
+      "voice": "You",
+      "generation_id": "cKtrOxz2Hv6JydmNZ6mO",
+      "node_id": "TcqcBQZQcHrf8wlgKkz1"
+    },
+    "I06": {
+      "voice": "You",
+      "generation_id": "dxJSB7260S1grKJmzG7S",
+      "node_id": "FAH1GcxCecqDO8zH9y1D"
+    },
+    "I07": {
+      "voice": "Dispatch",
+      "generation_id": "R35EepWFBxTiZGwLASEP",
+      "node_id": "JnfA3lOyBUiejilZkH3k"
+    },
+    "D01": {
+      "voice": "Dispatch",
+      "generation_id": "Eq39Sc2cgTPFKnhPEiEb",
+      "node_id": "mQ4MC2PwJYT6HCXK22HK"
+    },
+    "D02": {
+      "voice": "Dispatch",
+      "generation_id": "nDvEsGnkvskuL9Gh0jaE",
+      "node_id": "cWoEejz377Ektl1aZh28"
+    },
+    "D03": {
+      "voice": "Dispatch",
+      "generation_id": "xsL6Zv5ryCACU74c9PlY",
+      "node_id": "jV9SflesqjhxzebYkbwt"
+    },
+    "D04": {
+      "voice": "Dispatch",
+      "generation_id": "WSRhMzt0nqseSRKJDpP8",
+      "node_id": "sYaO2tilMM5UdcssJX0v"
+    },
+    "D05": {
+      "voice": "Dispatch",
+      "generation_id": "yMfLYd4OFkjJLmC1Qckg",
+      "node_id": "NFOwc5aR2CPWJREQ4IAF"
+    },
+    "D06": {
+      "voice": "Dispatch",
+      "generation_id": "5hrx94h5jDlPfg66QdV9",
+      "node_id": "PgleYwe6xySjMDeVwKXV"
+    },
+    "D07": {
+      "voice": "Dispatch",
+      "generation_id": "l529b5cHWFa0v7nCDdRJ",
+      "node_id": "7AcgmcdqT1JdUKYxh2EE"
+    },
+    "D08": {
+      "voice": "Dispatch",
+      "generation_id": "TLoZ0cFhNDaz9qM8h0u3",
+      "node_id": "35z3hBIQhq07HuoSOMko"
+    },
+    "D09": {
+      "voice": "Dispatch",
+      "generation_id": "eVPkCKGesxzEXZBTas6o",
+      "node_id": "08rbtbW64mRaS5CHZZVG"
+    },
+    "D10": {
+      "voice": "Dispatch",
+      "generation_id": "4BeY2kSLxeZ7sSJyT90u",
+      "node_id": "RQoY29ymVWhx9xKptVjn"
+    },
+    "D11": {
+      "voice": "Dispatch",
+      "generation_id": "d4zzxIuMfF829CXnkAJD",
+      "node_id": "glKJdBkSM7sfaqbE5hKW"
+    },
+    "D12": {
+      "voice": "Dispatch",
+      "generation_id": "2o5g9NZ0xeTkUfXD06qX",
+      "node_id": "jYenneAUzbtKP9BbRJXT"
+    },
+    "W01": {
+      "voice": "Walt",
+      "generation_id": "1J2s7yJcxfPcY7gH5l7i",
+      "node_id": "Hs8eOstEtCgTECI7IknR"
+    },
+    "W02": {
+      "voice": "Walt",
+      "generation_id": "yP1WcB07oLUf2LGum0tk",
+      "node_id": "Bi8Ls3AhyI4McGwmGrhu"
+    },
+    "W03": {
+      "voice": "Walt",
+      "generation_id": "I4ytjzqRd82LoIbxzLN3",
+      "node_id": "nICp40vOKGNgeXZBDaQy"
+    },
+    "W04": {
+      "voice": "Walt",
+      "generation_id": "15SUWoj5Ou4RW2Wb689S",
+      "node_id": "mcbILTUl4wRVDJXpJwwG"
+    },
+    "F01": {
+      "voice": "Mom",
+      "generation_id": "DFGP7tnYfP3qoiJxudf1",
+      "node_id": "wfkyJ1fxKcgsG3SZAlha"
+    },
+    "H01": {
+      "voice": "Dale",
+      "generation_id": "1py3vpBp4rJsixXNwhCl",
+      "node_id": "dmANHphZ80ODucBAHW7i"
+    },
+    "H02": {
+      "voice": "Dale",
+      "generation_id": "Ua3nk7TqZ0UyzDmLgGaJ",
+      "node_id": "GSvbQkrgjA7mohFZ3yUq"
+    },
+    "M01": {
+      "voice": "Dispatch",
+      "generation_id": "Gs3gFk9V8hUAUMX8jVNK",
+      "node_id": "41vdf1CrGR9YsOkYjJSm"
+    },
+    "M02": {
+      "voice": "Dispatch",
+      "generation_id": "EAKiwlczor02gldJ8Rlw",
+      "node_id": "EdksHfDGWlxqFltbtERg"
+    },
+    "P01": {
+      "voice": "You",
+      "generation_id": "QZ4N0hOoGLoaF88kXqxp",
+      "node_id": "6nxTED86azE0cqSunFGX"
+    },
+    "P02": {
+      "voice": "You",
+      "generation_id": "hWJWDwukf82XbyJg18Qs",
+      "node_id": "YCdg1DpJEkJp951vqPoo"
+    },
+    "P03": {
+      "voice": "You",
+      "generation_id": "d7gub78x7am4G2DPCMFx",
+      "node_id": "cIzEujkGvqfPSPUtmQ1M"
+    },
+    "P04": {
+      "voice": "You",
+      "generation_id": "IKOeQc6r69Z4EJSCtZ5I",
+      "node_id": "0QzAEJ2lBLHhWNFIl5lB"
+    },
+    "P05": {
+      "voice": "You",
+      "generation_id": "fHY3k2fokDtD5ZyVUpR0",
+      "node_id": "J671Ky4eTV34lYE1uDbM"
+    },
+    "P06": {
+      "voice": "You",
+      "generation_id": "fByTZTQVLP2bKbAjjMeQ",
+      "node_id": "hPPJhLwCWoLGhBUwigOA"
+    },
+    "P07": {
+      "voice": "You",
+      "generation_id": "sdbjZQsH1A0VUfSPNinM",
+      "node_id": "lOyEJRoHiIg1yjjlpcOx"
+    },
+    "P08": {
+      "voice": "You",
+      "generation_id": "6B7PAdzpajwdibacmPn5",
+      "node_id": "PvDZ4VbO9Q0iHWkuQ5Gs"
+    },
+    "P09": {
+      "voice": "You",
+      "generation_id": "PgdmcX9paaxkNttDbD3G",
+      "node_id": "mKJUzCtvJk6Va0WBjwuU"
+    },
+    "P10": {
+      "voice": "You",
+      "generation_id": "ECgBRZQcCDY1LUHobWBC",
+      "node_id": "iw0P5jeyduMD1lYHS28a"
+    },
+    "P11": {
+      "voice": "You",
+      "generation_id": "38UQgBbkDx2hSX0GnKB2",
+      "node_id": "7oSuBvfTxefO4zZ88XX4"
+    },
+    "P12": {
+      "voice": "You",
+      "generation_id": "tP8V95jYEYIBr4qkaYHq",
+      "node_id": "RkZwU6mY67vOMuuLxwwd"
+    },
+    "P13": {
+      "voice": "You",
+      "generation_id": "WuAz6u4rzn73plU9Z9YA",
+      "node_id": "j5XvhaKbAZoIGyM2cjAY"
+    },
+    "P14": {
+      "voice": "You",
+      "generation_id": "m9heT8qRcl5iXG9cnBGZ",
+      "node_id": "I6P4LwPA6oFWJxL2YZUR"
+    },
+    "P15": {
+      "voice": "You",
+      "generation_id": "2t1AfiU89xgglzOZeOCp",
+      "node_id": "QfObGbZ24wAPPhB2sIXX"
+    },
+    "P16": {
+      "voice": "You",
+      "generation_id": "3GZmBRGjJiqVp4kHkRZp",
+      "node_id": "2Ec7w1dBB8J822by0SOC"
+    },
+    "P17": {
+      "voice": "You",
+      "generation_id": "uRRvIYb1Fx07HBG99EEw",
+      "node_id": "mIhhkhgSL1jtl61PB79W"
+    },
+    "P18": {
+      "voice": "You",
+      "generation_id": "Hspa9NvtFjO6iVgcQ33S",
+      "node_id": "eyH18NUVeMkHTRiD5Upw"
+    },
+    "P19": {
+      "voice": "You",
+      "generation_id": "a4hDeCCrMcKYinZf91xw",
+      "node_id": "tII6SF5onVCvA2qH93cl"
+    },
+    "P20": {
+      "voice": "You",
+      "generation_id": "6mYnvHDnTVrNxMD9DEfY",
+      "node_id": "3VDPGvfIi7hMuL3aJb3U"
+    },
+    "P21": {
+      "voice": "You",
+      "generation_id": "bOZLYkK9eysEj1y9jYgJ",
+      "node_id": "d3h3fFng95r23pNkCpf2"
+    },
+    "P22": {
+      "voice": "You",
+      "generation_id": "U994iRyncuaG3fgXkuLP",
+      "node_id": "NOats30PAnWQWvRpRqCR"
+    },
+    "P30": {
+      "voice": "You",
+      "generation_id": "wMCbbeHhL1VH7vl4HrVw",
+      "node_id": "bqz9ppaulg68RaiesckT"
+    },
+    "P31": {
+      "voice": "You",
+      "generation_id": "POot9mVSXnH4ah9CFAuh",
+      "node_id": "GljJLquqaYKxlUFM3ekb"
+    },
+    "P32": {
+      "voice": "You",
+      "generation_id": "UeQ5IBVfjlhWvXWJoFTn",
+      "node_id": "PELVX6VUStYjTbVFoadu"
+    },
+    "P33": {
+      "voice": "You",
+      "generation_id": "kN86kBLwevE0v3NGWkjU",
+      "node_id": "2OjJlULyI5COQp2fG4ug"
+    },
+    "P34": {
+      "voice": "You",
+      "generation_id": "pJoZEeVWolDKNOeXzQuc",
+      "node_id": "kITmTlXrCNyf9qGbk48N"
+    },
+    "P35": {
+      "voice": "You",
+      "generation_id": "QF74eIP0pGRWYy3ARIbR",
+      "node_id": "wzzD1owt6O6Ctmf9Ecxp"
+    },
+    "P36": {
+      "voice": "You",
+      "generation_id": "hUwFS7fdaBnIDziQBQAr",
+      "node_id": "GIMbVB37EgYYqgKKfniu"
+    }
+  }
+}
