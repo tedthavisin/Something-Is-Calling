@@ -355,7 +355,7 @@ namespace SomethingIsCalling.EditorTools
         /// The highest stair waypoint someone on the platform can actually see (between the treads, past the deck), and
         /// from where. Tries eyes over the whole platform, standing and crouched, and prefers the catwalk to the cab.
         /// </summary>
-        static int StairsSpot(StairStalker stalker, Vector3 cab, float floor, out Vector3 bestEye)
+        static int StairsSpot(EchoStairs stalker, Vector3 cab, float floor, out Vector3 bestEye)
         {
             var occluders = Occluders(cab);
             var temporary = new Dictionary<MeshRenderer, MeshCollider>();
@@ -497,15 +497,15 @@ namespace SomethingIsCalling.EditorTools
         }
 
         // ------------------------------------------------------------------ the Echo's signs
-        const string SkinwalkerPrefab = "Assets/Monster/Skinwalker/Skinwalker.prefab";
 
         /// <summary>
         /// What the Echo puts out where its fakes send the player to look (<see cref="EchoSightings"/>): one spot per side,
         /// about 30 degrees round from the real reports' spot so the two never stand together, and one on the highest stretch
         /// of the stairs that can be seen from the platform (see StairsSpot). Run after the stalker is set up (Set Up Night does).
         /// </summary>
-        public static EchoSightings BuildEchoSightings(Scene scene, StairStalker stalker)
+        public static EchoSightings BuildEchoSightings(Scene scene, Echo body)
         {
+            var stalker = body != null ? body.stairs : null;
             var sweep = Find<SweepTask>(scene);
             if (sweep == null) throw new System.InvalidOperationException("Run Set Up Radio Task first: there's no sweep.");
             var task = sweep.transform;
@@ -517,7 +517,7 @@ namespace SomethingIsCalling.EditorTools
             var root = Child(task, "Echo Signs");
             var echo = Get<EchoSightings>(task.gameObject);
             echo.detector = detector;
-            echo.stalker = stalker;
+            echo.body = body;
             if (stalker != null) echo.stairsSeeThrough = stalker.seeThrough;
 
             // where they stand
@@ -562,11 +562,17 @@ namespace SomethingIsCalling.EditorTools
             var all = new[] { Side.North, Side.East, Side.South, Side.West };
             echo.signs = new List<EchoSign>();
 
-            // the monster itself, standing at the tree line: only once the player is far enough gone
-            var watcher = Skinwalker(root, "Watcher", true);
-            if (watcher != null)
-                echo.signs.Add(Sign(watcher, "watcher", EchoReaction.Turn, 1.6f, all, minInsanity: 40f, highWeight: 3f,
-                                    idle: watcher.GetComponentInChildren<SkinwalkerIdle>()));
+            // the monster itself, standing at the tree line: only once the player is far enough gone. It's the Echo's
+            // one body, posed there when it's free (Echo.TryPose), drawn pale so it reads at fifty metres.
+            if (body != null)
+            {
+                body.sightings = echo;
+                body.paleMaterial = ProjectMaterial("M_Anomaly_Watcher");
+                body.eyeMaterial = ProjectMaterial("M_Anomaly_Eyes");
+                body.bloodMaterial = ProjectMaterial("M_Anomaly_Blood");
+                EditorUtility.SetDirty(body);
+                echo.signs.Add(BodySign(body, "watcher", EchoReaction.Turn, all, minInsanity: 40f, highWeight: 3f));
+            }
 
             var eyes = Child(root, "Eyes");
             NightPart(eyes, "Body", "Echo_Eyes", Vector3.zero, false);
@@ -587,13 +593,11 @@ namespace SomethingIsCalling.EditorTools
             fireSign.head = head;
             echo.signs.Add(fireSign);
 
-            // on the stairs, through the gap: the monster again, never while the real one is climbing
-            var onStairs = Skinwalker(root, "On The Stairs", false);
-            if (onStairs != null)
+            // on the stairs, through the gap: the monster again, the same body (not while it's climbing for real)
+            if (body != null)
             {
-                var idle = onStairs.GetComponentInChildren<SkinwalkerIdle>();
-                var sign = Sign(onStairs, "on_the_stairs", EchoReaction.Blink, 1.2f, new Side[0], stairs: true, idle: idle);
-                if (idle != null && idle.eyeRenderer != null) sign.eyes = new[] { idle.eyeRenderer };
+                var sign = BodySign(body, "on_the_stairs", EchoReaction.Blink, new Side[0], stairs: true);
+                if (sign.watcher != null && sign.watcher.eyeRenderer != null) sign.eyes = new[] { sign.watcher.eyeRenderer };
                 echo.signs.Add(sign);
             }
 
@@ -635,40 +639,14 @@ namespace SomethingIsCalling.EditorTools
             };
         }
 
-        /// <summary>A still copy of the skinwalker: no colliders, standing idle. Far off, it's drawn unlit so it shows.</summary>
-        static Transform Skinwalker(Transform parent, string name, bool unlit)
+        /// <summary>A sign that is the Echo's own body: Echo poses it (no copy of the monster).</summary>
+        static EchoSign BodySign(Echo body, string id, EchoReaction reaction, Side[] sides, bool stairs = false,
+                                 float minInsanity = 0f, float highWeight = 1f) => new EchoSign
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SkinwalkerPrefab);
-            if (prefab == null)
-            {
-                Debug.LogWarning($"[Echo] No skinwalker prefab at {SkinwalkerPrefab}: no {name}.");
-                return null;
-            }
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
-            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            go.name = name;
-            go.transform.localPosition = Vector3.zero;
-            go.transform.localRotation = Quaternion.identity;
-            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
-            foreach (var r in go.GetComponentsInChildren<Rigidbody>(true)) Object.DestroyImmediate(r);
-            foreach (var a in go.GetComponentsInChildren<AudioSource>(true)) Object.DestroyImmediate(a);
-            // not the stalker: Set Up Night finds the real one by its controller
-            foreach (var c in go.GetComponentsInChildren<SkinwalkerController>(true)) Object.DestroyImmediate(c);
-            if (unlit)
-            {
-                var pale = ProjectMaterial("M_Anomaly_Watcher");
-                var eye = ProjectMaterial("M_Anomaly_Eyes");
-                var blood = ProjectMaterial("M_Anomaly_Blood");
-                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
-                {
-                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                    r.sharedMaterials = r.sharedMaterials.Select(m =>
-                        m == null ? pale : m.name.Contains("Eye") ? eye : m.name.Contains("Blood") || m.name.Contains("Mouth") ? blood : pale).ToArray();
-                }
-                foreach (var l in go.GetComponentsInChildren<Light>(true)) l.enabled = false;
-            }
-            return go.transform;
-        }
+            id = id, root = body.gameObject, aim = body.aim, reaction = reaction, sides = sides, stairs = stairs,
+            minInsanity = minInsanity, highWeight = highWeight, body = true,
+            watcher = body.GetComponentInChildren<SkinwalkerIdle>(),
+        };
 
         static void Model(Transform visual, string mesh)
         {

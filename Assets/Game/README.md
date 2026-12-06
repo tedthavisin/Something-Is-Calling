@@ -33,6 +33,30 @@ insanity (below 34), 2 at Mid (below 67) and 3 at High, once XD1 has played, nev
 radio hallucinations join them (N03 plays the player's last reply back clean). All the numbers are on `NightTask`
 (`NightDirector`, `EchoPool`).
 
+### The Echo itself
+
+There is one skinwalker, and one script decides what it does: `Echo`, on the skinwalker. It's always doing exactly
+one of these, in this order of priority:
+
+| State | What it's doing | Run by |
+|---|---|---|
+| **Gone** / **Inside** | The night is over: at dawn (D15) it runs off past the fog; caught, it's in the cab | `Echo` |
+| **Climbing** | Coming up the stairs (below). A visit cuts anything else short | `EchoStairs` |
+| **Posing** | Standing where a fake sent the player to look (a sign below), or once a night at the photo spot | `EchoSightings` asks, `Echo` decides |
+| **Prowling** | Waiting among the trees below the tower, seen only from the catwalk; the forest goes quiet when it moves, and it leaves prints in the snow | `EchoProwl` (forest atmosphere) |
+
+Anything that sees it tells `Echo` (`Echo.Seen`): the flashlight's eyeshine (`EchoEyeshine`), the binoculars, a stare
+at it while it poses. What that does depends on what it's doing:
+
+- **Prowling or at the photo spot:** it freezes and stares back while the forest falls silent, and goes once the
+  player looks away (or after 8 s).
+- **Posing for a sign:** the sign's reaction (below).
+- **Climbing:** only the flashlight counts: 1.5 s of it and it runs back down.
+
+Watching it costs the same everywhere: 1.5 insanity a second, up to 6 a sighting (`Echo.insanityPerSecond`,
+`maxPerSighting`), charged when the sighting ends. The signs that aren't the body cost the same. The prowl's own tuning
+(how far out, how long it waits, the photo spot at 3 AM) is on `EchoProwl`; the stairs' timing is on `Echo`.
+
 ### Echo sightings
 
 A fake that sends the player to look somewhere (its *Look* in the script: XD1 and XD3 east, XD4 and XD5 west, XD2 and
@@ -44,16 +68,18 @@ twice running:
 
 | Sign | Where | When the player stares |
 |---|---|---|
-| The skinwalker itself, standing at the tree line | any side, from 40 insanity (three times as likely above 70) | its head turns to the tower; gone when he looks away |
+| The Echo itself, standing at the tree line, pale | any side, from 40 insanity (three times as likely above 70), when it's free | its head turns to the tower; gone when he looks away |
 | Eyes low among the trunks, a dark shape behind them | any side, or the stairs | the eyes go out, come back a metre closer, go out for good |
 | A deer carcass, opened up, its head twisted back | any side | gone when he looks away or lowers the binoculars |
 | An antler-and-bone effigy on a post, a hide hung off it | any side | gone the same way |
 | Walt's things: hat, rifle, pack, a flare burning blue, drag marks | south or west | gone the same way |
 | A small fire with something too tall crouched beside it | any side, from 20 insanity | its head turns to the tower; gone when he looks away |
-| The skinwalker on the stairs | the stairs, never while the real one is climbing | its eyes go out, then it's gone |
+| The Echo on the stairs | the stairs, when it's free | its eyes go out, then it's gone |
 
-Watching one costs 1.5 insanity a second, up to 6 for each sign (charged when it's gone), and after 2.5 seconds of
-looking it reacts. The next real report takes it in, and so does dawn.
+The two that are the monster are the Echo's one body, not copies: it's posed there only if it's free (prowling, and
+not being watched at that moment); otherwise something else goes out. Watching one costs what watching the Echo costs
+(above), charged when it's gone, and after 2.5 seconds of looking it reacts. The next real report takes it in, and so
+does dawn; the Echo goes back to the forest.
 
 ### Radio controls
 
@@ -193,9 +219,10 @@ What Ruth tells the player about the tower is true:
 
 ### The thing on the stairs
 
-From 2 AM the skinwalker climbs the tower's stairs, about once every 80 s at Low insanity, 60 at Mid and 40 at High,
+From 2 AM the Echo leaves the forest and climbs the tower's stairs, about once every 80 s at Low insanity, 60 at Mid and 40 at High,
 sooner after the player falls for a fake that wants them out or wants the trapdoor open (going onto the catwalk, or
-opening or unlocking the trapdoor, within 20 s of it). Footsteps on the stairs carry up to the cab (`StairStalker`).
+opening or unlocking the trapdoor, within 20 s of it). Footsteps on the stairs carry up to the cab (`Echo` decides when, `EchoStairs` climbs).
+Once it's back down it returns to the forest.
 
 - **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it runs back down.
 - **At a locked trapdoor** it knocks for a few seconds (+5) and leaves.

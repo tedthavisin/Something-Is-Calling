@@ -235,9 +235,9 @@ namespace SomethingIsCalling.EditorTools
             SetUpBinoculars(all, root);
             SetUpPhoto(all, root, tower, textMaterial);
 
-            // the thing on the stairs: the skinwalker that stood in the cab
-            var walker =all.Select(t => t.GetComponent<SkinwalkerController>()).FirstOrDefault(w => w != null);
-            if (walker == null) { Debug.LogWarning("[Night] No skinwalker in the scene: no stalker."); return; }
+            // the Echo: the one skinwalker (the forest atmosphere's prowler), which also comes up the stairs
+            var walker = all.Select(t => t.GetComponent<SkinwalkerController>()).FirstOrDefault(w => w != null);
+            if (walker == null) { Debug.LogWarning("[Night] No skinwalker in the scene: no Echo."); return; }
             var path = Child(root, "Stalker Path");
             for (int i = path.childCount - 1; i >= 0; i--) Object.DestroyImmediate(path.GetChild(i).gameObject);
             var points = StairPath().Select((p, i) =>
@@ -249,17 +249,13 @@ namespace SomethingIsCalling.EditorTools
             var inside = Child(root, "Stalker Inside");
             inside.SetPositionAndRotation(tower.TransformPoint(new Vector3(-1.25f, Floor, 0.75f)), tower.rotation);
 
-            var stalker = Get<StairStalker>(walker.gameObject);
-            // the forest atmosphere's prowl, on the same body: it has the skinwalker while the stalker is away
-            stalker.prowler = walker.GetComponent<EchoStalker>();
+            var stalker = Get<EchoStairs>(walker.gameObject);
             stalker.walker = walker;
             stalker.path = points;
             stalker.inside = inside;
             stalker.trapdoorLock = lockC;
             stalker.trapdoor = trapdoor;
             stalker.flashlight = flashlight;
-            stalker.director = director;
-            stalker.pool = pool;
             stalker.cabCentre = cab;
             // the stair core (x -1.92..0.40, z -2.02..1.92), from the ground to just under the cab floor
             stalker.seeThrough = new Bounds(tower.TransformPoint(new Vector3(-0.76f, (Floor - 0.25f) / 2f, -0.05f)),
@@ -269,6 +265,21 @@ namespace SomethingIsCalling.EditorTools
             stalker.footstep = SoundCue.Of(Clip("creak_floor"), 0f, 0.35f, 0.5f, 0.9f, 0.15f);
             walker.transform.position = points[0].position;
             EditorUtility.SetDirty(stalker);
+
+            // one brain for the body: the prowl (tuned in the scene, kept as it is) and the stairs are its behaviours
+            var echo = Get<Echo>(walker.gameObject);
+            echo.director = director;
+            echo.pool = pool;
+            echo.prowl = walker.GetComponent<EchoProwl>();
+            echo.stairs = stalker;
+            var aim = Child(walker.transform, "Echo Aim");
+            aim.localPosition = Vector3.up * 1.4f;
+            aim.localRotation = Quaternion.identity;
+            echo.aim = aim;
+            var shine = walker.GetComponent<EchoEyeshine>();
+            if (shine != null) { shine.echo = echo; EditorUtility.SetDirty(shine); }
+            if (echo.prowl == null) Debug.LogWarning("[Night] The skinwalker has no EchoProwl: it waits out of sight between visits.");
+            EditorUtility.SetDirty(echo);
         }
 
         /// <summary>Bottom to top, in tower coordinates: each flight's foot and head, then the foot of the ladder.</summary>

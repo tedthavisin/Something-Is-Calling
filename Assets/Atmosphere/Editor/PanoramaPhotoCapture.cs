@@ -61,7 +61,7 @@ namespace SomethingIsCalling.EditorTools
         static Texture2D[] RenderFaces(PanoramaPhoto photo, Vector3 at)
         {
             var hidden = new List<GameObject>();
-            foreach (var e in Object.FindObjectsByType<EchoStalker>())
+            foreach (var e in Object.FindObjectsByType<Echo>())
                 if (e.gameObject.activeSelf) { e.gameObject.SetActive(false); hidden.Add(e.gameObject); }
             foreach (var ps in Object.FindObjectsByType<ParticleSystem>())
                 if (ps.gameObject.activeSelf) { ps.gameObject.SetActive(false); hidden.Add(ps.gameObject); }

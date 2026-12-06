@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using LookoutTower;
 using UnityEngine;
@@ -5,23 +6,24 @@ using UnityEngine;
 namespace SomethingIsCalling
 {
     /// <summary>
-    /// The Echo prowls the forest around the tower. It waits somewhere among the trees, facing the cab, then moves to
-    /// another spot. Before it moves the forest goes quiet (<see cref="AmbienceDirector.SetHushed"/>) and stays quiet
-    /// until a little after it has stopped. Its feet leave prints in the snow (<see cref="SnowPrints"/>), so the trails
-    /// pile up through the night, and it waits closer to the tower as dawn nears.
+    /// How the Echo prowls the forest around the tower (forest atmosphere). <see cref="Echo"/> decides when; this is the
+    /// how. It waits somewhere among the trees, facing the cab, then moves to another spot. Before it moves the forest
+    /// goes quiet (<see cref="AmbienceDirector.SetHushed"/>) and stays quiet until a little after it has stopped. Its
+    /// feet leave prints in the snow (<see cref="SnowPrints"/>), so the trails pile up through the night, and it waits
+    /// closer to the tower as dawn nears.
     /// It waits close in, below the tower, where the cab's windows can't see it even with your face to the glass but
     /// the catwalk can (<see cref="onlyFromCatwalk"/>): to see it at all you have to go outside.
-    /// Caught in the flashlight beam (<see cref="EchoEyeshine"/>) or the binoculars (<see cref="Binoculars"/>), it
-    /// holds still and stares back while the forest falls silent. Look away and it goes.
-    /// At <see cref="photoSpotHour"/> it goes to stand at <see cref="photoSpot"/>, a place in the wall panorama
-    /// (<see cref="PanoramaPhoto"/>) where the photo shows nothing. At dawn it leaves.
+    /// Seen (<see cref="Echo.IsSeen"/>: the flashlight's eyeshine, the binoculars), it holds still and stares back while
+    /// the forest falls silent. Look away and it goes.
+    /// The photo spot and the dawn exit are tuned here and run by <see cref="Echo"/>.
     /// <code>
-    /// echo.NotifySeen();          // each frame something can see it (the eyeshine and binoculars do this)
-    /// echo.enabled = false;       // stop it prowling (e.g. for a scripted scene)
+    /// prowl.StartWander(true);              // Echo: back to the forest
+    /// prowl.StartVisit(spot, 100f, done);   // Echo: stand at the photo spot
+    /// prowl.Halt();                         // Echo: something else has the body
     /// </code>
     /// </summary>
     [RequireComponent(typeof(SkinwalkerController))]
-    public class EchoStalker : MonoBehaviour
+    public class EchoProwl : MonoBehaviour
     {
         [Tooltip("What it circles: the tower (its CabCentre marker). Empty = found by name, else the world origin.")]
         public Transform centre;
@@ -77,7 +79,7 @@ namespace SomethingIsCalling
         [Tooltip("It stops staring back and leaves anyway after this many seconds of being watched.")]
         public float maxStare = 8f;
 
-        [Header("Photo spot")]
+        [Header("Photo spot (Echo sends it)")]
         [Tooltip("Where it stands for the photo scare: in view of the wall panorama, which shows nothing there. " +
                  "Empty = no photo scare.")]
         public Transform photoSpot;
@@ -86,7 +88,7 @@ namespace SomethingIsCalling
         [Tooltip("Seconds it stands there if nobody sees it.")]
         public float photoSpotStay = 100f;
 
-        [Header("Dawn")]
+        [Header("Dawn (Echo sends it)")]
         [Tooltip("At dawn it leaves for good, out past the fog.")]
         public bool leaveAtDawn = true;
         public float dawnRadius = 75f;
@@ -95,53 +97,19 @@ namespace SomethingIsCalling
         public bool IsMoving { get; private set; }
         /// <summary>Standing at the photo spot.</summary>
         public bool AtPhotoSpot { get; private set; }
-        /// <summary>Something (the flashlight, the binoculars) can see it right now.</summary>
-        public bool IsSeen => Time.time - _lastSeen < 0.25f;
+        /// <summary>Something is running: wandering, a visit or the dawn exit.</summary>
+        public bool Active { get; private set; }
 
+        Echo _echo;
         SkinwalkerController _sw;
         Collider[] _own;
         readonly Collider[] _overlap = new Collider[8];
-        float _lastSeen = -999f, _seenSince;
-        bool _photoDone;
 
+        Echo Echo => _echo != null ? _echo : _echo = GetComponent<Echo>();
+        bool IsSeen => Echo != null && Echo.IsSeen;
+        float SeenFor => Echo != null ? Echo.SeenFor : 0f;
+        float Night => Echo != null ? Echo.NightFraction : 0f;
         Vector3 Centre => centre != null ? centre.position : Vector3.zero;
-        float Night => NightClock.Instance != null ? Mathf.Clamp01(NightClock.Instance.Elapsed / NightClock.Instance.nightLength) : 0f;
-        bool PhotoDue => photoSpot != null && !_photoDone && NightClock.Instance != null &&
-                         NightClock.Instance.MinutesIntoNight >= photoSpotHour * 60;
-        bool Dawn => leaveAtDawn && NightClock.Instance != null && NightClock.Instance.IsDawn;
-
-        /// <summary>True while something else has the body (the <see cref="StairStalker"/> on the stairs).</summary>
-        public bool Paused { get; private set; }
-
-        /// <summary>
-        /// Stop prowling: the <see cref="StairStalker"/> takes the body up the stairs. It stays where it's put until
-        /// <see cref="Resume"/>.
-        /// </summary>
-        public void Pause()
-        {
-            if (Paused) return;
-            Paused = true;
-            StopAllCoroutines();
-            if (ambience != null) ambience.SetHushed(false);
-            IsMoving = false;
-            AtPhotoSpot = false;
-            if (_sw != null) _sw.Stop();
-        }
-
-        /// <summary>Back to the forest, from wherever the body was left (the foot of the stairs).</summary>
-        public void Resume()
-        {
-            if (!Paused) return;
-            Paused = false;
-            if (isActiveAndEnabled) StartCoroutine(Start());
-        }
-
-        /// <summary>Call every frame it can be seen. It freezes, the forest goes quiet, and it leaves once unwatched.</summary>
-        public void NotifySeen()
-        {
-            if (!IsSeen) _seenSince = Time.time;
-            _lastSeen = Time.time;
-        }
 
         void Awake()
         {
@@ -155,67 +123,107 @@ namespace SomethingIsCalling
             if (ambience == null) ambience = FindAnyObjectByType<AmbienceDirector>();
         }
 
-        IEnumerator Start()
+        void OnDisable() => Halt();
+
+        // ------------------------------------------------------------------ what Echo asks for
+
+        /// <summary>Stops whatever it was doing, where it stands. The forest's sound comes back.</summary>
+        public void Halt()
+        {
+            StopAllCoroutines();
+            Active = false;
+            IsMoving = false;
+            AtPhotoSpot = false;
+            if (ambience != null) ambience.SetHushed(false);
+            if (_sw != null) _sw.Stop();
+        }
+
+        /// <summary>Prowls until halted. <paramref name="place"/>: start at a waiting spot (it's out of sight now).</summary>
+        public void StartWander(bool place)
+        {
+            Halt();
+            if (!isActiveAndEnabled) return;
+            Active = true;
+            StartCoroutine(Wander(place));
+        }
+
+        /// <summary>Runs to <paramref name="spot"/> and stands there (the photo scare); <paramref name="done"/> once it goes.</summary>
+        public void StartVisit(Vector3 spot, float stay, Action done)
+        {
+            Halt();
+            if (!isActiveAndEnabled) return;
+            Active = true;
+            StartCoroutine(Visit(spot, stay, done));
+        }
+
+        /// <summary>Leaves for good, out past the fog (dawn).</summary>
+        public void StartLeave()
+        {
+            Halt();
+            if (!isActiveAndEnabled) return;
+            Active = true;
+            StartCoroutine(Leave());
+        }
+
+        // ------------------------------------------------------------------ the prowl
+
+        IEnumerator Wander(bool place)
         {
             if (prints == null) prints = SnowPrints.Instance;
-            PlaceAt(PickSpot(AngleOf(transform.position) + Random.Range(-60f, 60f)));
-            FaceTower(1f);
-            yield return WaitHere(Random.Range(waitAtMidnight.x, waitAtMidnight.y) * 0.5f, false);
-
-            while (enabled)
+            if (place)
             {
-                if (Dawn)
-                {
-                    yield return Move(SpotAt(AngleOf(transform.position) + Random.Range(-40f, 40f), dawnRadius), false);
-                    if (ambience != null) ambience.SetHushed(false);
-                    _sw.Stop();
-                    yield break;
-                }
-
-                bool photo = false;
-                Vector3 next;
-                if (PhotoDue)
-                {
-                    photo = true;
-                    _photoDone = true;
-                    next = photoSpot.position;
-                }
-                else next = PickSpot(AngleOf(transform.position));
-
-                yield return Move(next, IsSeen);
-                AtPhotoSpot = photo;
-                float wait = photo ? photoSpotStay
-                                   : Random.Range(Mathf.Lerp(waitAtMidnight.x, waitAtDawn.x, Night),
-                                                  Mathf.Lerp(waitAtMidnight.y, waitAtDawn.y, Night));
-                yield return WaitHere(wait, photo);
-                AtPhotoSpot = false;
+                PlaceAt(PickSpot(AngleOf(transform.position) + UnityEngine.Random.Range(-60f, 60f)));
+                FaceTower(1f);
+                yield return WaitHere(UnityEngine.Random.Range(waitAtMidnight.x, waitAtMidnight.y) * 0.5f, false);
+            }
+            while (true)
+            {
+                yield return Move(PickSpot(AngleOf(transform.position)), IsSeen);
+                float wait = UnityEngine.Random.Range(Mathf.Lerp(waitAtMidnight.x, waitAtDawn.x, Night),
+                                                      Mathf.Lerp(waitAtMidnight.y, waitAtDawn.y, Night));
+                yield return WaitHere(wait, false);
             }
         }
 
-        void OnDisable()
+        IEnumerator Visit(Vector3 spot, float stay, Action done)
         {
+            if (prints == null) prints = SnowPrints.Instance;
+            yield return Move(spot, IsSeen);
+            AtPhotoSpot = true;
+            yield return WaitHere(stay, true);
+            AtPhotoSpot = false;
+            Active = false;
+            done?.Invoke();
+        }
+
+        IEnumerator Leave()
+        {
+            if (prints == null) prints = SnowPrints.Instance;
+            yield return Move(SpotAt(AngleOf(transform.position) + UnityEngine.Random.Range(-40f, 40f), dawnRadius), false);
             if (ambience != null) ambience.SetHushed(false);
-            IsMoving = false;
-            if (_sw != null) _sw.Stop();
+            _sw.Stop();
+            Active = false;
         }
 
         IEnumerator WaitHere(float duration, bool photo)
         {
             float until = Time.time + duration;
             bool watched = false;
+            float lastSeen = -999f;
             while (true)
             {
                 if (IsSeen)
                 {
                     watched = true;
+                    lastSeen = Time.time;
                     if (ambience != null) ambience.SetHushed(true);    // the forest holds its breath while you look
-                    if (Time.time - _seenSince > maxStare) yield break;
+                    if (SeenFor > maxStare) yield break;
                 }
                 else if (watched)
                 {
-                    if (Time.time - _lastSeen > lookAwayGrace) yield break;      // you looked away: it goes
+                    if (Time.time - lastSeen > lookAwayGrace) yield break;      // you looked away: it goes
                 }
-                else if (Time.time >= until || Dawn || (!photo && PhotoDue) || PlayerWithin(keepAwayFromPlayer * 0.8f))
+                else if (Time.time >= until || (!photo && PlayerWithin(keepAwayFromPlayer * 0.8f)))
                     yield break;
                 yield return null;
             }
@@ -319,8 +327,8 @@ namespace SomethingIsCalling
             bool haveBest = false;
             for (int i = 0; i < 40; i++)
             {
-                float turn = Random.Range(25f, maxTurn) * (Random.value < 0.5f ? -1f : 1f);
-                Vector3 p = SpotAt(fromAngle + turn, Random.Range(r.x, r.y));
+                float turn = UnityEngine.Random.Range(25f, maxTurn) * (UnityEngine.Random.value < 0.5f ? -1f : 1f);
+                Vector3 p = SpotAt(fromAngle + turn, UnityEngine.Random.Range(r.x, r.y));
                 p.y = Ground(p);
                 if (!Clear(p) || PlayerWithinOf(p, keepAwayFromPlayer)) continue;
                 if (onlyFromCatwalk && !OnlyFromCatwalk(p)) continue;
@@ -392,7 +400,7 @@ namespace SomethingIsCalling
             for (int i = 0; i < n; i++)
             {
                 var c = _overlap[i];
-                if (c is TerrainCollider || System.Array.IndexOf(_own, c) >= 0) continue;
+                if (c is TerrainCollider || Array.IndexOf(_own, c) >= 0) continue;
                 return false;
             }
             return true;
@@ -424,7 +432,8 @@ namespace SomethingIsCalling
             return p;
         }
 
-        static float Ground(Vector3 p)
+        /// <summary>The ground under <paramref name="p"/> (the terrain), or its own height off the terrain.</summary>
+        public static float Ground(Vector3 p)
         {
             var t = Terrain.activeTerrain;
             return t != null ? t.SampleHeight(p) + t.transform.position.y : p.y;

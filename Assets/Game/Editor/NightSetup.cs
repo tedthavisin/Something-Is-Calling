@@ -49,14 +49,14 @@ namespace SomethingIsCalling.EditorTools
             var textMaterial = AssetDatabase.LoadAssetAtPath<Material>(SetupUtil.MaterialDir + "/M_WorldText.mat");
             NightWorldSetup.SetUpScene(scene, root.transform, director, pool, textMaterial);
             // what the Echo puts out where its fakes send the player to look
-            RadioTaskSetup.BuildEchoSightings(scene, Find<StairStalker>(scene));
+            RadioTaskSetup.BuildEchoSightings(scene, Find<Echo>(scene));
 
             // how it ends: dawn, breakdown or caught, and the card with the restart
             var outcome = root.AddComponent<NightOutcome>();
             outcome.director = director;
             outcome.pool = pool;
             outcome.radio = radio;
-            outcome.stalker = Find<StairStalker>(scene);
+            outcome.echo = Find<Echo>(scene);
             var trapdoor = Find<TrapdoorLock>(scene);
             outcome.trapdoor = trapdoor != null && trapdoor.trapdoor != null ? trapdoor.trapdoor.transform : null;
             outcome.knock = SoundCue.Of(SetupUtil.Clip("door_close"), 0f, 0.3f, 1f, 0.55f);

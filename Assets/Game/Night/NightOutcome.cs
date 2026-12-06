@@ -24,7 +24,8 @@ namespace SomethingIsCalling
 
         public NightDirector director;
         public EchoPool pool;
-        public StairStalker stalker;
+        [Tooltip("The Echo: getting in ends the night; any other ending stops it.")]
+        public Echo echo;
         public RadioController radio;
         [Tooltip("Where the dawn knocks come from.")]
         public Transform trapdoor;
@@ -67,7 +68,7 @@ namespace SomethingIsCalling
         void OnEnable()
         {
             if (director != null) director.Dawn += OnDawn;
-            if (stalker != null) stalker.Caught += OnCaught;
+            if (echo != null) echo.Caught += OnCaught;
             if (InsanityMeter.Instance != null) InsanityMeter.Instance.onChanged.AddListener(OnInsanity);
             _restart = new InputAction("Restart", InputActionType.Button);
             _restart.AddBinding("<Keyboard>/r");
@@ -89,7 +90,7 @@ namespace SomethingIsCalling
         void OnDisable()
         {
             if (director != null) director.Dawn -= OnDawn;
-            if (stalker != null) stalker.Caught -= OnCaught;
+            if (echo != null) echo.Caught -= OnCaught;
             if (InsanityMeter.Instance != null) InsanityMeter.Instance.onChanged.RemoveListener(OnInsanity);
             _restart?.Dispose();
             _restart = null;
@@ -122,7 +123,7 @@ namespace SomethingIsCalling
             // nothing else happens tonight
             if (director != null) director.enabled = false;
             if (pool != null) pool.enabled = false;
-            if (stalker != null && ending != Ending.Caught) stalker.enabled = false;
+            if (echo != null) echo.End(ending);
             if (radio != null) radio.Drop(_ => true);
             StartCoroutine(ending == Ending.Dawn ? DawnRoutine() : ending == Ending.Breakdown ? BreakdownRoutine() : CaughtRoutine());
             Ended?.Invoke(ending);

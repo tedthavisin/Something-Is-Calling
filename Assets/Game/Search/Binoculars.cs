@@ -81,7 +81,7 @@ namespace SomethingIsCalling
         DesktopExplorer _desktop;
         float _desktopLook, _fogBefore, _nextFind;
         bool _fogChanged;
-        EchoStalker _echo;
+        Echo _echo;
 
         // the lens circles: radius and centres apart, as a share of the view quad (tuned when the quad was 2.86 across)
         const float Across = 4.6f, Tuned = 2.86f;
@@ -218,16 +218,16 @@ namespace SomethingIsCalling
             _view.transform.SetPositionAndRotation(head.position + head.forward * viewDistance, head.rotation);
         }
 
-        /// <summary>Tells the prowling Echo it's been seen when it's near the middle of the view with nothing in between.</summary>
+        /// <summary>Tells the Echo it's been seen when it's near the middle of the view with nothing in between.</summary>
         void SpotEcho()
         {
             if (_echo == null && Time.time >= _nextFind)
             {
-                _echo = FindAnyObjectByType<EchoStalker>();
+                _echo = Echo.Instance != null ? Echo.Instance : FindAnyObjectByType<Echo>();
                 _nextFind = Time.time + 2f;
             }
-            if (_echo == null || !_echo.isActiveAndEnabled || _echo.Paused) return;
-            Vector3 chest = _echo.transform.position + Vector3.up * 1.2f * _echo.transform.lossyScale.y;
+            if (_echo == null || !_echo.isActiveAndEnabled || !_echo.Visible) return;
+            Vector3 chest = _echo.aim.position;
             Vector3 v = _lensCam.WorldToViewportPoint(chest);
             if (v.z <= 0f) return;
             // from the middle, in units of the view's height
@@ -235,7 +235,7 @@ namespace SomethingIsCalling
             if (dx * dx + dy * dy > spotRadius * spotRadius * 0.25f) return;
             var player = Camera.main != null ? Camera.main.transform.root : null;
             if (Sight.Blocked(_lensCam.transform.position, chest, _echo.transform, player, transform)) return;
-            _echo.NotifySeen();
+            _echo.Seen(Echo.SeenBy.Binoculars);
         }
 
         static float Alpha(float cutoffHz, float dt)

@@ -7,7 +7,7 @@ namespace SomethingIsCalling
     /// finds its face and you can see it (<see cref="Sight"/>: window glass and the catwalk railing don't block) two glints light up, far beyond
     /// where the beam lights anything else. They don't blink. They're drawn at least <see cref="minAngularSize"/>
     /// across, so they still read at forty metres in a headset. While they shine it tells the
-    /// <see cref="EchoStalker"/> it's been seen.
+    /// <see cref="Echo"/> it's been seen by the flashlight.
     /// </summary>
     [DefaultExecutionOrder(100)]     // after SkinwalkerIdle has turned the head this frame
     public class EchoEyeshine : MonoBehaviour
@@ -19,7 +19,7 @@ namespace SomethingIsCalling
         [Tooltip("Empty = found in the scene.")]
         public Flashlight flashlight;
         [Tooltip("Empty = on the same object.")]
-        public EchoStalker stalker;
+        public Echo echo;
         [Tooltip("Additive material for the glints (Particles/Unlit, Additive).")]
         public Material glintMaterial;
 
@@ -49,7 +49,7 @@ namespace SomethingIsCalling
 
         void Awake()
         {
-            if (stalker == null) stalker = GetComponent<EchoStalker>();
+            if (echo == null) echo = GetComponent<Echo>();
             if (head == null && eyes != null) head = eyes.transform.parent;
             _mpb = new MaterialPropertyBlock();
 
@@ -100,7 +100,7 @@ namespace SomethingIsCalling
             Vector3 mid = (eyeL + eyeR) * 0.5f;
             float target = Lit(mid, cam.transform);
             Level = Mathf.MoveTowards(Level, target, Time.deltaTime / Mathf.Max(0.01f, target > Level ? fadeIn : fadeOut));
-            if (Level > 0.6f && stalker != null) stalker.NotifySeen();
+            if (Level > 0.6f && echo != null) echo.Seen(Echo.SeenBy.Flashlight);
 
             bool show = Level > 0.005f;
             for (int i = 0; i < 2; i++) _renderers[i].enabled = show;

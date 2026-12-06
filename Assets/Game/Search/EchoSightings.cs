@@ -39,12 +39,17 @@ namespace SomethingIsCalling
         public Transform head;
         [Tooltip("Blink: the eyes.")]
         public Renderer[] eyes = new Renderer[0];
+        [Tooltip("The Echo itself (root is its body): posed there by the Echo, only when it's free.")]
+        public bool body;
     }
 
     /// <summary>
     /// When an Echo fake tells the player to look somewhere (<see cref="RadioLine.look"/>), something of the Echo's is out
     /// there instead of what was reported: signs of the monster, or the monster itself. Watching it costs insanity; stare
     /// long enough and it reacts. It's gone at the next real report (<see cref="NightDirector"/>), and at dawn.
+    /// The signs that are the monster itself are the one body: <see cref="Echo.TryPose"/> stands it there if it's free,
+    /// and if not (on the stairs, or being watched) something else goes out. Watching costs what watching the Echo
+    /// anywhere costs (<see cref="Echo.Charge"/>).
     /// </summary>
     public class EchoSightings : MonoBehaviour
     {
@@ -56,13 +61,12 @@ namespace SomethingIsCalling
         [Tooltip("Where on the platform the stairs spot can be seen from (found by setup; for reference and tests).")]
         public Transform stairsLookout;
         public SightingDetector detector;
-        public StairStalker stalker;
+        [Tooltip("The Echo: the body the monster signs pose, and what watching costs.")]
+        public Echo body;
         [Tooltip("The stair core: the view through it isn't blocked by the stairs' own frame.")]
         public Bounds stairsSeeThrough;
 
         [Header("Watching")]
-        public float insanityPerSecond = 1.5f;
-        public float maxPerSighting = 6f;
         public float reactAfter = 2.5f;
         [Tooltip("Above this insanity, signs with a high weight are picked more.")]
         public float highInsanity = 70f;
@@ -83,7 +87,7 @@ namespace SomethingIsCalling
 
         void Awake()
         {
-            foreach (var s in signs) if (s.root != null) s.root.SetActive(false);
+            foreach (var s in signs) if (s.root != null && !s.body) s.root.SetActive(false);
         }
 
         static float Insanity => InsanityMeter.Instance != null ? InsanityMeter.Instance.Value : 0f;
@@ -98,9 +102,7 @@ namespace SomethingIsCalling
             if (look == EchoLook.Stairs)
             {
                 spot = stairsSpot;
-                bool visiting = stalker != null && stalker.State != StairStalker.Phase.Away;
-                // the real thing is on the stairs: don't put a second one there
-                pick = signs.Where(s => s.stairs && s.root != null && !(visiting && s.watcher != null)).ToList();
+                pick = signs.Where(s => s.stairs && s.root != null).ToList();
             }
             else
             {
@@ -113,12 +115,29 @@ namespace SomethingIsCalling
                 Debug.Log($"[Echo] Nothing to put out at {look}.");
                 return;
             }
+            var all = new List<EchoSign>(pick);
             if (pick.Count > 1) pick.RemoveAll(s => s.id == _last);
             var sign = Weighted(pick);
-            sign.root.transform.SetPositionAndRotation(spot.position, spot.rotation);
-            if (sign.watcher != null) sign.watcher.watchPlayer = false;
+            if (sign.body && (body == null || !body.TryPose(spot, look)))
+            {
+                // the Echo's busy (on the stairs, or someone's watching it): something of its own instead, even the
+                // same as last time
+                pick = all;
+                pick.RemoveAll(s => s.body);
+                if (pick.Count == 0)
+                {
+                    Debug.Log($"[Echo] Nothing to put out at {look}: the Echo's busy.");
+                    return;
+                }
+                sign = Weighted(pick);
+            }
+            if (!sign.body)
+            {
+                sign.root.transform.SetPositionAndRotation(spot.position, spot.rotation);
+                if (sign.watcher != null) sign.watcher.watchPlayer = false;
+                sign.root.SetActive(true);
+            }
             foreach (var e in sign.eyes) if (e != null) e.enabled = true;
-            sign.root.SetActive(true);
             Current = sign;
             Where = look;
             Watched = 0f;
@@ -148,11 +167,15 @@ namespace SomethingIsCalling
             if (Current == null) return;
             var sign = Current;
             Current = null;
-            sign.root.SetActive(false);
-            float cost = Mathf.Min(Watched * insanityPerSecond, maxPerSighting);
-            if (Watched > 0f)
-                TaskEvents.Report(new TaskResult("Echo sign", TaskOutcome.Failed,
-                    $"watched the {sign.id} at {Where} for {Watched:0.0} s", cost));
+            if (sign.body)
+            {
+                foreach (var e in sign.eyes) if (e != null) e.enabled = true;
+                if (body != null) body.EndPose();
+            }
+            else sign.root.SetActive(false);
+            string what = $"the {sign.id} at {Where}";
+            if (body != null) body.Charge("Echo sign", Watched, what);
+            else Echo.ChargeAt("Echo sign", Watched, what, Echo.DefaultInsanityPerSecond, Echo.DefaultMaxPerSighting);
             Hidden?.Invoke(sign);
         }
 
@@ -160,8 +183,8 @@ namespace SomethingIsCalling
         {
             var sign = Current;
             if (sign == null) return;
-            // the stalker came up the stairs: what was standing there makes way for it
-            if (Where == EchoLook.Stairs && sign.watcher != null && stalker != null && stalker.State != StairStalker.Phase.Away)
+            // the Echo was posing here and has gone (up the stairs, or the night's over)
+            if (sign.body && (body == null || body.Now != Echo.State.Posing))
             {
                 Clear();
                 return;
@@ -177,6 +200,7 @@ namespace SomethingIsCalling
                 Watched += Time.deltaTime;
                 _lookedAway = 0f;
                 _throughBinoculars = Binoculars.LookingThrough;
+                if (sign.body && body != null) body.Seen(_throughBinoculars ? Echo.SeenBy.Binoculars : Echo.SeenBy.Eyes);
             }
             else _lookedAway += Time.deltaTime;
 

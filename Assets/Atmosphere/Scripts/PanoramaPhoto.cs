@@ -5,7 +5,7 @@ namespace SomethingIsCalling
     /// <summary>
     /// The framed panorama on the cab's north wall: an old black-and-white daytime photo of the view from the
     /// tower, with compass headings along the top. Compare it with the forest through the binoculars: at
-    /// <see cref="EchoStalker.photoSpotHour"/> something stands out there that the photo doesn't show.
+    /// <see cref="EchoProwl.photoSpotHour"/> something stands out there that the photo doesn't show.
     /// The photo is taken from the scene itself, without the Echo, by
     /// <c>Tools ▸ Something Is Calling ▸ Retake Panorama Photo</c>. Retake it after moving trees or the tower.
     /// These fields only matter to that tool.
