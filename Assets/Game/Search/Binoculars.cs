@@ -1,0 +1,375 @@
+using LookoutTower;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace SomethingIsCalling
+{
+    /// <summary>
+    /// The binoculars on the east windowsill, for Ruth's reports ("take the binoculars, look, and tell me what
+    /// you see").
+    /// Desktop: <b>E</b> takes them, hold <b>F</b> to look through them, <b>G</b> puts them back.
+    /// VR: grab them and raise them to your eyes. Let go and they go back to the sill.
+    /// Looking through them draws a second camera's narrow view on a quad far in front of the eyes (so both eyes rest
+    /// near infinity), irised in and out. The lens camera follows the head through a one-euro filter, so the tremor of
+    /// a held head isn't magnified but turning stays quick. A compass tape runs along the bottom of the view.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody))]
+    public class Binoculars : HeldItem, IInteractable
+    {
+        [Tooltip("Where they're put back. Made at their starting pose if empty.")]
+        public Transform rest;
+        [Tooltip("Vertical field of view through the lenses, in degrees.")]
+        [Range(2f, 30f)] public float zoomFov = 12f;
+        [Tooltip("VR: held this close to the head starts looking through them.")]
+        public float eyeDistance = 0.18f;
+        [Tooltip("VR: looking stops only once they're this far from the head (so it doesn't flicker at the edge).")]
+        public float letGoDistance = 0.26f;
+        [Tooltip("VR: they must be in front of the face, within this angle of where the head points.")]
+        [Range(10f, 90f)] public float maxAngle = 50f;
+        [Tooltip("Material using SomethingIsCalling/BinocularLens.")]
+        public Material lensMaterial;
+        [Tooltip("Height of the lens picture in pixels; it's 3:2, the shape of the two circles.")]
+        public int lensResolution = 720;
+        [Tooltip("How far in front of the eyes the view is drawn. Far, so the eyes don't converge on a near picture.")]
+        public float viewDistance = 20f;
+        [Tooltip("Steadiness: the filter's cut-off at rest, Hz. Lower is steadier but lags more.")]
+        [Range(0.2f, 10f)] public float steadiness = 1.2f;
+        [Tooltip("How quickly the filter lets go when the head turns (per degree per second).")]
+        [Range(0f, 0.2f)] public float turnResponse = 0.04f;
+        [Tooltip("Seconds for the view to iris open or shut.")]
+        public float irisSeconds = 0.12f;
+        [Tooltip("Light gathering: how much brighter the view is than the naked eye.")]
+        [Range(0.5f, 3f)] public float gain = 1.4f;
+        [Range(0f, 1f)] public float compass = 0.6f;
+        [Tooltip("Fog density through the lenses, as a share of the night's: they see further into the murk.")]
+        [Range(0.05f, 1f)] public float fogInView = 0.45f;
+        [Tooltip("Desktop: mouse look speed while looking through them, as a share of normal.")]
+        [Range(0.05f, 1f)] public float desktopLookScale = 0.25f;
+        [Tooltip("The prowling Echo (forest atmosphere) counts as spotted within this share of the way from the middle of "
+                 + "the view to its edge.")]
+        [Range(0.1f, 1f)] public float spotRadius = 0.55f;
+        [Tooltip("Editor only, for tuning: look through them from the main camera without holding them.")]
+        public bool lookInEditor;
+        public SoundCue raise;
+
+        /// <summary>True while the player is looking through them.</summary>
+        public static bool LookingThrough { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLooking() => LookingThrough = false;
+
+        public string Prompt => IsHeld ? "" : "Take the binoculars";
+
+        /// <summary>The lens camera's (steadied) heading: 0 north, 90 east.</summary>
+        public float Heading { get; private set; }
+        /// <summary>The lens camera, once built.</summary>
+        public Camera LensCamera => _lensCam;
+
+        Camera _lensCam;
+        RenderTexture _rt;
+        GameObject _view;
+        Material _viewMat;
+        Renderer[] _renderers;
+        Rigidbody _body;
+        float _open, _lastRaise = -10f, _speed;
+        Quaternion _steady, _lastRaw;
+        bool _fresh;
+        DesktopExplorer _desktop;
+        float _desktopLook, _fogBefore, _nextFind;
+        bool _fogChanged;
+        Echo _echo;
+
+        // the lens circles: radius and centres apart, as a share of the view quad (tuned when the quad was 2.86 across)
+        const float Across = 4.6f, Tuned = 2.86f;
+        static float Radius => 0.2f * Tuned / Across;
+        static float Apart => 0.2f * Tuned / Across;
+
+        protected override void Awake()
+        {
+            base.Awake();
+            _body = GetComponent<Rigidbody>();
+            _renderers = GetComponentsInChildren<Renderer>(true);
+            if (rest == null)
+            {
+                rest = new GameObject("Binoculars Rest").transform;
+                rest.SetParent(transform.parent, false);
+                rest.SetPositionAndRotation(transform.position, transform.rotation);
+            }
+        }
+
+        void Start() => PutBack();
+
+        void OnEnable()
+        {
+            RenderPipelineManager.beginCameraRendering += BeforeLens;
+            RenderPipelineManager.endCameraRendering += AfterLens;
+        }
+
+        // The fog is scene-wide: thin it just for the lens camera's render, and put it back after.
+        void BeforeLens(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera != _lensCam || _fogChanged) return;
+            _fogChanged = true;
+            _fogBefore = RenderSettings.fogDensity;
+            RenderSettings.fogDensity = _fogBefore * fogInView;
+        }
+
+        void AfterLens(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera != _lensCam || !_fogChanged) return;
+            _fogChanged = false;
+            RenderSettings.fogDensity = _fogBefore;
+        }
+
+        public void Interact()
+        {
+            if (!InVr) HoldOnDesktop();
+        }
+
+        protected override void OnTaken() => _body.isKinematic = true;
+
+        protected override void OnReleased()
+        {
+            SetLooking(false);
+            PutBack();
+        }
+
+        void PutBack()
+        {
+            _body.isKinematic = true;
+            transform.SetPositionAndRotation(rest.position, rest.rotation);
+        }
+
+        /// <summary>
+        /// VR: whether binoculars held <paramref name="distance"/> from the head, <paramref name="angle"/> degrees off where
+        /// it points, count as looking through them. Once looking, they have to come further away to stop.
+        /// </summary>
+        public static bool HeldToEyes(bool lookingNow, float distance, float angle, float start, float stop, float maxAngle)
+        {
+            if (distance >= (lookingNow ? stop : start)) return false;
+            // right up against the face the angle means nothing
+            return distance < 0.06f || angle < maxAngle;
+        }
+
+        void Update()
+        {
+            var cam = Camera.main;
+            bool looking = false;
+            if (cam != null && IsHeld)
+            {
+                if (HeldOnDesktop) looking = FHeld();
+                else if (HeldInHand)
+                {
+                    var to = transform.position - cam.transform.position;
+                    looking = HeldToEyes(LookingThrough, to.magnitude, Vector3.Angle(cam.transform.forward, to),
+                                         eyeDistance, letGoDistance, maxAngle);
+                }
+            }
+            if (HeldOnDesktop && GPressed()) { ReleaseDesktop(); looking = false; }
+#if UNITY_EDITOR
+            if (lookInEditor && cam != null) looking = true;
+#endif
+            SetLooking(looking);
+
+            // iris
+            if (_view != null)
+            {
+                float target = LookingThrough ? 1f : 0f;
+                _open = irisSeconds > 0f ? Mathf.MoveTowards(_open, target, Time.unscaledDeltaTime / irisSeconds) : target;
+                _viewMat.SetFloat("_Open", Mathf.SmoothStep(0f, 1f, _open));
+                if (!LookingThrough && _open <= 0f && _view.activeSelf)
+                {
+                    _view.SetActive(false);
+                    _lensCam.enabled = false;
+                }
+            }
+        }
+
+        protected override void LateUpdate()
+        {
+            base.LateUpdate();
+            if (_view == null || !_view.activeSelf) return;
+            var cam = Camera.main;
+            if (cam == null) { SetLooking(false); return; }
+            var head = cam.transform;
+            var raw = head.rotation;
+            float dt = Mathf.Max(Time.unscaledDeltaTime, 1e-4f);
+            if (_fresh)
+            {
+                _steady = _lastRaw = raw;
+                _speed = 0f;
+                _fresh = false;
+            }
+            // one-euro filter: steady at rest, quick when turning
+            float speed = Quaternion.Angle(_lastRaw, raw) / dt;
+            _lastRaw = raw;
+            _speed = Mathf.Lerp(_speed, speed, Alpha(1f, dt));
+            _steady = Quaternion.Slerp(_steady, raw, Alpha(steadiness + turnResponse * _speed, dt));
+            _lensCam.transform.SetPositionAndRotation(head.position, _steady);
+            var f = _steady * Vector3.forward;
+            Heading = Mathf.Repeat(Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, 360f);
+            _viewMat.SetFloat("_Heading", Heading);
+            if (LookingThrough) SpotEcho();
+            // the circles stay put in front of the eyes; only the picture in them is steadied
+            _view.transform.SetPositionAndRotation(head.position + head.forward * viewDistance, head.rotation);
+        }
+
+        /// <summary>Tells the Echo it's been seen when it's near the middle of the view with nothing in between.</summary>
+        void SpotEcho()
+        {
+            if (_echo == null && Time.time >= _nextFind)
+            {
+                _echo = Echo.Instance != null ? Echo.Instance : FindAnyObjectByType<Echo>();
+                _nextFind = Time.time + 2f;
+            }
+            if (_echo == null || !_echo.isActiveAndEnabled || !_echo.Visible) return;
+            Vector3 chest = _echo.aim.position;
+            Vector3 v = _lensCam.WorldToViewportPoint(chest);
+            if (v.z <= 0f) return;
+            // from the middle, in units of the view's height
+            float dx = (v.x - 0.5f) * _lensCam.aspect, dy = v.y - 0.5f;
+            if (dx * dx + dy * dy > spotRadius * spotRadius * 0.25f) return;
+            var player = Camera.main != null ? Camera.main.transform.root : null;
+            if (Sight.Blocked(_lensCam.transform.position, chest, _echo.transform, player, transform)) return;
+            _echo.Seen(Echo.SeenBy.Binoculars);
+        }
+
+        static float Alpha(float cutoffHz, float dt)
+        {
+            float tau = 1f / (2f * Mathf.PI * cutoffHz);
+            return 1f / (1f + tau / dt);
+        }
+
+        void SetLooking(bool on)
+        {
+            if (on == LookingThrough || on && lensMaterial == null) return;
+            LookingThrough = on;
+            if (on)
+            {
+                Build();
+                _lensCam.enabled = true;
+                _view.SetActive(true);
+                _fresh = true;
+                if (Time.unscaledTime - _lastRaise > 0.5f) Sfx.Play(raise, transform.position, 0.6f, 3f);
+                _lastRaise = Time.unscaledTime;
+                var main = Camera.main;
+                _desktop = main != null ? main.GetComponentInParent<DesktopExplorer>() : null;
+                if (_desktop != null)
+                {
+                    _desktopLook = _desktop.lookSensitivity;
+                    _desktop.lookSensitivity = _desktopLook * desktopLookScale;
+                }
+            }
+            else if (_desktop != null)
+            {
+                _desktop.lookSensitivity = _desktopLook;
+                _desktop = null;
+            }
+            // held right in front of the eyes they'd cover the view (or clip into the face in VR)
+            foreach (var r in _renderers) if (r != null) r.enabled = !on;
+        }
+
+        void Build()
+        {
+            if (_lensCam != null) return;
+            float aspect = (Apart + 2f * Radius) / (2f * Radius);
+            int h = Mathf.Max(64, lensResolution), w = Mathf.RoundToInt(h * aspect);
+            var desc = new RenderTextureDescriptor(w, h, RenderTextureFormat.Default, 24) { msaaSamples = 4 };
+            _rt = new RenderTexture(desc) { name = "Binocular view", wrapMode = TextureWrapMode.Clamp };
+            var camGo = new GameObject("Binocular Lens Camera");
+            _lensCam = camGo.AddComponent<Camera>();
+            _lensCam.fieldOfView = zoomFov;
+            _lensCam.nearClipPlane = 0.5f;        // past the binoculars (the view quad is on a layer it skips)
+            _lensCam.farClipPlane = 400f;
+            _lensCam.targetTexture = _rt;
+            _lensCam.aspect = aspect;
+            _lensCam.stereoTargetEye = StereoTargetEyeMask.None;
+            _lensCam.enabled = false;
+            var main = Camera.main;
+            var data = _lensCam.GetUniversalAdditionalCameraData();
+            data.renderShadows = false;           // night: they're faint anyway, and this camera is a second full render
+            data.antialiasing = AntialiasingMode.None;
+            // no post-processing: URP's on-tile post pass can't take the 4x MSAA picture (sample count mismatch), and
+            // the lens shader's gain does the brightening
+            data.renderPostProcessing = false;
+            if (main != null)
+            {
+                _lensCam.clearFlags = main.clearFlags;
+                _lensCam.backgroundColor = main.backgroundColor;
+                _lensCam.cullingMask = main.cullingMask;
+                _lensCam.allowHDR = main.allowHDR;
+            }
+
+            _view = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            _view.name = "Binocular View";
+            // the quad is far out in front of the lens camera too: keep it out of the lens's own picture
+            int layer = ViewLayer(main != null ? main.cullingMask : ~0);
+            _view.layer = layer;
+            _lensCam.cullingMask &= ~(1 << layer);
+            Destroy(_view.GetComponent<Collider>());
+            // about 133 degrees across, past the edges of any view
+            _view.transform.localScale = Vector3.one * viewDistance * Across;
+            var r = _view.GetComponent<MeshRenderer>();
+            _viewMat = new Material(lensMaterial) { mainTexture = _rt };
+            _viewMat.SetFloat("_Radius", Radius);
+            _viewMat.SetFloat("_Apart", Apart);
+            _viewMat.SetFloat("_Gain", gain);
+            _viewMat.SetFloat("_Compass", compass);
+            _viewMat.SetFloat("_Open", 0f);
+            r.sharedMaterial = _viewMat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            _view.SetActive(false);
+        }
+
+        /// <summary>An unnamed layer the main camera draws, for the view quad (the lens camera leaves it out).</summary>
+        static int ViewLayer(int mainMask)
+        {
+            for (int i = 31; i >= 8; i--)
+                if (string.IsNullOrEmpty(LayerMask.LayerToName(i)) && (mainMask & (1 << i)) != 0) return i;
+            return 2;   // Ignore Raycast
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            RenderPipelineManager.beginCameraRendering -= BeforeLens;
+            RenderPipelineManager.endCameraRendering -= AfterLens;
+            if (_fogChanged) AfterLens(default, _lensCam);
+            SetLooking(false);
+            _open = 0f;
+            if (_view != null) _view.SetActive(false);
+            if (_lensCam != null) _lensCam.enabled = false;
+        }
+
+        void OnDestroy()
+        {
+            if (_lensCam != null) Destroy(_lensCam.gameObject);
+            if (_view != null) Destroy(_view);
+            if (_viewMat != null) Destroy(_viewMat);
+            if (_rt != null) _rt.Release();
+        }
+
+        static bool FHeld()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.fKey.isPressed;
+#else
+            return Input.GetKey(KeyCode.F);
+#endif
+        }
+
+        static bool GPressed()
+        {
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.G);
+#endif
+        }
+    }
+}

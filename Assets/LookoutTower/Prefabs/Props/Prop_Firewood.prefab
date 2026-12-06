@@ -91,6 +91,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2875914228714708422
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6737567933354938517}
+  m_Layer: 0
+  m_Name: Spare Log
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6737567933354938517
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2875914228714708422}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: -0.034899496, z: 0, w: 0.99939084}
+  m_LocalPosition: {x: 0, y: 0.39, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8964591396951047332}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5227258017145461282
 GameObject:
   m_ObjectHideFlags: 0
@@ -101,6 +132,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8964591396951047332}
   - component: {fileID: 1496355707947582118}
+  - component: {fileID: 4872111903607231017}
   m_Layer: 0
   m_Name: Prop_Firewood
   m_TagString: Untagged
@@ -122,6 +154,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5364769136446770113}
+  - {fileID: 6737567933354938517}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1496355707947582118
@@ -145,3 +178,26 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.45758486, y: 0.50499916, z: 0.4043584}
   m_Center: {x: -0.0000015497208, y: 0.24750137, z: -0.0010974407}
+--- !u!114 &4872111903607231017
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5227258017145461282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 26eeb3eda24770246a6dfe862b016da7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.FirewoodPile
+  logPrefab: {fileID: 822655293650708370, guid: 0b61e13bbee95924f8692ef84b99e969, type: 3}
+  spareSpot: {fileID: 6737567933354938517}
+  stock: -1
+  respawnSeconds: 0.8
+  takeSound:
+    clip: {fileID: 8300000, guid: 52ca3970e6ddc46e0b36fda6c9a1219a, type: 3}
+    start: 0
+    length: 0.3
+    volume: 0.35
+    pitch: 1.25
+    pitchJitter: 0.1

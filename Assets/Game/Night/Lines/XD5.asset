@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: XD5
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: XD5
+  voice: 1
+  kind: 2
+  clip: {fileID: 8300000, guid: 95e257378c951b643acbae273f722c42, type: 3}
+  text: Tower Four, Dispatch / smoke / north of you / Look west / Go out on the catwalk.
+  caption: Tower Four, Dispatch... smoke... north of you... Look west... Go out on
+    the catwalk.
+  piecedFrom:
+  - D01
+  - D01
+  - D03
+  - D10
+  - I04
+  wants: 1
+  look: 4
+  tier: 1
+  unlockedBy: XD1
+  offeredFor: 0

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: I01
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: I01
+  voice: 1
+  kind: 0
+  clip: {fileID: 8300000, guid: e07dab1d979b65c45815e73db0c4def0, type: 3}
+  text: '[clears throat] Tower Four, Dispatch. [dry] Evening, and welcome to the
+    Cold Creek district. You''re the night lookout. Six towers on this ridge, and
+    yours is the only one staffed this time of year. You stay put till your relief
+    comes up at first light. Three things keep that tower running. One: keep the
+    stove fed. Wood''s by the door. Let it die and your windows fog over, and you''re
+    blind up there. Two: your generator ices up on nights like this. Hammer''s by
+    the hatch. Knock the ice off. If it quits, the trapdoor lock goes with it, and
+    the trapdoor unlocks. How copy?'
+  caption: 'Tower Four, Dispatch. Evening, and welcome to the Cold Creek district.
+    You''re the night lookout. Six towers on this ridge, and yours is the only one
+    staffed this time of year. You stay put till your relief comes up at first light.
+    Three things keep that tower running. One: keep the stove fed. Wood''s by the
+    door. Let it die and your windows fog over, and you''re blind up there. Two:
+    your generator ices up on nights like this. Hammer''s by the hatch. Knock the
+    ice off. If it quits, the trapdoor lock goes with it, and the trapdoor unlocks.
+    How copy?'
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

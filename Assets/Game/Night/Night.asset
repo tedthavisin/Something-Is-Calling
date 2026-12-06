@@ -1,0 +1,321 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e21be43756d43458838b4e71905e241, type: 3}
+  m_Name: Night
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.NightScript
+  beats:
+  - line: {fileID: 11400000, guid: 1c72a352346ac5348910f686b60ae07a, type: 2}
+    minute: -4
+    after: 
+    replies:
+    - {fileID: 11400000, guid: e237502a062fced4fba8da1e09d7f38b, type: 2}
+    - {fileID: 11400000, guid: 23a470cc601f35c498763d8395e31587, type: 2}
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: dfec014d807c6dc42af25999dd9f742d, type: 2}
+    minute: -3
+    after: 
+    replies:
+    - {fileID: 11400000, guid: 4847474517f9557409a01949b06f3a48, type: 2}
+    - {fileID: 11400000, guid: 559bf5ad21906004b8f17177a599f621, type: 2}
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 2a5b9cc2ec44ff54eac17cefd5277d20, type: 2}
+    minute: 0
+    after: I06
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 884c45982bdf0eb41a648eb61b43d134, type: 2}
+    minute: -2
+    after: 
+    replies:
+    - {fileID: 11400000, guid: 7984db21e34512740bc8a5c9fd359864, type: 2}
+    - {fileID: 11400000, guid: e3404ba94f7d0d743a58b0ebfd23e1ac, type: 2}
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 42d9cdd07789ff14da0cf2b93538b6d1, type: 2}
+    minute: 0
+    after: I10
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 84d5896230b5cb64db14be5d7cd3882a, type: 2}
+    minute: 0
+    after: 
+    replies:
+    - {fileID: 11400000, guid: a834baba0094b6c43835cd5c322bb2f1, type: 2}
+    - {fileID: 11400000, guid: 10e40cd55096b8043b2e20c2d43a4d08, type: 2}
+    task: 0
+    silent: 0
+    report: 1
+    look: 1
+    answer: S01
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: b5f2351a13ea182478b6229b64567269, type: 2}
+    minute: 0
+    after: D01#report
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: ff893f97d861188479e5d9f8765256a8, type: 2}
+    minute: 20
+    after: 
+    replies:
+    - {fileID: 11400000, guid: be7ebecea8ac5f24ab3fd59970b4b3f5, type: 2}
+    - {fileID: 11400000, guid: cc5ac53626de525448794f5d8f6e723d, type: 2}
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: f047826d86ccd3346951a9d9269b15fb, type: 2}
+    minute: 22
+    after: 
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 48073830dc5690d43b9c3d26737df56a, type: 2}
+    minute: 60
+    after: 
+    replies:
+    - {fileID: 11400000, guid: a834baba0094b6c43835cd5c322bb2f1, type: 2}
+    - {fileID: 11400000, guid: 10e40cd55096b8043b2e20c2d43a4d08, type: 2}
+    task: 0
+    silent: 0
+    report: 1
+    look: 0
+    answer: S02
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 68903ad8db92e0043be0008054e2ddab, type: 2}
+    minute: 0
+    after: D03#report
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 1
+  - line: {fileID: 11400000, guid: 6d69ccd30ff5bd0489fee2bebabad37a, type: 2}
+    minute: 120
+    after: 
+    replies:
+    - {fileID: 11400000, guid: a834baba0094b6c43835cd5c322bb2f1, type: 2}
+    - {fileID: 11400000, guid: 10e40cd55096b8043b2e20c2d43a4d08, type: 2}
+    task: 0
+    silent: 0
+    report: 1
+    look: 2
+    answer: S03
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 60a2f0cd7afafa340a9319444d6de95b, type: 2}
+    minute: 0
+    after: D07#report
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 1
+  - line: {fileID: 11400000, guid: c9af8c954d1fcc9499f7c2b27ff91dfc, type: 2}
+    minute: 140
+    after: 
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: c220c30d769961f4db7c7116a49b1c37, type: 2}
+    minute: 160
+    after: 
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: cc5f5be882114eb4db7847c3c96b45cd, type: 2}
+    minute: 180
+    after: 
+    replies:
+    - {fileID: 11400000, guid: a834baba0094b6c43835cd5c322bb2f1, type: 2}
+    - {fileID: 11400000, guid: 10e40cd55096b8043b2e20c2d43a4d08, type: 2}
+    task: 0
+    silent: 0
+    report: 1
+    look: 3
+    answer: S04
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: a989a892042a4d1479893b9e4e580789, type: 2}
+    minute: 0
+    after: D10#report
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 1
+  - line: {fileID: 11400000, guid: 041569c19e20f1d4885f375ea8627789, type: 2}
+    minute: 240
+    after: 
+    replies:
+    - {fileID: 11400000, guid: a834baba0094b6c43835cd5c322bb2f1, type: 2}
+    - {fileID: 11400000, guid: 10e40cd55096b8043b2e20c2d43a4d08, type: 2}
+    task: 0
+    silent: 0
+    report: 1
+    look: 0
+    answer: S05
+    nothingThere: 1
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 8e95c18a911eb1549b25a2810cdef0e3, type: 2}
+    minute: 260
+    after: 
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: cb86edd9853ba0e4fac9d56881b8aa9f, type: 2}
+    minute: 300
+    after: 
+    replies:
+    - {fileID: 11400000, guid: a49b28fd4751b0345b99cf6a87d7d112, type: 2}
+    - {fileID: 11400000, guid: 5ba6c183a86531642a8da5b8170ca17d, type: 2}
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 48576c62ddaab9a40b55c4a8b21310fe, type: 2}
+    minute: 315
+    after: 
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 011a1a12fa046ec49bab31a3d0792f21, type: 2}
+    minute: 0
+    after: XY1
+    replies:
+    - {fileID: 11400000, guid: c6dbc8ced66079a4fbd87955f68e0c1b, type: 2}
+    - {fileID: 11400000, guid: eabe3e376f3dc784bbfbe53c00d361c0, type: 2}
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  - line: {fileID: 11400000, guid: 40044aa5e72ee5641830c08f178f53f6, type: 2}
+    minute: 360
+    after: 
+    replies: []
+    task: 0
+    silent: 0
+    report: 0
+    look: 0
+    answer: 
+    nothingThere: 0
+    insteadOfAnswer: 0
+  pool:
+  - {fileID: 11400000, guid: 8437e9f75e785484ba16af3a6fe5a008, type: 2}
+  - {fileID: 11400000, guid: 36cfd82a135fc154abde84296e096f79, type: 2}
+  - {fileID: 11400000, guid: 7bc1871d064d56741b691a4db58efbd3, type: 2}
+  - {fileID: 11400000, guid: 8ac940f4decdef8448e56390bc23782f, type: 2}
+  fakeReplies:
+  - {fileID: 11400000, guid: 6dc0f3ebd5ee0c945b220fac3358d7b6, type: 2}
+  - {fileID: 11400000, guid: e2f2111b3a216b2479930b5039bae7bc, type: 2}
+  - {fileID: 11400000, guid: 8c6e6e76cda75314ab05d179e61766d7, type: 2}
+  - {fileID: 11400000, guid: adb248dca49440641af9d1706d3922cf, type: 2}
+  missed:
+  - {fileID: 11400000, guid: 0e7eefeb6d258af48a23391d792e9575, type: 2}
+  - {fileID: 11400000, guid: 3230f60dc3087ee4b9b5d396915dde4f, type: 2}
+  hallucinations:
+  - {fileID: 11400000, guid: 8e3b532541cc7f148a91668018dc4d84, type: 2}
+  - {fileID: 11400000, guid: 7a5218a2bdc9a5a469b35096b9ffbe11, type: 2}
+  - {fileID: 11400000, guid: 129681f395bf8ed42b50e64bdb0d7b46, type: 2}
+  - {fileID: 11400000, guid: 70ec260d37b383441a0339ce9f4fb6b8, type: 2}
+  acknowledgements:
+  - {fileID: 11400000, guid: a834baba0094b6c43835cd5c322bb2f1, type: 2}
+  - {fileID: 11400000, guid: 10e40cd55096b8043b2e20c2d43a4d08, type: 2}
+  sightings:
+  - {fileID: 11400000, guid: 3a670c9f009b122449a84fa2ff6cc082, type: 2}
+  - {fileID: 11400000, guid: 67c8312b39357004793846528678ed0b, type: 2}
+  - {fileID: 11400000, guid: 34913661d5f918c45bfaf062afdadf06, type: 2}
+  - {fileID: 11400000, guid: b26eb5b5c119fb243a08ff21532a54e9, type: 2}
+  - {fileID: 11400000, guid: 2d4b446d05fa35142bb7b02b7cd886f8, type: 2}
+  reportRight: {fileID: 11400000, guid: 83058cabf35506445ac9bd81c34e68b3, type: 2}
+  reportNothing: {fileID: 11400000, guid: fe5116a67ab2b4744813085dca060376, type: 2}
+  reportWrong: {fileID: 11400000, guid: 4d915867c741d99418e421c3b9849e85, type: 2}
+  reportChase: {fileID: 11400000, guid: b04aad7cf34a42247aeda04313686bf5, type: 2}

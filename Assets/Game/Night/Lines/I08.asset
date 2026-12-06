@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: I08
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: I08
+  voice: 1
+  kind: 0
+  clip: {fileID: 8300000, guid: 6813da26f82d650499177279d8e71177, type: 3}
+  text: '[dry] Last thing, and it''s most of the job. Folks call in reports all night.
+    Smoke, lights, somebody where they shouldn''t be. I hold them, and on the hour
+    I call you, I tell you which side, and you take the binoculars, look, and tell
+    me what you see. That photo on your wall is the valley in daylight. Anything
+    that isn''t in the photo, you tell me. ... [firm] And the rules. They''re short.
+    I call on the hour, every hour. I always open with your sign, then mine. "Tower
+    Four, Dispatch." On this channel you''re Four. Not your name, not "kid." Just
+    Four. When I call, you answer, even if it''s just "stand by." Anybody else on
+    this channel, you don''t talk to them. And that trapdoor stays locked, and you
+    don''t leave the tower before sunup. No matter who asks. Copy?'
+  caption: Last thing, and it's most of the job. Folks call in reports all night.
+    Smoke, lights, somebody where they shouldn't be. I hold them, and on the hour
+    I call you, I tell you which side, and you take the binoculars, look, and tell
+    me what you see. That photo on your wall is the valley in daylight. Anything
+    that isn't in the photo, you tell me. ... And the rules. They're short. I call
+    on the hour, every hour. I always open with your sign, then mine. "Tower Four,
+    Dispatch." On this channel you're Four. Not your name, not "kid." Just Four.
+    When I call, you answer, even if it's just "stand by." Anybody else on this channel,
+    you don't talk to them. And that trapdoor stays locked, and you don't leave the
+    tower before sunup. No matter who asks. Copy?
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

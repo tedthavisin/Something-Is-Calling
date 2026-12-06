@@ -17,6 +17,12 @@ namespace LookoutTower
         [Tooltip("In the Editor, use the desktop player even when an XR runtime (e.g. the Meta XR Simulator) is running.")]
         public bool desktopInEditor;
 
+        /// <summary>True once the VR rig has been chosen (things are then grabbed, not taken with E).</summary>
+        public static bool VrActive { get; set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => VrActive = false;
+
         bool _decided;
         float _until;
 
@@ -36,6 +42,7 @@ namespace LookoutTower
             if (!xr && !(Application.isEditor && desktopInEditor) && Time.realtimeSinceStartup < _until) return;
             _decided = true;
             if (xrRig != null) xrRig.SetActive(xr);
+            VrActive = xr && xrRig != null;
             if (desktopPlayer != null) desktopPlayer.SetActive(!xr || xrRig == null);
             Debug.Log($"[LookoutTower] Player mode: {(xr && xrRig != null ? "VR rig" : "desktop explorer")}");
             enabled = false;

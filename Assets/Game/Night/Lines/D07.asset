@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: D07
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: D07
+  voice: 1
+  kind: 0
+  clip: {fileID: 8300000, guid: 7fd21f6578f566d4bbf787edd364c6b8, type: 3}
+  text: Tower Four, Dispatch. Walt's late checking in. He carries flares, and he
+    lights one when he wants us to know where he is. Look south and tell me what
+    you see.
+  caption: Tower Four, Dispatch. Walt's late checking in. He carries flares, and
+    he lights one when he wants us to know where he is. Look south and tell me what
+    you see.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0
