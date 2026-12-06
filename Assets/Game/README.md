@@ -305,9 +305,8 @@ fakes are cut from it), rerun the script, then import again. It needs numpy, sci
 
 `ForestEvents` holds three things that make the night outside feel alive (and give the Echo more places to hide).
 
-**Snow** (`Forest/Snowfall`). Light at midnight, heavy around 3 AM, clearing by 5:30 (`rateByHour`). The flakes drift
-with the wind's gusts and stop on whatever they land on, so none fall in the cab. One particle system that follows the
-player.
+**Snow** (`Forest/Snowfall`). Drives the scene's existing snowfall (`SnowFollow` on "Snow") through the night: light at
+midnight, heaviest around 3 AM (twice the builder's snowfall), clearing by 5:30 (`intensityByHour`).
 
 **Frost** (`Windows/CabFrost`). When the cab goes cold, frost feathers in from the corners of the glass. It's the
 stove's early warning: it starts as the cab cools, before the condensation (`CabFog`) costs anything, and is worst in the

@@ -8,7 +8,8 @@ using UnityEngine.SceneManagement;
 namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
-    /// Adds the forest's night events to the tower scene: a "ForestEvents" object with the <see cref="Snowfall"/>,
+    /// Adds the forest's night events to the tower scene: a "ForestEvents" object with the <see cref="Snowfall"/>
+    /// (which drives the scene's existing snow),
     /// the <see cref="DistantLights"/> and the <see cref="CabFrost"/> (frost on the cab glass, drawn by the window fog
     /// overlays the stove setup made). Safe to run again: "ForestEvents" is rebuilt. Run after Set Up Stove Task.
     /// </summary>
@@ -32,14 +33,11 @@ namespace SomethingIsCalling.EditorTools
             var root = new GameObject(RootName);
             SceneManager.MoveGameObjectToScene(root, scene);
 
-            // snow: its own child, since the particle system follows the player around
-            var snowGo = new GameObject("Snowfall");
-            snowGo.transform.SetParent(root.transform, false);
-            var snow = snowGo.AddComponent<Snowfall>();
+            // snow: drives the scene's own snowfall (SnowFollow on "Snow") through the night
+            var snow = root.AddComponent<Snowfall>();
             snow.clock = clock;
-            snow.ambience = FindIn<AmbienceDirector>(scene);
-            snow.flakeMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Atmosphere/Materials/M_BreathPuff.mat");
-            if (snow.flakeMaterial == null) Debug.LogWarning("[Forest] M_BreathPuff not found: give Snowfall a flake material.");
+            snow.snow = FindIn<SnowFollow>(scene);
+            if (snow.snow == null) Debug.LogWarning("[Forest] No SnowFollow in the scene: the snow won't change through the night.");
 
             var lights = root.AddComponent<DistantLights>();
             lights.clock = clock;
