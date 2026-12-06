@@ -30,8 +30,18 @@ namespace SomethingIsCalling
         public float degreesPerHour = 15f;
         [Tooltip("How much the moon fades as the sky lightens (0 = not at all, 1 = gone by full daylight).")]
         [Range(0f, 1f)] public float moonFadeAtDawn = 0.85f;
-        [Tooltip("Optional: a far-away quad or sphere showing the moon. It's kept in the moonlight's direction.")]
+        [Tooltip("Optional: a far-away quad showing the moon (SkyDisc shader). It's kept in the moonlight's direction.")]
         public Transform moonDisc;
+
+        [Header("Blood moon (insanity)")]
+        [Tooltip("Falls back to InsanityMeter.Instance. Leave empty and unfound to turn the blood moon off.")]
+        public InsanityMeter insanity;
+        [Tooltip("Colour the moon turns as the player loses it.")]
+        public Color bloodMoonColor = new Color(1f, 0.3f, 0.22f);
+        [Tooltip("Insanity (0-100) where the moon starts turning, and where it's fully red.")]
+        public Vector2 bloodMoonRange = new Vector2(45f, 90f);
+        [Tooltip("Seconds for the moon's colour to catch up with the insanity, so it creeps rather than jumps.")]
+        [Min(0.01f)] public float bloodMoonEase = 6f;
 
         [Header("Sun")]
         [Tooltip("The dawn sun. Created at runtime if left empty. It rises opposite where the moon sets.")]
@@ -43,9 +53,12 @@ namespace SomethingIsCalling
         [Tooltip("Sun colour from just under the horizon (left) to well up (right).")]
         public Gradient sunColor = Grad((0f, new Color(0.85f, 0.32f, 0.18f)), (0.45f, new Color(1f, 0.62f, 0.38f)), (1f, new Color(1f, 0.9f, 0.78f)));
         [Min(0f)] public float sunMaxIntensity = 1.2f;
-        [Tooltip("Optional: a far-away quad or sphere showing the sun.")]
+        [Tooltip("Optional: a far-away quad showing the sun (SkyDisc shader).")]
         public Transform sunDisc;
-        [Min(1f)] public float discDistance = 900f;
+        [Tooltip("How far out the discs sit. Keep it inside the camera's far clip plane (260 m in the tower scene).")]
+        [Min(1f)] public float discDistance = 240f;
+        [Tooltip("Disc brightness relative to its light's colour and intensity.")]
+        [Min(0f)] public float discBrightness = 1.6f;
 
         [Header("Dawn colours (lerped from the scene's night look as the sky lightens)")]
         public Gradient ambientSkyDawn = Grad((0f, new Color(0.22f, 0.26f, 0.38f)), (0.5f, new Color(0.46f, 0.43f, 0.52f)), (1f, new Color(0.62f, 0.64f, 0.7f)));
@@ -75,10 +88,12 @@ namespace SomethingIsCalling
         public float TimeOfDay { get; private set; }
         /// <summary>0 at night, 1 in full daylight.</summary>
         public float Daylight { get; private set; }
+        /// <summary>How red the moon is, 0..1 (follows insanity, eased).</summary>
+        public float BloodMoon { get; private set; }
 
         // the scene's night look, captured on enable and put back on disable
         float _moonIntensity, _moonYaw, _skyExposure, _skyRotation;
-        Color _ambientSky, _ambientEquator, _ambientGround, _fogColor, _skyTint;
+        Color _moonColor, _ambientSky, _ambientEquator, _ambientGround, _fogColor, _skyTint;
         Light _sceneSun;
         Material _sceneSkybox, _sky;
         float _afterDawn;
@@ -87,6 +102,8 @@ namespace SomethingIsCalling
         static readonly int ExposureId = Shader.PropertyToID("_Exposure");
         static readonly int TintId = Shader.PropertyToID("_Tint");
         static readonly int RotationId = Shader.PropertyToID("_Rotation");
+        static readonly int ColorId = Shader.PropertyToID("_Color");
+        MaterialPropertyBlock _discBlock;
 
         void OnEnable()
         {
@@ -99,8 +116,10 @@ namespace SomethingIsCalling
                 return;
             }
             if (sun == null) sun = MakeSun();
+            if (insanity == null) insanity = InsanityMeter.Instance;
 
             _moonIntensity = moon.intensity;
+            _moonColor = moon.color;
             _moonYaw = moon.transform.eulerAngles.y;
             _sceneSun = RenderSettings.sun;
             _ambientSky = RenderSettings.ambientSkyColor;
@@ -129,6 +148,7 @@ namespace SomethingIsCalling
             if (moon != null)
             {
                 moon.intensity = _moonIntensity;
+                moon.color = _moonColor;
                 moon.enabled = true;
             }
             if (sun != null) sun.enabled = false;
@@ -176,6 +196,11 @@ namespace SomethingIsCalling
             moon.transform.rotation = Quaternion.Euler(moonElev, moonYaw, 0f);
             float moonI = _moonIntensity * AboveHorizon(moonElev) * (1f - Daylight * moonFadeAtDawn);
             moon.intensity = moonI;
+            if (insanity == null) insanity = InsanityMeter.Instance; // it may wake after us
+            float bloodTarget = insanity != null
+                ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(bloodMoonRange.x, bloodMoonRange.y, insanity.Value)) : 0f;
+            BloodMoon = Mathf.MoveTowards(BloodMoon, bloodTarget, Time.deltaTime / bloodMoonEase);
+            moon.color = Color.Lerp(_moonColor, bloodMoonColor, BloodMoon);
 
             // sun: opposite where the moon is
             sun.transform.rotation = Quaternion.Euler(sunElev, moonYaw + 180f + sunYawOffset, 0f);
@@ -200,16 +225,26 @@ namespace SomethingIsCalling
                 if (_sky.HasProperty(RotationId)) _sky.SetFloat(RotationId, Mathf.Repeat(_skyRotation + (t - StartHour) * starDriftPerHour, 360f));
             }
 
-            PlaceDisc(moonDisc, moon.transform, moonElev);
-            PlaceDisc(sunDisc, sun.transform, sunElev);
+            // the moon disc stays visible a while after its light has faded, like the real morning moon
+            float moonGlow = AboveHorizon(moonElev) * (1f - Daylight * 0.6f) * (_moonIntensity > 0f ? 1f : 0f);
+            PlaceDisc(moonDisc, moon.transform, moonElev, moon.color * moonGlow);
+            PlaceDisc(sunDisc, sun.transform, sunElev, sun.color * (sunI / Mathf.Max(0.01f, sunMaxIntensity)));
         }
 
-        void PlaceDisc(Transform disc, Transform light, float elevation)
+        void PlaceDisc(Transform disc, Transform light, float elevation, Color tint)
         {
             if (disc == null) return;
             bool up = elevation > -3f;
             if (disc.gameObject.activeSelf != up) disc.gameObject.SetActive(up);
             if (!up) return;
+            var r = disc.GetComponentInChildren<Renderer>();
+            if (r != null)
+            {
+                if (_discBlock == null) _discBlock = new MaterialPropertyBlock();
+                r.GetPropertyBlock(_discBlock);
+                _discBlock.SetColor(ColorId, tint * discBrightness);
+                r.SetPropertyBlock(_discBlock);
+            }
             var cam = Camera.main;
             Vector3 eye = cam != null ? cam.transform.position : Vector3.zero;
             disc.position = eye - light.forward * discDistance;

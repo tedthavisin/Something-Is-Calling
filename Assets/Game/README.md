@@ -311,6 +311,17 @@ Fog density is left to the binoculars; only the fog colour moves. The curves, co
 component. To check a time in play mode, use its context menu (Preview 12 AM, 4:30, 5:30, 6:30) or tick
 **Override Time** and drag **Preview Hour**.
 
+You can see the moon and the sun: two quads (`MoonDisc`, `SunDisc`, shader `Shaders/SkyDisc`) kept 240 m out along their
+lights, inside the camera's 260 m far clip, so trees pass in front of them. They ignore fog, like the anomalies.
+
+**Blood moon.** As insanity climbs from 45 to 90 the moon, and its light, turn red (`bloodMoonRange`, `bloodMoonColor`).
+It eases over a few seconds, so it creeps up on the player rather than switching.
+
+**Dawn sounds.** `DawnAmbience` follows the sky: the owl stops calling once the sky starts to lighten, the wind calms to
+about half, and birds start in the trees below the tower, a few at first, then a chorus. The birdsong is made in code (six
+short whistled songs), so there's no clip to import; drop a recorded dawn chorus into `chorusLoop` to layer one under
+it. When the Echo hushes the forest the birds go quiet too.
+
 ## Setup tools (Tools ▸ Something Is Calling)
 
 - **Set Up Radio Task**: updates `Prop_Radio`, splits the desk chair's collider, creates missing materials, and rebuilds
@@ -328,8 +339,9 @@ component. To check a time in play mode, use its context menu (Preview 12 AM, 4:
   usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
   their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it
   after the briefing.
-- **Set Up Sky Cycle**: rebuilds the scene's `SkyCycle` object (`SkyCycle` and a `Sunlight`), which moves the sky with
-  the night clock (see **The sky**). Run it any time.
+- **Set Up Sky Cycle**: rebuilds the scene's `SkyCycle` object (`SkyCycle`, `DawnAmbience`, a `Sunlight`, and the moon
+  and sun discs with their materials `M_MoonDisc` and `M_SunDisc`), which moves the sky with the night clock (see
+  **The sky**). Run it any time.
 - **Set Up VR**: makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
   and the reply rows pokeable, for the scene's `Player (VR Rig)`. Run it last, and again after
   **Set Up Radio Task**, which rebuilds the buttons.

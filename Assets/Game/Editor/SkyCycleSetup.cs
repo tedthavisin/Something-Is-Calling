@@ -1,15 +1,18 @@
 using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using LookoutTower;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
     /// Adds the moving sky to the tower scene: a "SkyCycle" object with the <see cref="SkyCycle"/>, following the
-    /// <see cref="NightClock"/> and moving the scene's Moonlight, plus a "Sunlight" for dawn. Safe to run again:
-    /// "SkyCycle" is rebuilt. Can run before or after Set Up Night.
+    /// <see cref="NightClock"/> and moving the scene's Moonlight, a "Sunlight" for dawn, the moon and sun you can see
+    /// (quads with <c>Shaders/SkyDisc</c>), and the <see cref="DawnAmbience"/>. Safe to run again: "SkyCycle" is
+    /// rebuilt. Can run before or after Set Up Night.
     /// </summary>
     public static class SkyCycleSetup
     {
@@ -45,10 +48,50 @@ namespace SomethingIsCalling.EditorTools
             sky.clock = clock;
             sky.moon = moon;
             sky.sun = sun;
+            sky.insanity = FindIn<InsanityMeter>(scene);
+
+            // the moon and sun you can see; SkyCycle places and tints them
+            var moonMat = SetupUtil.MakeMaterial("M_MoonDisc", "SomethingIsCalling/SkyDisc", m =>
+            {
+                m.SetFloat("_Radius", 0.3f);
+                m.SetFloat("_Glow", 0.3f);
+                m.SetFloat("_GlowFalloff", 5f);
+                m.SetFloat("_Mottle", 0.3f);
+            });
+            var sunMat = SetupUtil.MakeMaterial("M_SunDisc", "SomethingIsCalling/SkyDisc", m =>
+            {
+                m.SetFloat("_Radius", 0.22f);
+                m.SetFloat("_Glow", 0.9f);
+                m.SetFloat("_GlowFalloff", 2.5f);
+                m.SetFloat("_Mottle", 0f);
+            });
+            sky.moonDisc = Disc(root.transform, "MoonDisc", moonMat, 16f);
+            sky.sunDisc = Disc(root.transform, "SunDisc", sunMat, 30f);
+
+            var dawn = root.AddComponent<DawnAmbience>();
+            dawn.sky = sky;
+            dawn.ambience = FindIn<AmbienceDirector>(scene);
+            if (dawn.ambience == null) Debug.LogWarning("[Sky] No AmbienceDirector in the scene: the owl and wind won't change at dawn.");
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             Debug.Log("[Sky] Sky cycle set up. Try the Preview items on SkyCycle's context menu in play mode.");
+        }
+
+        static Transform Disc(Transform parent, string name, Material material, float size)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localScale = Vector3.one * size;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return go.transform;
         }
 
         static T FindIn<T>(Scene scene) where T : Component => FindAllIn<T>(scene).FirstOrDefault();
