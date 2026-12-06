@@ -24,6 +24,8 @@ namespace SomethingIsCalling
         public Flashlight flashlight;
         public NightDirector director;
         public EchoPool pool;
+        [Tooltip("The same body's forest prowl (forest atmosphere). It has the body while this one is away.")]
+        public EchoStalker prowler;
 
         [Header("Visits")]
         [Tooltip("In-game minute it first comes (2 AM).")]
@@ -70,7 +72,9 @@ namespace SomethingIsCalling
             _renderers = GetComponentsInChildren<Renderer>(true);
             if (walker == null) walker = GetComponentInChildren<SkinwalkerController>();
             if (walker != null) walker.onBite.AddListener(OnBite);
-            Show(false);
+            if (prowler == null) prowler = GetComponent<EchoStalker>();
+            // away, it's either out in the forest (the prowler has it) or nowhere
+            Show(prowler != null);
         }
 
         void OnEnable()
@@ -121,6 +125,7 @@ namespace SomethingIsCalling
         {
             if (path.Length < 2 || State == Phase.Inside) return;
             _target = Mathf.Max(1, path.Length - climbFrom);
+            if (prowler != null) prowler.Pause();
             transform.position = path[_target - 1].position;
             Face(path[_target].position);
             Exposure = 0f;
@@ -216,8 +221,9 @@ namespace SomethingIsCalling
                 return;
             }
             State = Phase.Away;
-            Show(false);
             if (walker != null) walker.Stop();
+            if (prowler != null) prowler.Resume();
+            else Show(false);
             Schedule();
         }
 
@@ -225,6 +231,7 @@ namespace SomethingIsCalling
         {
             Debug.Log("[Stalker] The trapdoor was open. It's in.");
             State = Phase.Inside;
+            if (prowler != null) prowler.Pause();
             if (trapdoor != null) { trapdoor.locked = false; trapdoor.Open(); }
             if (inside != null) transform.SetPositionAndRotation(inside.position, inside.rotation);
             var cam = Camera.main;

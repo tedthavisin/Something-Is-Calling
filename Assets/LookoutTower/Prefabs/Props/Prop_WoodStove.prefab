@@ -100,6 +100,8 @@ MonoBehaviour:
     pitch: 0.55
     pitchJitter: 0
   onFireOut: 10
+  warmUpTime: 20
+  coolDownTime: 40
 --- !u!1 &1351757406154358590
 GameObject:
   m_ObjectHideFlags: 0

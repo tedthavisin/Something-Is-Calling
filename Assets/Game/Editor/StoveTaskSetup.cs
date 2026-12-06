@@ -61,6 +61,10 @@ namespace SomethingIsCalling.EditorTools
             SceneManager.MoveGameObjectToScene(root, scene);
             var cabFog = root.AddComponent<CabFog>();
             cabFog.stove = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<WoodStove>(true)).First();
+            // a stove script that no longer exists (forest-atmosphere's StoveFire, merged away): WoodStove does its job
+            foreach (var t in cabFog.stove.GetComponentsInChildren<Transform>(true))
+                if (GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject) > 0)
+                    Debug.Log($"[Stove] Removed a missing script from {t.name}.");
             if (!scene.GetRootGameObjects().Any(g => g.GetComponentInChildren<TaskInsanityFeed>(true) != null))
                 root.AddComponent<TaskInsanityFeed>();
             EditorSceneManager.MarkSceneDirty(scene);

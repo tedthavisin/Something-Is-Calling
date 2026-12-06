@@ -250,6 +250,8 @@ namespace SomethingIsCalling.EditorTools
             inside.SetPositionAndRotation(tower.TransformPoint(new Vector3(-1.25f, Floor, 0.75f)), tower.rotation);
 
             var stalker = Get<StairStalker>(walker.gameObject);
+            // the forest atmosphere's prowl, on the same body: it has the skinwalker while the stalker is away
+            stalker.prowler = walker.GetComponent<EchoStalker>();
             stalker.walker = walker;
             stalker.path = points;
             stalker.inside = inside;
@@ -295,6 +297,8 @@ namespace SomethingIsCalling.EditorTools
             var t = all.FirstOrDefault(x => x.name == "Prop_Binoculars");
             if (t == null) { Debug.LogWarning("[Night] No Prop_Binoculars: no binoculars."); return; }
             var go = t.gameObject;
+            // forest-atmosphere's scene hid this prop for binoculars of its own, which were merged away: it's the one pair
+            if (!go.activeSelf) { go.SetActive(true); Debug.Log("[Night] Prop_Binoculars was hidden: shown again."); }
             if (go.GetComponentInChildren<Collider>() == null)
             {
                 var renderers = go.GetComponentsInChildren<Renderer>();

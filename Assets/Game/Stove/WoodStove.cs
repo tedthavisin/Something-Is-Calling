@@ -39,6 +39,15 @@ namespace SomethingIsCalling
 
         public const string TaskId = "Stove";
 
+        [Header("Warmth")]
+        [Tooltip("Seconds for the cab to warm up once the fire is going.")]
+        public float warmUpTime = 20f;
+        [Tooltip("Seconds for the cab to go cold once it's out.")]
+        public float coolDownTime = 40f;
+
+        /// <summary>How warm the cab is from the fire, 0 (cold) .. 1 (warm). <see cref="ColdBreath"/> follows it.</summary>
+        public float Warmth { get; private set; } = 1f;
+
         /// <summary>0 when out, 1 when full.</summary>
         public float FireLevel => fuel;
         public bool IsLit => fuel > 0f;
@@ -118,6 +127,7 @@ namespace SomethingIsCalling
                     TaskEvents.Report(new TaskResult(TaskId, TaskOutcome.Failed, "let the fire go out", onFireOut));
                 }
             }
+            Warmth = Mathf.MoveTowards(Warmth, IsLit ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, IsLit ? warmUpTime : coolDownTime));
             Apply();
         }
 

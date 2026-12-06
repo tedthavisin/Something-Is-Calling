@@ -1,5 +1,6 @@
 using LookoutTower;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -44,6 +45,13 @@ namespace SomethingIsCalling
         [Tooltip("Light gathering: how much brighter the view is than the naked eye.")]
         [Range(0.5f, 3f)] public float gain = 1.4f;
         [Range(0f, 1f)] public float compass = 0.6f;
+        [Tooltip("Fog density through the lenses, as a share of the night's: they see further into the murk.")]
+        [Range(0.05f, 1f)] public float fogInView = 0.45f;
+        [Tooltip("Desktop: mouse look speed while looking through them, as a share of normal.")]
+        [Range(0.05f, 1f)] public float desktopLookScale = 0.25f;
+        [Tooltip("The prowling Echo (forest atmosphere) counts as spotted within this share of the way from the middle of "
+                 + "the view to its edge.")]
+        [Range(0.1f, 1f)] public float spotRadius = 0.55f;
         [Tooltip("Editor only, for tuning: look through them from the main camera without holding them.")]
         public bool lookInEditor;
         public SoundCue raise;
@@ -70,6 +78,10 @@ namespace SomethingIsCalling
         float _open, _lastRaise = -10f, _speed;
         Quaternion _steady, _lastRaw;
         bool _fresh;
+        DesktopExplorer _desktop;
+        float _desktopLook, _fogBefore, _nextFind;
+        bool _fogChanged;
+        EchoStalker _echo;
 
         // the lens circles: radius and centres apart, as a share of the view quad (tuned when the quad was 2.86 across)
         const float Across = 4.6f, Tuned = 2.86f;
@@ -90,6 +102,28 @@ namespace SomethingIsCalling
         }
 
         void Start() => PutBack();
+
+        void OnEnable()
+        {
+            RenderPipelineManager.beginCameraRendering += BeforeLens;
+            RenderPipelineManager.endCameraRendering += AfterLens;
+        }
+
+        // The fog is scene-wide: thin it just for the lens camera's render, and put it back after.
+        void BeforeLens(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera != _lensCam || _fogChanged) return;
+            _fogChanged = true;
+            _fogBefore = RenderSettings.fogDensity;
+            RenderSettings.fogDensity = _fogBefore * fogInView;
+        }
+
+        void AfterLens(ScriptableRenderContext context, Camera camera)
+        {
+            if (camera != _lensCam || !_fogChanged) return;
+            _fogChanged = false;
+            RenderSettings.fogDensity = _fogBefore;
+        }
 
         public void Interact()
         {
@@ -179,8 +213,29 @@ namespace SomethingIsCalling
             var f = _steady * Vector3.forward;
             Heading = Mathf.Repeat(Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg, 360f);
             _viewMat.SetFloat("_Heading", Heading);
+            if (LookingThrough) SpotEcho();
             // the circles stay put in front of the eyes; only the picture in them is steadied
             _view.transform.SetPositionAndRotation(head.position + head.forward * viewDistance, head.rotation);
+        }
+
+        /// <summary>Tells the prowling Echo it's been seen when it's near the middle of the view with nothing in between.</summary>
+        void SpotEcho()
+        {
+            if (_echo == null && Time.time >= _nextFind)
+            {
+                _echo = FindAnyObjectByType<EchoStalker>();
+                _nextFind = Time.time + 2f;
+            }
+            if (_echo == null || !_echo.isActiveAndEnabled || _echo.Paused) return;
+            Vector3 chest = _echo.transform.position + Vector3.up * 1.2f * _echo.transform.lossyScale.y;
+            Vector3 v = _lensCam.WorldToViewportPoint(chest);
+            if (v.z <= 0f) return;
+            // from the middle, in units of the view's height
+            float dx = (v.x - 0.5f) * _lensCam.aspect, dy = v.y - 0.5f;
+            if (dx * dx + dy * dy > spotRadius * spotRadius * 0.25f) return;
+            var player = Camera.main != null ? Camera.main.transform.root : null;
+            if (Sight.Blocked(_lensCam.transform.position, chest, _echo.transform, player, transform)) return;
+            _echo.NotifySeen();
         }
 
         static float Alpha(float cutoffHz, float dt)
@@ -201,6 +256,18 @@ namespace SomethingIsCalling
                 _fresh = true;
                 if (Time.unscaledTime - _lastRaise > 0.5f) Sfx.Play(raise, transform.position, 0.6f, 3f);
                 _lastRaise = Time.unscaledTime;
+                var main = Camera.main;
+                _desktop = main != null ? main.GetComponentInParent<DesktopExplorer>() : null;
+                if (_desktop != null)
+                {
+                    _desktopLook = _desktop.lookSensitivity;
+                    _desktop.lookSensitivity = _desktopLook * desktopLookScale;
+                }
+            }
+            else if (_desktop != null)
+            {
+                _desktop.lookSensitivity = _desktopLook;
+                _desktop = null;
             }
             // held right in front of the eyes they'd cover the view (or clip into the face in VR)
             foreach (var r in _renderers) if (r != null) r.enabled = !on;
@@ -270,6 +337,9 @@ namespace SomethingIsCalling
         protected override void OnDisable()
         {
             base.OnDisable();
+            RenderPipelineManager.beginCameraRendering -= BeforeLens;
+            RenderPipelineManager.endCameraRendering -= AfterLens;
+            if (_fogChanged) AfterLens(default, _lensCam);
             SetLooking(false);
             _open = 0f;
             if (_view != null) _view.SetActive(false);
