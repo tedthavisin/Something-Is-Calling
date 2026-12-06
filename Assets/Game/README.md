@@ -301,6 +301,26 @@ into radio clips by `Tools/RadioPlaceholders/build_radio_audio_v2.py`, which als
 source lines and makes N04. To replace a take, overwrite `takes_v2/<ID>.mp3` (and its `takes_v2/words/<ID>.json` if
 fakes are cut from it), rerun the script, then import again. It needs numpy, scipy and ffmpeg.
 
+## The forest at night
+
+`ForestEvents` holds three things that make the night outside feel alive (and give the Echo more places to hide).
+
+**Snow** (`Forest/Snowfall`). Light at midnight, heavy around 3 AM, clearing by 5:30 (`rateByHour`). The flakes drift
+with the wind's gusts and stop on whatever they land on, so none fall in the cab. One particle system that follows the
+player.
+
+**Frost** (`Windows/CabFrost`). When the cab goes cold, frost feathers in from the corners of the glass. It's the
+stove's early warning: it starts as the cab cools, before the condensation (`CabFog`) costs anything, and is worst in the
+coldest hours before dawn. It costs nothing, never blocks the view, and melts once the fire is going. Drawn by the same
+`WindowFog` overlays, from the global `_CabFrost`.
+
+**Distant lights** (`Forest/DistantLights`). Every two or three minutes, a light far across the valley (140-235 m): a
+campfire on a ridge, headlights crawling along, someone's flashlight. Real ones don't mind being watched. From 2 AM at
+Mid insanity, about half are the Echo's: look straight at one for a moment and it goes out at once, and watching it costs
+insanity like the Echo's other signs. The Echo's flashlight blinks toward the tower. Test with **Light one now** and
+**Light one of the Echo's now** on the component's context menu. The glows ignore fog (`Shaders/DistantGlow`), like the
+anomalies.
+
 ## Setup tools (Tools ▸ Something Is Calling)
 
 - **Set Up Radio Task**: updates `Prop_Radio`, splits the desk chair's collider, creates missing materials, and rebuilds
@@ -318,6 +338,8 @@ fakes are cut from it), rerun the script, then import again. It needs numpy, sci
   usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
   their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it
   after the briefing.
+- **Set Up Forest Events**: rebuilds the scene's `ForestEvents` object (`Snowfall`, `DistantLights`, `CabFrost`; material
+  `M_DistantGlow`). Run it after **Set Up Stove Task**.
 - **Set Up VR**: makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
   and the reply rows pokeable, for the scene's `Player (VR Rig)`. Run it last, and again after
   **Set Up Radio Task**, which rebuilds the buttons.

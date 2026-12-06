@@ -1,6 +1,7 @@
 // Condensation on the inside of the cab glass. One global value, _CabFog (0 clear .. 1 opaque), drives every pane:
 // it creeps in from the edges and corners first, in uneven patches, and finally covers the whole pane.
 // Expects UV1 (TEXCOORD1) to run 0..1 across each pane (the stove setup writes it).
+// A second global, _CabFrost (0 none .. 1 heavy), adds frost feathering in from the corners (CabFrost).
 Shader "SomethingIsCalling/WindowFog"
 {
     Properties
@@ -9,6 +10,10 @@ Shader "SomethingIsCalling/WindowFog"
         _Brightness ("Brightness", Range(0, 2)) = 0.28
         _NoiseScale ("Patch size (per metre)", Float) = 6
         _MaxAlpha ("Opacity when fully fogged", Range(0, 1)) = 0.96
+        _FrostColor ("Frost colour", Color) = (0.82, 0.9, 1, 1)
+        _FrostBrightness ("Frost brightness", Range(0, 2)) = 0.4
+        _FrostScale ("Frost pattern size (per metre)", Float) = 9
+        _FrostMaxAlpha ("Frost opacity", Range(0, 1)) = 0.8
     }
     SubShader
     {
@@ -29,8 +34,13 @@ Shader "SomethingIsCalling/WindowFog"
                 half _Brightness;
                 float _NoiseScale;
                 half _MaxAlpha;
+                half4 _FrostColor;
+                half _FrostBrightness;
+                float _FrostScale;
+                half _FrostMaxAlpha;
             CBUFFER_END
             float _CabFog;
+            float _CabFrost;
 
             struct Attributes
             {
@@ -79,7 +89,8 @@ Shader "SomethingIsCalling/WindowFog"
             half4 frag(Varyings input) : SV_Target
             {
                 float fog = saturate(_CabFog);
-                if (fog <= 0.001) discard;
+                float frost = saturate(_CabFrost);
+                if (fog <= 0.001 && frost <= 0.001) discard;
                 // 0 at the frame, 1 in the middle of the pane; the bottom fogs a little sooner (cold air sinks)
                 float2 d = min(input.pane, 1.0 - input.pane) * 2.0;
                 float edge = min(d.x, d.y * 1.4 + 0.15 * input.pane.y);
@@ -90,8 +101,31 @@ Shader "SomethingIsCalling/WindowFog"
                 float cover = smoothstep(resist - 0.12, resist + 0.12, fog * 1.15);
                 // beads of water in thick fog
                 float beads = step(0.93, Noise(input.positionWS * 140.0)) * saturate(fog * 2.0 - 1.0);
-                half alpha = cover * lerp(0.3, _MaxAlpha, fog * fog) * (1.0 - beads * 0.6);
-                half3 colour = _Color.rgb * _Brightness;
+                half fogAlpha = fog > 0.001 ? cover * lerp(0.3, _MaxAlpha, fog * fog) * (1.0 - beads * 0.6) : 0.0;
+                half3 fogColour = _Color.rgb * _Brightness;
+
+                // frost: from the corners first, hugging the frame, in feathery branches
+                half frostAlpha = 0.0;
+                if (frost > 0.001)
+                {
+                    float2 c = min(input.pane, 1.0 - input.pane);
+                    float grow = min(length(c) * 1.6, min(c.x, c.y) * 3.0 + 0.25);
+                    float3 q = input.positionWS * _FrostScale;
+                    float fn = Noise(q * 1.3) * 0.6 + Noise(q * 3.7 + 7.0) * 0.4;
+                    float reach = frost * 0.7;
+                    float frostCover = smoothstep(reach + 0.05, reach - 0.1, grow + (fn - 0.5) * 0.35);
+                    float f1 = abs(sin((q.x * 0.8 + q.y * 1.3 + q.z * 0.6) * 9.0 + fn * 10.0));
+                    float f2 = abs(sin((q.y * 1.1 - q.x * 0.7 - q.z * 0.9) * 13.0 + fn * 8.0));
+                    float feather = pow(max(f1, f2), 8.0);
+                    float sparkle = step(0.97, Noise(input.positionWS * 220.0));
+                    frostAlpha = frostCover * (0.18 + 0.55 * feather + 0.15 * sparkle) * _FrostMaxAlpha;
+                }
+                half3 frostColour = _FrostColor.rgb * _FrostBrightness;
+
+                // fog sits on the inside of the glass, over the frost
+                half alpha = 1.0 - (1.0 - fogAlpha) * (1.0 - frostAlpha);
+                if (alpha <= 0.001) discard;
+                half3 colour = (fogColour * fogAlpha + frostColour * frostAlpha * (1.0 - fogAlpha)) / alpha;
                 return half4(colour, alpha);
             }
             ENDHLSL
