@@ -301,6 +301,16 @@ into radio clips by `Tools/RadioPlaceholders/build_radio_audio_v2.py`, which als
 source lines and makes N04. To replace a take, overwrite `takes_v2/<ID>.mp3` (and its `takes_v2/words/<ID>.json` if
 fakes are cut from it), rerun the script, then import again. It needs numpy, scipy and ffmpeg.
 
+## The sky
+
+`SkyCycle` (`Sky/SkyCycle.cs`) follows the `NightClock`. The `Moonlight` turns 15° an in-game hour and sinks toward
+the horizon, setting around 5:30. The sky starts to lighten about 4:30 and the sun comes up opposite the moon at 6, with
+the ambient light, fog colour and skybox moving from the scene's night look to dawn. At 12 AM everything matches the
+scene as authored. After the clock stops at dawn, the sky keeps going for 45 in-game minutes, through the ending.
+Fog density is left to the binoculars; only the fog colour moves. The curves, colours and speeds are all on the
+component. To check a time in play mode, use its context menu (Preview 12 AM, 4:30, 5:30, 6:30) or tick
+**Override Time** and drag **Preview Hour**.
+
 ## Setup tools (Tools ▸ Something Is Calling)
 
 - **Set Up Radio Task**: updates `Prop_Radio`, splits the desk chair's collider, creates missing materials, and rebuilds
@@ -318,6 +328,8 @@ fakes are cut from it), rerun the script, then import again. It needs numpy, sci
   usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
   their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it
   after the briefing.
+- **Set Up Sky Cycle**: rebuilds the scene's `SkyCycle` object (`SkyCycle` and a `Sunlight`), which moves the sky with
+  the night clock (see **The sky**). Run it any time.
 - **Set Up VR**: makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
   and the reply rows pokeable, for the scene's `Player (VR Rig)`. Run it last, and again after
   **Set Up Radio Task**, which rebuilds the buttons.
