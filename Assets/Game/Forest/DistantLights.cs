@@ -97,7 +97,8 @@ namespace SomethingIsCalling
         }
 
         float Hour => clock != null ? clock.startHour + clock.Elapsed / clock.nightLength * clock.nightHours : 0f;
-        bool NightRunning => clock == null || (clock.Running && !clock.IsDawn);
+        // during the briefing too, before the clock starts; never once it is dawn
+        bool NightRunning => clock == null || !clock.IsDawn;
 
         void Update()
         {
