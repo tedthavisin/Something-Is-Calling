@@ -72,6 +72,14 @@ namespace SomethingIsCalling
         public Color skyTintDawn = new Color(0.58f, 0.52f, 0.5f, 0.5f);
         [Tooltip("Turns the skybox so the stars drift, in degrees an hour. 0 to keep it still.")]
         public float starDriftPerHour = 6f;
+        [Tooltip("Optional: a sphere around the player (Shaders/SkyDawn) that brightens the sky itself at dawn. " +
+                 "Without it the night skybox stays dark behind the sunrise.")]
+        public Renderer dawnDome;
+        [Tooltip("Radius of the dawn dome. Keep it inside the camera's far clip and in front of the discs.")]
+        [Min(1f)] public float dawnDomeRadius = 230f;
+        public Color dawnZenith = new Color(0.2f, 0.3f, 0.48f);
+        [Tooltip("How bright the dawn dome gets at full daylight.")]
+        [Range(0f, 2f)] public float dawnDomeStrength = 1f;
         [Tooltip("Sun elevation (degrees) where the sky starts lightening and where it's fully light.")]
         public Vector2 daylightRange = new Vector2(-12f, 8f);
 
@@ -119,6 +127,11 @@ namespace SomethingIsCalling
         static readonly int TintId = Shader.PropertyToID("_Tint");
         static readonly int RotationId = Shader.PropertyToID("_Rotation");
         static readonly int ColorId = Shader.PropertyToID("_Color");
+        static readonly int ZenithId = Shader.PropertyToID("_ZenithColor");
+        static readonly int HorizonId = Shader.PropertyToID("_HorizonColor");
+        static readonly int SunColorId = Shader.PropertyToID("_SunColor");
+        static readonly int SunDirId = Shader.PropertyToID("_SunDir");
+        static readonly int AmountId = Shader.PropertyToID("_Amount");
         MaterialPropertyBlock _discBlock;
 
         void OnEnable()
@@ -253,8 +266,30 @@ namespace SomethingIsCalling
                 if (!_moonDiscScaleSet) { _moonDiscScale = moonDisc.localScale; _moonDiscScaleSet = true; }
                 moonDisc.localScale = new Vector3(_moonDiscScale.x, _moonDiscScale.y * Mathf.Clamp01(moonOpen), _moonDiscScale.z);
             }
+            PlaceDome();
             PlaceDisc(moonDisc, moon.transform, moonElev, moon.color * moonGlow);
             PlaceDisc(sunDisc, sun.transform, sunElev, sun.color * (sunI / Mathf.Max(0.01f, sunMaxIntensity)));
+        }
+
+        void PlaceDome()
+        {
+            if (dawnDome == null) return;
+            bool on = Daylight > 0.002f && dawnDomeStrength > 0f;
+            if (dawnDome.enabled != on) dawnDome.enabled = on;
+            if (!on) return;
+            var cam = Camera.main;
+            var t = dawnDome.transform;
+            t.position = cam != null ? cam.transform.position : Vector3.zero;
+            t.rotation = Quaternion.identity;
+            t.localScale = Vector3.one * (dawnDomeRadius * 2f); // the built-in sphere is 1 m across
+            if (_discBlock == null) _discBlock = new MaterialPropertyBlock();
+            dawnDome.GetPropertyBlock(_discBlock);
+            _discBlock.SetColor(ZenithId, dawnZenith);
+            _discBlock.SetColor(HorizonId, RenderSettings.fogColor); // the far treeline melts into the sky
+            _discBlock.SetColor(SunColorId, sun.color * 0.7f);
+            _discBlock.SetVector(SunDirId, -sun.transform.forward);
+            _discBlock.SetFloat(AmountId, Daylight * dawnDomeStrength);
+            dawnDome.SetPropertyBlock(_discBlock);
         }
 
         void PlaceDisc(Transform disc, Transform light, float elevation, Color tint)

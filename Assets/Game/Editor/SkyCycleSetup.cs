@@ -67,6 +67,7 @@ namespace SomethingIsCalling.EditorTools
                 m.SetFloat("_Mottle", 0f);
             });
             sky.moonDisc = Disc(root.transform, "MoonDisc", moonMat, 16f);
+            sky.dawnDome = DawnDome(root.transform, SetupUtil.MakeMaterial("M_DawnSky", "SomethingIsCalling/SkyDawn", null));
             sky.sunDisc = Disc(root.transform, "SunDisc", sunMat, 30f);
 
             // clouds over the moon, the moon going wrong, and the meteors (one of them the Echo's)
@@ -112,6 +113,22 @@ namespace SomethingIsCalling.EditorTools
             r.lightProbeUsage = LightProbeUsage.Off;
             r.reflectionProbeUsage = ReflectionProbeUsage.Off;
             return go.transform;
+        }
+
+        static Renderer DawnDome(Transform parent, Material material)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            go.name = "DawnDome";
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            r.enabled = false; // SkyCycle turns it on as the sky lightens
+            return r;
         }
 
         static T FindIn<T>(Scene scene) where T : Component => FindAllIn<T>(scene).FirstOrDefault();
