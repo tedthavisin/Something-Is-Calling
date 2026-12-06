@@ -11,9 +11,9 @@ Shader "SomethingIsCalling/WindowFog"
         _NoiseScale ("Patch size (per metre)", Float) = 6
         _MaxAlpha ("Opacity when fully fogged", Range(0, 1)) = 0.96
         _FrostColor ("Frost colour", Color) = (0.82, 0.9, 1, 1)
-        _FrostBrightness ("Frost brightness", Range(0, 2)) = 0.4
-        _FrostScale ("Frost pattern size (per metre)", Float) = 9
-        _FrostMaxAlpha ("Frost opacity", Range(0, 1)) = 0.8
+        _FrostBrightness ("Frost brightness", Range(0, 2)) = 0.16
+        _FrostScale ("Frost pattern size (per metre)", Float) = 3
+        _FrostMaxAlpha ("Frost opacity", Range(0, 1)) = 0.7
     }
     SubShader
     {
@@ -112,13 +112,17 @@ Shader "SomethingIsCalling/WindowFog"
                     float grow = min(length(c) * 1.6, min(c.x, c.y) * 3.0 + 0.25);
                     float3 q = input.positionWS * _FrostScale;
                     float fn = Noise(q * 1.3) * 0.6 + Noise(q * 3.7 + 7.0) * 0.4;
-                    float reach = frost * 0.7;
-                    float frostCover = smoothstep(reach + 0.05, reach - 0.1, grow + (fn - 0.5) * 0.35);
-                    float f1 = abs(sin((q.x * 0.8 + q.y * 1.3 + q.z * 0.6) * 9.0 + fn * 10.0));
-                    float f2 = abs(sin((q.y * 1.1 - q.x * 0.7 - q.z * 0.9) * 13.0 + fn * 8.0));
-                    float feather = pow(max(f1, f2), 8.0);
-                    float sparkle = step(0.97, Noise(input.positionWS * 220.0));
-                    frostAlpha = frostCover * (0.18 + 0.55 * feather + 0.15 * sparkle) * _FrostMaxAlpha;
+                    float reach = frost * 0.5;
+                    // soft, ragged front: thickest at the frame, thinning toward the middle
+                    float front = grow + (fn - 0.5) * 0.3;
+                    float frostCover = smoothstep(reach + 0.04, reach - 0.18, front);
+                    float thickness = saturate(1.0 - front / max(reach, 0.01));
+                    // a few long branching streaks, not fine noise
+                    float f1 = abs(sin((q.x * 0.8 + q.y * 1.3 + q.z * 0.6) * 4.0 + fn * 5.0));
+                    float f2 = abs(sin((q.y * 1.1 - q.x * 0.7 - q.z * 0.9) * 5.5 + fn * 4.0));
+                    float feather = pow(max(f1, f2), 12.0);
+                    float sparkle = step(0.985, Noise(input.positionWS * 120.0));
+                    frostAlpha = frostCover * (0.08 + 0.3 * thickness + 0.4 * feather + 0.2 * sparkle) * _FrostMaxAlpha;
                 }
                 half3 frostColour = _FrostColor.rgb * _FrostBrightness;
 
