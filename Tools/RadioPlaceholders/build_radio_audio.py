@@ -58,6 +58,12 @@ OCCURRENCE = {
     ("W02", "don't"): -1,  # "Don't even key up." rather than "you don't answer"
 }
 
+# A word that ends in a stop and then a hiss ("six") has a quiet gap inside it, which the end cut can land in. These
+# move the start of the search for the end cut later by this many seconds: (source, words) -> seconds.
+TAIL = {
+    ("I01", "six"): 0.08,  # keep the final "s": the dip at the "k" is quieter than the gap before "towers"
+}
+
 
 # ---------------------------------------------------------------- reading things in
 
@@ -161,7 +167,7 @@ def locate(piece, cid):
     # Scribe's word ends can be ~0.1 s early, so look a little past them for the dip between words.
     start = quietest(env, max(before - 0.08, first[2] - 0.15), first[2] + 0.04)
     end_hi = after + 0.08 if after is not None else last[3] + 0.3
-    end = quietest(env, last[3] - 0.04, min(end_hi, last[3] + 0.3))
+    end = quietest(env, last[3] - 0.04 + TAIL.get((cid, " ".join(want)), 0.0), min(end_hi, last[3] + 0.3))
     return start, end
 
 
