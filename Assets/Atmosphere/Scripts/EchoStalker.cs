@@ -9,6 +9,8 @@ namespace SomethingIsCalling
     /// another spot. Before it moves the forest goes quiet (<see cref="AmbienceDirector.SetHushed"/>) and stays quiet
     /// until a little after it has stopped. Its feet leave prints in the snow (<see cref="SnowPrints"/>), so the trails
     /// pile up through the night, and it waits closer to the tower as dawn nears.
+    /// It waits close in, below the tower, where the cab's windows can't see it even with your face to the glass but
+    /// the catwalk can (<see cref="onlyFromCatwalk"/>): to see it at all you have to go outside.
     /// Caught in the flashlight beam (<see cref="EchoEyeshine"/>) or the binoculars (<see cref="Binoculars"/>), it
     /// holds still and stares back while the forest falls silent. Look away and it goes.
     /// At <see cref="photoSpotHour"/> it goes to stand at <see cref="photoSpot"/>, a place in the wall panorama
@@ -29,11 +31,11 @@ namespace SomethingIsCalling
         public SnowPrints prints;
 
         [Header("Waiting")]
-        [Tooltip("How far from the tower (metres, along the ground) it waits at midnight, x..y. From inside the cab the " +
-                 "catwalk hides the ground nearer than about 32 m, so early on it's out in the treeline, in view.")]
-        public Vector2 radiusAtMidnight = new Vector2(30f, 44f);
+        [Tooltip("How far from the tower (metres, along the ground) it waits at midnight, x..y. Nearer than about 20 m " +
+                 "it's too far below the windows to see from the cab, but leaning over the catwalk railing you can see it.")]
+        public Vector2 radiusAtMidnight = new Vector2(15f, 20f);
         [Tooltip("...and just before dawn. It closes in as the night goes on.")]
-        public Vector2 radiusAtDawn = new Vector2(12f, 22f);
+        public Vector2 radiusAtDawn = new Vector2(10f, 15f);
         [Tooltip("Seconds it waits in one spot at midnight, x..y.")]
         public Vector2 waitAtMidnight = new Vector2(30f, 55f);
         [Tooltip("...and just before dawn.")]
@@ -42,6 +44,20 @@ namespace SomethingIsCalling
         public float keepAwayFromPlayer = 14f;
         [Tooltip("Furthest round the tower it goes in one move, in degrees.")]
         public float maxTurn = 110f;
+
+        [Header("Seen only from the catwalk")]
+        [Tooltip("It only waits where none of the cab's windows can see it, even with your face to the glass, but you " +
+                 "can leaning over the catwalk railing. The photo spot is the exception: that one is meant to be found " +
+                 "from inside.")]
+        public bool onlyFromCatwalk = true;
+        [Tooltip("Distance from the cab's centre to its window glass (metres).")]
+        public float glassOut = 3.53f;
+        [Tooltip("...and to your eyes leaning out over the catwalk railing (in VR, or with RailingLean on the desktop).")]
+        public float leanOut = 4.75f;
+        [Tooltip("How close to the glass the cab check puts the eye (metres): a head pressed against it.")]
+        public float glassLean = 0.08f;
+        [Tooltip("Eye heights above the floor the checks look from (metres), for short and tall players.")]
+        public Vector2 eyeHeights = new Vector2(1.5f, 1.85f);
 
         [Header("Moving")]
         [Tooltip("Seconds of silence before it moves. The forest knows first.")]
@@ -265,22 +281,66 @@ namespace SomethingIsCalling
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), amount);
         }
 
-        /// <summary>A spot to wait at, some way round the tower from <paramref name="fromAngle"/>, clear of trees and the player.</summary>
+        /// <summary>
+        /// A spot to wait at, some way round the tower from <paramref name="fromAngle"/>, clear of trees and the player
+        /// and, with <see cref="onlyFromCatwalk"/>, out of sight of the cab but in sight of the catwalk.
+        /// </summary>
         Vector3 PickSpot(float fromAngle)
         {
             Vector2 r = Vector2.Lerp(radiusAtMidnight, radiusAtDawn, Night);
             Vector3 here = transform.position;
             Vector3 best = SpotAt(fromAngle + 60f, (r.x + r.y) * 0.5f);
-            for (int i = 0; i < 24; i++)
+            bool haveBest = false;
+            for (int i = 0; i < 40; i++)
             {
                 float turn = Random.Range(25f, maxTurn) * (Random.value < 0.5f ? -1f : 1f);
                 Vector3 p = SpotAt(fromAngle + turn, Random.Range(r.x, r.y));
                 p.y = Ground(p);
                 if (!Clear(p) || PlayerWithinOf(p, keepAwayFromPlayer)) continue;
-                if (i < 16 && !PathClear(here, p)) continue;     // later tries accept a path that brushes something
+                if (onlyFromCatwalk && !OnlyFromCatwalk(p)) continue;
+                if (!haveBest) { best = p; haveBest = true; }      // fine but for the path: the fallback
+                if (i < 28 && !PathClear(here, p)) continue;     // later tries accept a path that brushes something
                 return p;
             }
             return best;
+        }
+
+        /// <summary>
+        /// True if the Echo standing at <paramref name="p"/> can't be seen from anywhere inside the cab, at any window,
+        /// but can be by someone leaning over the catwalk railing somewhere along it.
+        /// </summary>
+        bool OnlyFromCatwalk(Vector3 p)
+        {
+            if (centre == null) return true;
+            float s = transform.lossyScale.y;
+            Vector3 eyes = p + Vector3.up * 2.3f * s, chest = p + Vector3.up * 1.3f * s;
+            Transform player = Camera.main != null ? Camera.main.transform.root : null;     // not their own body
+            bool fromCatwalk = false;
+            for (int side = 0; side < 4; side++)
+            {
+                // the cab's four walls, and the catwalk outside each
+                Vector3 n = centre.rotation * (side == 0 ? Vector3.forward : side == 1 ? Vector3.right : side == 2 ? Vector3.back : Vector3.left);
+                Vector3 along = Vector3.Cross(Vector3.up, n);
+                Vector3 flat = p - centre.position;
+                flat.y = 0f;
+                if (Vector3.Dot(n, flat.normalized) < 0.05f) continue;           // a wall facing away from it
+                for (int k = 0; k < 2; k++)
+                {
+                    float h = k == 0 ? eyeHeights.x : eyeHeights.y;
+                    for (float a = -2.6f; a <= 2.61f; a += 0.65f)
+                    {
+                        Vector3 inCab = centre.position + n * (glassOut - glassLean) + along * a + Vector3.up * h;
+                        if (!Sight.Blocked(inCab, eyes, transform, player) || !Sight.Blocked(inCab, chest, transform, player)) return false;
+                    }
+                    if (fromCatwalk) continue;
+                    for (float a = -3.9f; a <= 3.91f; a += 0.65f)
+                    {
+                        Vector3 outside = centre.position + n * leanOut + along * a + Vector3.up * h;
+                        if (!Sight.Blocked(outside, eyes, transform, player)) { fromCatwalk = true; break; }
+                    }
+                }
+            }
+            return fromCatwalk;
         }
 
         bool PathClear(Vector3 from, Vector3 to)

@@ -2014,12 +2014,17 @@ MonoBehaviour:
   centre: {fileID: 1112893981}
   ambience: {fileID: 239498765}
   prints: {fileID: 667109176}
-  radiusAtMidnight: {x: 30, y: 44}
-  radiusAtDawn: {x: 12, y: 22}
+  radiusAtMidnight: {x: 15, y: 20}
+  radiusAtDawn: {x: 10, y: 15}
   waitAtMidnight: {x: 30, y: 55}
   waitAtDawn: {x: 14, y: 28}
   keepAwayFromPlayer: 14
   maxTurn: 110
+  onlyFromCatwalk: 1
+  glassOut: 3.53
+  leanOut: 4.75
+  glassLean: 0.08
+  eyeHeights: {x: 1.5, y: 1.85}
   hushLead: 3.5
   hushTail: 3
   strideLength: 0.95
@@ -38394,6 +38399,7 @@ GameObject:
   - component: {fileID: 1877309755}
   - component: {fileID: 1877309754}
   - component: {fileID: 1877309753}
+  - component: {fileID: 1877309756}
   m_Layer: 0
   m_Name: Player (Desktop Explorer)
   m_TagString: Untagged
@@ -38468,6 +38474,24 @@ Transform:
   - {fileID: 1398383359}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1877309756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1877309752}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5c55daa9b41c42f7b2d9e273256b7af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RailingLean
+  maxLean: 0.55
+  rise: 0.08
+  startAt: 25
+  fullAt: 60
+  reach: 0.6
+  smoothing: 0.15
 --- !u!1001 &1877613071
 PrefabInstance:
   m_ObjectHideFlags: 0
