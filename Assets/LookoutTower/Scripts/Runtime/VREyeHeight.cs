@@ -27,6 +27,20 @@ namespace LookoutTower
         /// <summary>Head height (in tracking space) at the last measurement.</summary>
         public float MeasuredHeadHeight { get; private set; }
 
+        /// <summary>How far the view is lowered below <see cref="eyeHeight"/> (a crouch: <see cref="VrCrouch"/>), in metres.</summary>
+        public float Lowered
+        {
+            get => _lowered;
+            set
+            {
+                _lowered = Mathf.Max(0f, value);
+                if (_origin != null) _origin.CameraYOffset = eyeHeight - (_measured ? MeasuredHeadHeight : 0f) - _lowered;
+            }
+        }
+
+        float _lowered;
+        bool _measured;
+
         XROrigin _origin;
         readonly List<XRInputSubsystem> _inputs = new List<XRInputSubsystem>();
         float _measureAt = -1f;
@@ -62,7 +76,8 @@ namespace LookoutTower
             _measureAt = -1f;
             // The camera's local height is the head's height in tracking space (about 0 just after a recenter).
             MeasuredHeadHeight = _origin.Camera.transform.localPosition.y;
-            _origin.CameraYOffset = eyeHeight - MeasuredHeadHeight;
+            _measured = true;
+            _origin.CameraYOffset = eyeHeight - MeasuredHeadHeight - _lowered;
             Debug.Log($"[LookoutTower] VR eye height set to {eyeHeight:F2} m (headset measured at {MeasuredHeadHeight:F2} m)");
         }
 

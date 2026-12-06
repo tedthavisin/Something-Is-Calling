@@ -25,7 +25,7 @@ namespace SomethingIsCalling
         [Tooltip("From this opacity, insanity rises.")]
         [Range(0f, 1f)] public float insanityFrom = 0.5f;
         [Tooltip("Insanity per second at full fog (scales up from 0 at Insanity From).")]
-        public float insanityPerSecond = 0.5f;
+        public float insanityPerSecond = 0.25f;
         [Tooltip("From this opacity, nothing can be made out through closed cab glass.")]
         [Range(0f, 1f)] public float blockViewFrom = 0.85f;
 

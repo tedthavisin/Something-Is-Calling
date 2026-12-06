@@ -46,7 +46,7 @@ namespace LookoutTower
         string _toast;
         float _toastUntil;
         readonly RaycastHit[] _headHits = new RaycastHit[16];
-        readonly RaycastHit[] _focusHits = new RaycastHit[16];
+        readonly RaycastHit[] _focusHits = new RaycastHit[32];
 
         void Start()
         {
@@ -69,11 +69,17 @@ namespace LookoutTower
                 _pitch = Mathf.Clamp(_pitch - d.y, -85f, 85f);
             }
 
-            if (Pressed(Key.C)) _crouch = !_crouch;
+            if (Pressed(Key.C))
+            {
+                _crouch = !_crouch;
+                if (_crouch) KneelSpot.Learned = true;
+            }
             // Duck under anything lower than the body, and never stand up into a ceiling.
             float targetH = _crouch ? crouchHeight : standHeight;
+            // at a KneelSpot (the missing plank) a crouch goes right down
+            if (_crouch) targetH = Mathf.Min(targetH, KneelSpot.EyeHeightNear(transform.position, crouchHeight) + eyeBelowTop);
             float room = HeadRoom();
-            if (room < targetH + 0.02f) targetH = Mathf.Max(minHeight, room - 0.02f);
+            if (room < targetH + 0.02f) targetH = Mathf.Max(Mathf.Min(minHeight, targetH), room - 0.02f);
             float rate = targetH < _cc.height ? 6f : 2.5f;     // duck quickly, straighten up gently
             _cc.height = Mathf.MoveTowards(_cc.height, targetH, rate * Time.deltaTime);
             _cc.center = new Vector3(0f, _cc.height * 0.5f, 0f);
@@ -95,8 +101,10 @@ namespace LookoutTower
                 if (_focus is HingedOpenable h && h.locked) Toast($"The {h.displayName} won't budge.");
             }
             if (Held != null && !Held.IsHeld) Held = null;     // something else took it
-            if (Pressed(Key.F) && Held != null) Held.Use();
-            if (Pressed(Key.G) && Held != null) Drop();
+            // with two things carried, F and G go to the one picked up last
+            bool keys = Held != null && DesktopHands.KeysAct(Held);
+            if (Pressed(Key.F) && keys) Held.Use();
+            if (Pressed(Key.G) && keys) Drop();
             if (Pressed(Key.T) && allowCabTeleport && cabSpawn != null) TeleportToggle();
         }
 
@@ -125,13 +133,15 @@ namespace LookoutTower
             var ray = InteractRay();
             // Nearest hit that isn't the player: looking down (e.g. at the hatch keypad) the ray can clip our own
             // capsule first, which used to swallow the interaction.
-            int n = Physics.RaycastNonAlloc(ray, _focusHits, interactDistance, ~0, QueryTriggerInteraction.Ignore);
+            int n = Physics.RaycastNonAlloc(ray, _focusHits, interactDistance, ~0, QueryTriggerInteraction.Collide);
             Collider nearest = null;
             float best = float.MaxValue;
             for (int i = 0; i < n; i++)
             {
                 var c = _focusHits[i].collider;
                 if (c == _cc || c.transform.IsChildOf(transform)) continue;
+                // triggers are see-through, except an open door's opening (see DoorOpening)
+                if (c.isTrigger && !(c.TryGetComponent(out DoorOpening gap) && !string.IsNullOrEmpty(gap.Prompt))) continue;
                 if (_focusHits[i].distance < best) { best = _focusHits[i].distance; nearest = c; }
             }
             if (nearest == null) return;
@@ -147,6 +157,7 @@ namespace LookoutTower
             if (Held != null) Drop();
             item.AttachTo(cam.transform);
             Held = item;
+            DesktopHands.Took(item);
         }
 
         /// <summary>Drop what's carried: it falls from where it's held, with a small toss forward.</summary>
@@ -168,6 +179,7 @@ namespace LookoutTower
             if (Held == null) return;
             var item = Held;
             Held = null;
+            DesktopHands.LetGo(item);
             item.Detach(position, rotation, velocity);
         }
 
@@ -226,6 +238,7 @@ namespace LookoutTower
 
         void OnGUI()
         {
+            if (PlayerHud.Hidden) return;
             float cx = Screen.width * 0.5f, cy = Screen.height * 0.5f;
             var dot = _focus != null ? new Color(1f, 0.85f, 0.5f, 0.95f) : new Color(1f, 1f, 1f, 0.35f);
             var old = GUI.color;
@@ -233,15 +246,21 @@ namespace LookoutTower
             GUI.DrawTexture(new Rect(cx - 2f, cy - 2f, 4f, 4f), Texture2D.whiteTexture);
             GUI.color = old;
             var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 15 };
+            // low on the screen, over the keys line: just under the crosshair it covered what was being read (the
+            // radio caption, the reply monitor)
+            float promptY = Screen.height - 96f;
             if (_focus != null)
-                GUI.Label(new Rect(cx - 200f, cy + 18f, 400f, 24f), $"[E] {_focus.Prompt}", style);
+                GUI.Label(new Rect(cx - 250f, promptY, 500f, 24f), $"[E] {_focus.Prompt}", style);
             if (Time.time < _toastUntil)
-                GUI.Label(new Rect(cx - 200f, cy + 42f, 400f, 24f), _toast, style);
-            if (Held != null)
-            {
-                string hint = string.IsNullOrEmpty(Held.useHint) ? "" : $"[F] {Held.useHint}    ";
-                GUI.Label(new Rect(cx - 250f, Screen.height - 48f, 500f, 24f), $"{hint}[G] Drop {Held.displayName}", style);
-            }
+                GUI.Label(new Rect(cx - 250f, promptY + 24f, 500f, 24f), _toast, style);
+            string keys = null;
+            var active = DesktopHands.Active;
+            if (Held != null && (active == null || active == Held))
+                keys = (string.IsNullOrEmpty(Held.useHint) ? "" : $"[F] {Held.useHint}    ") + $"[G] Drop {Held.displayName}";
+            else if (active is IDesktopHint other)
+                keys = other.DesktopHint;
+            if (!string.IsNullOrEmpty(keys))
+                GUI.Label(new Rect(cx - 250f, Screen.height - 48f, 500f, 24f), keys, style);
             if (Cursor.lockState != CursorLockMode.Locked)
                 GUI.Label(new Rect(cx - 220f, cy - 40f, 440f, 24f), "Click to look around  ·  WASD  E  F  G  C  T", style);
         }

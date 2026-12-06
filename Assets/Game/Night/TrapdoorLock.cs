@@ -9,7 +9,7 @@ namespace SomethingIsCalling
     /// or unlocks it; it only locks with the trapdoor shut and the power on. When the generator quits, the bolt lets go
     /// and the trapdoor stays unlocked until the power is back and the player locks it again.
     /// </summary>
-    public class TrapdoorLock : MonoBehaviour, IInteractable
+    public class TrapdoorLock : MonoBehaviour, IInteractable, IAimTarget
     {
         public HingedOpenable trapdoor;
         public bool startLocked = true;
@@ -46,6 +46,11 @@ namespace SomethingIsCalling
         }
 
         public void Interact() => Toggle();
+
+        AimGlow _glow;
+        /// <summary>VR: a controller points at the lock (the bolt and its plate brighten).</summary>
+        public void SetAimed(bool aimed) => (_glow ??= AimGlow.On(this)).Set(aimed);
+        public bool ShowsPrompt => true;
 
         public bool Toggle()
         {

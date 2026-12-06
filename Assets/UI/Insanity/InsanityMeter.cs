@@ -23,10 +23,14 @@ namespace SomethingIsCalling
         public UnityEvent<float> onChanged = new UnityEvent<float>();
 
         public float Value => value;
+
+        /// <summary>Once set (the night is over) the value stays where it is.</summary>
+        public bool Frozen { get; set; }
         public float Normalized => value / Max;
 
         public void Set(float newValue)
         {
+            if (Frozen) return;
             newValue = Mathf.Clamp(newValue, 0f, Max);
             if (Mathf.Approximately(newValue, value)) return;
             value = newValue;

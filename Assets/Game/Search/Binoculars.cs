@@ -130,6 +130,8 @@ namespace SomethingIsCalling
             if (!InVr) HoldOnDesktop();
         }
 
+        public override string DesktopHint => "[F] Look through (hold)    [G] Put the binoculars back";
+
         protected override void OnTaken() => _body.isKinematic = true;
 
         protected override void OnReleased()
@@ -161,7 +163,7 @@ namespace SomethingIsCalling
             bool looking = false;
             if (cam != null && IsHeld)
             {
-                if (HeldOnDesktop) looking = FHeld();
+                if (HeldOnDesktop) looking = DesktopKeys && FHeld();
                 else if (HeldInHand)
                 {
                     var to = transform.position - cam.transform.position;
@@ -169,7 +171,7 @@ namespace SomethingIsCalling
                                          eyeDistance, letGoDistance, maxAngle);
                 }
             }
-            if (HeldOnDesktop && GPressed()) { ReleaseDesktop(); looking = false; }
+            if (DesktopKeys && GPressed()) { ReleaseDesktop(); looking = false; }
 #if UNITY_EDITOR
             if (lookInEditor && cam != null) looking = true;
 #endif
@@ -280,6 +282,12 @@ namespace SomethingIsCalling
             int h = Mathf.Max(64, lensResolution), w = Mathf.RoundToInt(h * aspect);
             var desc = new RenderTextureDescriptor(w, h, RenderTextureFormat.Default, 24) { msaaSamples = 4 };
             _rt = new RenderTexture(desc) { name = "Binocular view", wrapMode = TextureWrapMode.Clamp };
+            // made and cleared now: the view quad's first frame used to sample a texture that didn't exist yet (magenta)
+            _rt.Create();
+            var active = RenderTexture.active;
+            RenderTexture.active = _rt;
+            GL.Clear(true, true, Color.black);
+            RenderTexture.active = active;
             var camGo = new GameObject("Binocular Lens Camera");
             _lensCam = camGo.AddComponent<Camera>();
             _lensCam.fieldOfView = zoomFov;
@@ -302,6 +310,8 @@ namespace SomethingIsCalling
                 _lensCam.backgroundColor = main.backgroundColor;
                 _lensCam.cullingMask = main.cullingMask;
                 _lensCam.allowHDR = main.allowHDR;
+                // before the main camera each frame, so the view never shows last frame's (or no) picture
+                _lensCam.depth = main.depth - 1f;
             }
 
             _view = GameObject.CreatePrimitive(PrimitiveType.Quad);

@@ -1475,7 +1475,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef3ce53e20b942a4a872a25349c04cee, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.EngineHum
-  volume: 0.55
+  volume: 0.3
+  toneHz: 700
   firingRate: 29
   thumpHz: 68
 --- !u!1 &8339636359048386557

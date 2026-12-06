@@ -9,12 +9,18 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Teleportation;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion.Turning;
+using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
 namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
     /// Makes the radio task work with the scene's VR rig (<c>Player (VR Rig)</c>, the XR Interaction Toolkit starter
-    /// rig): the microphone, the firewood log, the ice mallet and the generator's starter handle become
+    /// rig): it stops the player walking through walls (<see cref="VrBodyGuard"/>), gives the teleport ray floors to land on, limits moving to teleport and snap turns, and the microphone, the firewood log, the ice mallet and the generator's starter handle become
     /// <see cref="XRGrabInteractable"/>s and the logbook buttons and reply rows can be poked. Run after the other "Set Up ..." items (<b>Set Up Radio Task</b> rebuilds the buttons). Safe to run again.
     /// </summary>
     public static class RadioVrSetup
@@ -30,6 +36,37 @@ namespace SomethingIsCalling.EditorTools
             if (mode == null || mode.xrRig == null)
                 throw new System.InvalidOperationException("The scene has no VR rig on Player Mode.");
 
+            // keeps real-life walking from going through walls and railings
+            if (mode.xrRig.GetComponent<VrBodyGuard>() == null) mode.xrRig.AddComponent<VrBodyGuard>();
+            // wide enough not to drop through the missing plank (a 0.25 m gap; the starter rig's capsule is 0.2 m across)
+            var body = mode.xrRig.GetComponent<CharacterController>();
+            if (body != null && body.radius < 0.2f)
+            {
+                body.radius = 0.2f;
+                EditorUtility.SetDirty(body);
+            }
+            // a stick click crouches (the stairs show through the missing plank only from low down)
+            if (mode.xrRig.GetComponent<VREyeHeight>() != null && mode.xrRig.GetComponent<VrCrouch>() == null) mode.xrRig.AddComponent<VrCrouch>();
+            // gloved hands instead of the controller models
+            MakeHands(mode.xrRig);
+            // moving is teleport and snap turn only; replies are picked by pointing from across the cab
+            TeleportAndSnapTurnOnly(mode.xrRig);
+            var worldText = AssetDatabase.LoadAssetAtPath<Material>(WorldTextPath);
+            foreach (var bridge in mode.xrRig.GetComponentsInChildren<XRInteractBridge>(true))
+            {
+                bridge.reach = Mathf.Max(bridge.reach, 6f);
+                // "Open door" beside what a controller points at
+                bridge.promptMaterial = worldText;
+                EditorUtility.SetDirty(bridge);
+            }
+            // the left menu button: snap-turn angle and a height reset
+            var comfort = mode.xrRig.GetComponent<VrComfortMenu>();
+            if (comfort == null) comfort = mode.xrRig.AddComponent<VrComfortMenu>();
+            comfort.snapTurn = mode.xrRig.GetComponentInChildren<SnapTurnProvider>(true);
+            comfort.eyes = mode.xrRig.GetComponent<VREyeHeight>();
+            comfort.textMaterial = worldText;
+            EditorUtility.SetDirty(comfort);
+
             MakeGrabbable(Find<RadioHandset>(scene));
             MakeLogGrabbable();
             // generator task (if it's been set up): the ice mallet, and the starter handle, which follows the hand itself
@@ -42,10 +79,107 @@ namespace SomethingIsCalling.EditorTools
             foreach (var row in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ReplyButton>(true)))
                 MakePokeable(row.gameObject, row.Press, PokeAxis.Z);
 
+            MakeTeleportFloors(scene);
+
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log("[Radio] VR set up.");
+        }
+
+        /// <summary>
+        /// Teleport (stick forward, either hand) and snap turns (stick left or right) are the only ways to move: the
+        /// starter rig's smooth movement, smooth turning, grab-to-move and jump are switched off. Walking in the room
+        /// still works (<see cref="VrBodyGuard"/> keeps it out of walls).
+        /// </summary>
+        static void TeleportAndSnapTurnOnly(GameObject rig)
+        {
+            foreach (var hand in rig.GetComponentsInChildren<ControllerInputActionManager>(true))
+            {
+                var so = new SerializedObject(hand);
+                so.FindProperty("m_SmoothMotionEnabled").boolValue = false;
+                so.FindProperty("m_SmoothTurnEnabled").boolValue = false;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            foreach (var provider in rig.GetComponentsInChildren<LocomotionProvider>(true))
+            {
+                bool keep = provider is SnapTurnProvider || provider is TeleportationProvider
+                            || provider is GravityProvider || provider is ClimbProvider;
+                if (provider.enabled == keep) continue;
+                provider.enabled = keep;
+                EditorUtility.SetDirty(provider);
+            }
+        }
+
+        const string WorldTextPath = "Assets/Game/Materials/M_WorldText.mat";
+        const string GloveMaterialPath = "Assets/LookoutTower/Materials/M_WorkGlove.mat";
+        const string HandModelPath = "Packages/com.meta.xr.sdk.core/Meshes/HandTracking/OpenXR{0}Hand.fbx";
+
+        /// <summary>
+        /// Puts a <see cref="VrHand"/> on each controller: a work-gloved hand (the Meta XR Core SDK's OpenXR hand
+        /// model) that hides the controller model and carries the poke point on its index fingertip.
+        /// </summary>
+        static void MakeHands(GameObject rig)
+        {
+            var glove = AssetDatabase.LoadAssetAtPath<Material>(GloveMaterialPath);
+            if (glove == null)
+            {
+                glove = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "M_WorkGlove" };
+                glove.SetColor("_BaseColor", new Color(0.33f, 0.23f, 0.15f));   // worn tan leather
+                glove.SetFloat("_Smoothness", 0.28f);
+                AssetDatabase.CreateAsset(glove, GloveMaterialPath);
+            }
+            foreach (var side in new[] { "Left", "Right" })
+            {
+                var controller = rig.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == side + " Controller");
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>(string.Format(HandModelPath, side));
+                if (controller == null || model == null)
+                {
+                    Debug.LogWarning($"[Radio] No {side.ToLower()} controller or hand model; skipped its hand.");
+                    continue;
+                }
+                var hand = controller.GetComponent<VrHand>();
+                if (hand == null) hand = controller.gameObject.AddComponent<VrHand>();
+                hand.handModel = model;
+                hand.rightHand = side == "Right";
+                hand.material = glove;
+                hand.controllerVisual = controller.Cast<Transform>().FirstOrDefault(t => t.name == side + " Controller Visual")?.gameObject;
+                hand.pokePoint = controller.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Poke Point");
+                EditorUtility.SetDirty(hand);
+            }
+        }
+
+        const string TeleportFloorsName = "VR Teleport Floors";
+
+        /// <summary>
+        /// The rig's teleport rays (thumbstick forward) land on the tower's floors and the forest ground: its level,
+        /// upward-facing surfaces only, so not on walls. Props, doors and the trapdoor are separate colliders and
+        /// aren't listed, so the ray stops at them without a target.
+        /// </summary>
+        static void MakeTeleportFloors(Scene scene)
+        {
+            var floors = scene.GetRootGameObjects()
+                .SelectMany(g => g.GetComponentsInChildren<Collider>(true))
+                .Where(c => (c is MeshCollider && c.name == "Colliders")
+                            || c is TerrainCollider)
+                .ToList();
+            if (floors.Count == 0) { Debug.LogWarning("[Radio] No tower or terrain colliders to teleport onto."); return; }
+
+            var go = scene.GetRootGameObjects().FirstOrDefault(g => g.name == TeleportFloorsName);
+            if (go == null)
+            {
+                go = new GameObject(TeleportFloorsName);
+                SceneManager.MoveGameObjectToScene(go, scene);
+            }
+            var area = go.GetComponent<TeleportationArea>();
+            if (area == null) area = go.AddComponent<TeleportationArea>();
+            area.colliders.Clear();
+            area.colliders.AddRange(floors);
+            area.interactionLayers = InteractionLayerMask.GetMask("Teleport");
+            area.filterSelectionByHitNormal = true;
+            area.upNormalToleranceDegrees = 30f;
+            area.matchOrientation = MatchOrientation.WorldSpaceUp;
+            EditorUtility.SetDirty(area);
         }
 
         static void MakeGrabbable(HeldItem item)

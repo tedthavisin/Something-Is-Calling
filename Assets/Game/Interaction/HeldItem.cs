@@ -10,7 +10,7 @@ namespace SomethingIsCalling
     /// letting go mean.
     /// </summary>
     [DefaultExecutionOrder(100)]
-    public abstract class HeldItem : MonoBehaviour
+    public abstract class HeldItem : MonoBehaviour, IDesktopHint
     {
         [Header("Desktop hold, relative to the camera")]
         public Vector3 holdPosition = new Vector3(0.17f, -0.13f, 0.36f);
@@ -30,6 +30,12 @@ namespace SomethingIsCalling
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetCarried() => DesktopHeld = null;
 
+        /// <summary>Desktop: the keys line at the bottom of the screen while it's carried (and F/G act on it).</summary>
+        public virtual string DesktopHint => "[G] Put it down";
+
+        /// <summary>Desktop: F and G act on this (it's the last thing picked up).</summary>
+        protected bool DesktopKeys => HeldOnDesktop && DesktopHands.KeysAct(this);
+
         /// <summary>False for things that don't fill the player's hands on the desktop.</summary>
         protected virtual bool FillsHands => true;
 
@@ -40,7 +46,10 @@ namespace SomethingIsCalling
         /// <summary>True when playing in VR, where things are picked up by grabbing rather than with E.</summary>
         protected static bool InVr => PlayerModeSwitch.VrActive;
 
-        /// <summary>Desktop only: a point the player can't carry it further than <see cref="LeashLength"/> from.</summary>
+        /// <summary>
+        /// A point it can't be carried further than <see cref="LeashLength"/> from (the microphone's cord). Past it, the
+        /// desktop player puts it back and a VR hand lets go.
+        /// </summary>
         protected virtual Transform Leash => null;
         protected virtual float LeashLength => float.PositiveInfinity;
 
@@ -71,7 +80,11 @@ namespace SomethingIsCalling
             if (FillsHands && DesktopHeld != null && DesktopHeld != this) return;   // hands full
             _holder = Camera.main;
             if (_holder == null) return;
-            if (FillsHands) DesktopHeld = this;
+            if (FillsHands)
+            {
+                DesktopHeld = this;
+                DesktopHands.Took(this);
+            }
             SetColliders(false);      // don't block the interaction ray while carried
             FollowCamera();
             OnTaken();
@@ -83,6 +96,7 @@ namespace SomethingIsCalling
             if (_holder == null) return;
             _holder = null;
             if (DesktopHeld == this) DesktopHeld = null;
+            DesktopHands.LetGo(this);
             SetColliders(true);
             OnReleased();
         }
@@ -94,6 +108,7 @@ namespace SomethingIsCalling
             {
                 _holder = null;
                 if (DesktopHeld == this) DesktopHeld = null;
+                DesktopHands.LetGo(this);
                 SetColliders(true);
             }
             OnTaken();
@@ -116,6 +131,7 @@ namespace SomethingIsCalling
                 else FollowCamera();
             }
             else if (_grabs == 0) WhileFree();
+            else if (PastLeash()) LetGoInVr();
         }
 
         protected virtual void OnDisable()
@@ -123,6 +139,21 @@ namespace SomethingIsCalling
             _grabs = 0;
             _holder = null;
             if (DesktopHeld == this) DesktopHeld = null;
+            DesktopHands.LetGo(this);
+        }
+
+        /// <summary>VR: whether a hand has pulled it further than the leash allows.</summary>
+        bool PastLeash()
+        {
+            var leash = Leash;
+            return leash != null && Vector3.Distance(transform.position, leash.position) > LeashLength;
+        }
+
+        /// <summary>VR: makes every hand holding it let go (their grabs end, so <see cref="OnReleased"/> runs).</summary>
+        void LetGoInVr()
+        {
+            if (_grab == null || !_grab.isSelected || _grab.interactionManager == null) return;
+            _grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)_grab);
         }
 
         void FollowCamera()

@@ -131,7 +131,9 @@ namespace SomethingIsCalling
                 if (sweep != null) sweep.Clear();
                 if (echo != null) echo.Clear();
             }
-            if (PendingReport != null && !_chased && now != int.MaxValue && now >= PendingReport.minute + reportChaseAfter)
+            // (not while the player is talking: a report begun before the half hour counts once it's said)
+            if (PendingReport != null && !_chased && now != int.MaxValue && now >= PendingReport.minute + reportChaseAfter
+                && (radio == null || radio.State != RadioState.Replying))
             {
                 _chased = true;
                 Report(PendingReport.line.id, TaskOutcome.Missed, "no report by the half hour", reportLate);

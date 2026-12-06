@@ -5,9 +5,9 @@ using UnityEngine.InputSystem;
 namespace SomethingIsCalling
 {
     /// <summary>
-    /// The replies offered after a call, on a small panel above the radio, with the time left to answer. A reply is
-    /// picked with the microphone lifted: <b>1</b>–<b>3</b> on the desktop (or <b>E</b> on a row), and in VR by pointing
-    /// at a row and pulling the trigger, or touching it. Between calls it shows the radio's standing replies (what the
+    /// The replies offered after a call, on a monitor beside the radio, with the time left to answer. On the desktop
+    /// a reply is picked with the microphone lifted: <b>1</b>–<b>3</b> (or <b>E</b> on a row). In VR there's no need to
+    /// lift it: point at a row and pull the trigger (the row lights up while pointed at), or touch it. Between calls it shows the radio's standing replies (what the
     /// player saw, while Ruth waits for a report), with no time limit.
     /// </summary>
     public class ReplyPanel : MonoBehaviour
@@ -134,10 +134,10 @@ namespace SomethingIsCalling
                 timerBar.localScale = s;
             }
             if (header != null)
-                header.text = !radio.OffHook
+                header.text = !radio.CanTalk
                     ? (Time.time < _nagUntil ? "LIFT THE MICROPHONE FIRST" : standing ? "Lift the microphone to report" : "Lift the microphone to answer")
-                    : standing ? (PlayerModeSwitch.VrActive ? "Touch what you saw to report it" : "Press 1, 2 or 3 to report what you saw")
-                    : PlayerModeSwitch.VrActive ? "Touch a reply to say it" : "Press 1, 2 or 3 to say it";
+                    : standing ? (PlayerModeSwitch.VrActive ? "Point at what you saw and pull the trigger" : "Press 1, 2 or 3 to report what you saw")
+                    : PlayerModeSwitch.VrActive ? "Point at a reply and pull the trigger" : "Press 1, 2 or 3 to say it";
         }
     }
 }

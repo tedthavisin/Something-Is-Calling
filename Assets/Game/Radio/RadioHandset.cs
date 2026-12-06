@@ -17,7 +17,7 @@ namespace SomethingIsCalling
         public Transform cordSocket;
         public LineRenderer cord;
         [Min(0f)] public float cordSag = 0.12f;
-        [Tooltip("Desktop: walking further than this from the radio puts the microphone back.")]
+        [Tooltip("How far the cord reaches from the radio. Desktop: walking further puts the microphone back. VR: pulling it further makes the hand let go.")]
         public float cordReach = 2.2f;
 
         [Header("Sound")]

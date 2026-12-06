@@ -51,6 +51,25 @@ namespace SomethingIsCalling.EditorTools
             }
         }
 
+        // ------------------------------------------------------------------ kneeling at the missing plank
+        /// <summary>
+        /// The stairs only show through the missing plank from low down (eyes about 0.7 m up): a <see cref="KneelSpot"/>
+        /// there lets a crouch (C, or a stick click in VR) go that low, with a hint until the player first crouches.
+        /// </summary>
+        public static void SetUpKneelSpot(Transform root, Transform tower, Material textMaterial)
+        {
+            var spot = Child(root, "Kneel Spot (Missing Plank)");
+            spot.SetPositionAndRotation(tower.TransformPoint(new Vector3((CatwalkInner + 4.55f) * 0.5f, Floor, GapZ)), tower.rotation);
+            var kneel = Get<KneelSpot>(spot.gameObject);
+            kneel.eyeHeight = 0.7f;
+            kneel.radius = 1.3f;
+            var hint = Label(spot, "Hint", textMaterial, 0.0035f, new Color(0.95f, 0.85f, 0.6f));
+            hint.text = kneel.vrHint;
+            hint.gameObject.SetActive(false);
+            kneel.hint = hint;
+            EditorUtility.SetDirty(kneel);
+        }
+
         // ------------------------------------------------------------------ the missing plank
         // The deck is part of the one Cab_Shell mesh, and the tower's collision is a separate mesh on "Colliders": both get
         // the same strip cut out of the east catwalk.
@@ -230,10 +249,17 @@ namespace SomethingIsCalling.EditorTools
                 var battery = Get<FlashlightBattery>(flashlight.gameObject);
                 battery.charger = all.Select(t => t.GetComponent<FlashlightCharger>()).FirstOrDefault(c => c != null);
                 EditorUtility.SetDirty(battery);
+                // LEDs on the flashlight showing the charge
+                var meter = Get<FlashlightBatteryMeter>(flashlight.gameObject);
+                meter.ledOn = AssetDatabase.LoadAssetAtPath<Material>("Assets/Flashlight/M_ChargerLedOn.mat");
+                meter.ledOff = AssetDatabase.LoadAssetAtPath<Material>("Assets/Flashlight/M_ChargerLedOff.mat");
+                meter.ledLow = AssetDatabase.LoadAssetAtPath<Material>("Assets/Flashlight/M_BatteryLedLow.mat");
+                EditorUtility.SetDirty(meter);
             }
 
             SetUpBinoculars(all, root);
             SetUpPhoto(all, root, tower, textMaterial);
+            SetUpKneelSpot(root, tower, textMaterial);
 
             // the Echo: the one skinwalker (the forest atmosphere's prowler), which also comes up the stairs
             var walker = all.Select(t => t.GetComponent<SkinwalkerController>()).FirstOrDefault(w => w != null);

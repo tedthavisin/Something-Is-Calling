@@ -33,7 +33,7 @@ namespace SomethingIsCalling
         [Tooltip("Visits start this many waypoints below the top.")]
         [Min(1)] public int climbFrom = 8;
         [Tooltip("Pause on each landing (seconds, min/max).")]
-        public Vector2 landingPause = new Vector2(0.5f, 2.5f);
+        public Vector2 landingPause = new Vector2(1.5f, 3.5f);
         [Tooltip("Seconds of flashlight on it before it runs (Echo counts them).")]
         public float repelSeconds = 1.5f;
 
@@ -106,6 +106,12 @@ namespace SomethingIsCalling
         void Climb()
         {
             if (Time.time < _pauseUntil)
+            {
+                if (walker != null) walker.Stop();
+                return;
+            }
+            // caught in the light it freezes, so a beam that finds it can hold it until it runs
+            if (InBeam())
             {
                 if (walker != null) walker.Stop();
                 return;

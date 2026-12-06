@@ -3,11 +3,16 @@ using UnityEngine;
 
 namespace SomethingIsCalling
 {
-    /// <summary>One row of the <see cref="ReplyPanel"/>. Desktop: <b>E</b>. VR: the trigger, or call <see cref="Press"/> from a poke.</summary>
-    public class ReplyButton : MonoBehaviour, IInteractable
+    /// <summary>
+    /// One row of the <see cref="ReplyPanel"/>. Desktop: <b>E</b>. VR: point at it and pull the trigger (it lights up
+    /// while pointed at), or call <see cref="Press"/> from a poke.
+    /// </summary>
+    public class ReplyButton : MonoBehaviour, IInteractable, IAimTarget
     {
         public ReplyPanel panel;
         public TextMesh label;
+        [Tooltip("The label's colour while a VR controller points at the row.")]
+        public Color aimedColor = new Color(1f, 0.82f, 0.35f);
         [Tooltip("The part that dips when pressed.")]
         public Transform cap;
 
@@ -15,12 +20,28 @@ namespace SomethingIsCalling
         string _caption = "";
         float _readyAt;
         Vector3 _capRest;
+        Color _labelColor;
+        bool _aimed;
 
         public string Prompt => $"Say: \"{_caption}\"";
 
         void Awake()
         {
             if (cap != null) _capRest = cap.localPosition;
+            if (label != null) _labelColor = label.color;
+        }
+
+        public bool ShowsPrompt => false;     // the row's text says it
+
+        public void SetAimed(bool aimed)
+        {
+            _aimed = aimed;
+            if (label != null) label.color = aimed ? aimedColor : _labelColor;
+        }
+
+        void OnDisable()
+        {
+            if (_aimed) SetAimed(false);
         }
 
         public void Set(int index, RadioLine reply)

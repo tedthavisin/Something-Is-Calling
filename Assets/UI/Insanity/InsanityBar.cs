@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
 namespace SomethingIsCalling
 {
@@ -17,10 +18,10 @@ namespace SomethingIsCalling
     /// as <see cref="vrPlacement"/> says:
     /// </para>
     /// <list type="bullet">
-    /// <item><description><see cref="VrPlacement.LeftWrist"/> (default): on the back of the left wrist, like a watch.
-    /// It fades in when you turn the wrist toward your eyes and look at it, and is hidden the rest of the time, so
-    /// nothing floats in your view. Only the bar moves to the wrist; the <see cref="InsanityMeter"/> stays where it
-    /// is.</description></item>
+    /// <item><description><see cref="VrPlacement.LeftHand"/> (default): just above the left hand, always turned to face
+    /// you. Raise the hand in front of you to read it, the way you'd glance at a note in your hand; no wrist turning.
+    /// It is hidden the rest of the time, so nothing floats in your view. Only the bar moves to the hand; the
+    /// <see cref="InsanityMeter"/> stays where it is.</description></item>
     /// <item><description><see cref="VrPlacement.ViewCorner"/>: fixed in the lower-left of the view, following the
     /// head. Also used when the rig has no left controller.</description></item>
     /// </list>
@@ -30,8 +31,8 @@ namespace SomethingIsCalling
     /// </para>
     /// <code>
     /// // Before the bar appears (e.g. from a comfort setting), or in the Inspector:
-    /// insanityBar.vrPlacement = InsanityBar.VrPlacement.ViewCorner;  // always visible instead of on the wrist
-    /// insanityBar.wristOffset = new Vector3(-0.04f, 0.12f, -0.01f);  // further up the forearm
+    /// insanityBar.vrPlacement = InsanityBar.VrPlacement.ViewCorner;  // always visible instead of above the hand
+    /// insanityBar.handLift = 0.12f;                                   // higher above the hand
     /// if (insanityBar.InVR) Debug.Log("HUD is in the world");
     /// </code>
     /// </summary>
@@ -41,8 +42,8 @@ namespace SomethingIsCalling
         /// <summary>Where the bar goes with the VR rig.</summary>
         public enum VrPlacement
         {
-            /// <summary>On the back of the left wrist; shown when you look at it.</summary>
-            LeftWrist,
+            /// <summary>Above the left hand, facing you; shown when you raise the hand into view.</summary>
+            LeftHand,
             /// <summary>Fixed in the lower-left of the view, following the head.</summary>
             ViewCorner,
         }
@@ -65,25 +66,28 @@ namespace SomethingIsCalling
         public float maxShakePixels = 3f;
 
         [Header("VR")]
-        [Tooltip("Where the bar goes with the VR rig: on the back of the left wrist, shown when you look at it, or fixed "
-                 + "in the lower-left of the view. Read on the first frame with a main camera.")]
-        public VrPlacement vrPlacement = VrPlacement.LeftWrist;
+        [Tooltip("Where the bar goes with the VR rig: above the left hand, shown when you raise the hand into view, or "
+                 + "fixed in the lower-left of the view. Read on the first frame with a main camera.")]
+        public VrPlacement vrPlacement = VrPlacement.LeftHand;
         [Tooltip("Draw the bar over the scene, so a wall, the controller or a held flashlight can't hide it.")]
         public bool vrDrawOnTop = true;
 
-        [Header("VR: left wrist")]
-        [Tooltip("Centre of the bar in the left controller's grip space, in metres: x out of the palm (so negative is the "
-                 + "back of the hand), y along the forearm toward the elbow, z along the handle toward the thumb.")]
-        public Vector3 wristOffset = new Vector3(-0.04f, 0.1f, -0.01f);
-        [Tooltip("Size of one canvas pixel on the wrist, in metres. 0.0003 makes the 340 px bar about 10 cm long, "
-                 + "with 20 px text about 0.9° tall at 40 cm.")]
-        public float wristMetresPerPixel = 0.0003f;
-        [Tooltip("The bar shows when the back of the wrist is turned at most this many degrees away from the eyes...")]
-        [Range(10f, 90f)] public float wristFacingAngle = 50f;
-        [Tooltip("...and is at most this many degrees from the middle of the view.")]
-        [Range(10f, 90f)] public float wristGazeAngle = 35f;
+        [Header("VR: left hand")]
+        [Tooltip("How far above the left hand the bar's centre floats, in metres (straight up, whichever way the hand "
+                 + "is turned).")]
+        public float handLift = 0.09f;
+        [Tooltip("Size of one canvas pixel above the hand, in metres. 0.00035 makes the 340 px bar about 12 cm long, "
+                 + "with 20 px text about 1° tall at 40 cm.")]
+        public float handMetresPerPixel = 0.00035f;
+        [Tooltip("The bar shows while the left hand is at most this many degrees from the middle of the view...")]
+        [Range(10f, 90f)] public float handGazeAngle = 30f;
+        [Tooltip("...and at most this far from the eyes, in metres (held up in front, not hanging at your side).")]
+        public float handMaxDistance = 0.75f;
         [Tooltip("Seconds to fade in or out.")]
-        public float wristFadeTime = 0.15f;
+        public float handFadeTime = 0.15f;
+        [Tooltip("The left controller gives a short buzz each time insanity climbs past another multiple of this, "
+                 + "stronger the higher it is, so you feel it rising without looking. 0 turns it off.")]
+        public float buzzEvery = 10f;
 
         [Header("VR: view corner")]
         [Tooltip("Where the bar's centre sits relative to the VR camera, in metres (x right, y up, z forward). "
@@ -94,14 +98,14 @@ namespace SomethingIsCalling
                  + "with 20 px text about 1° tall at 1.2 m.")]
         public float vrMetresPerPixel = 0.0009f;
 
-        /// <summary>True once the bar has moved into the world for the VR rig (wrist or view corner).</summary>
+        /// <summary>True once the bar has moved into the world for the VR rig (above the hand or in the view corner).</summary>
         public bool InVR { get; private set; }
 
-        /// <summary>True when the bar is on the left wrist; <see cref="WristVisibility"/> says how much it shows.</summary>
-        public bool OnWrist => _wristCanvas != null;
+        /// <summary>True when the bar is above the left hand; <see cref="HandVisibility"/> says how much it shows.</summary>
+        public bool OnHand => _handCanvas != null;
 
-        /// <summary>0 (hidden) to 1 (shown): how far the wrist bar has faded in. 0 when it isn't on the wrist.</summary>
-        public float WristVisibility => _wristGroup != null ? _wristGroup.alpha : 0f;
+        /// <summary>0 (hidden) to 1 (shown): how far the hand bar has faded in. 0 when it isn't on the hand.</summary>
+        public float HandVisibility => _handGroup != null ? _handGroup.alpha : 0f;
 
         Canvas _canvas;
         float _shown;
@@ -109,8 +113,10 @@ namespace SomethingIsCalling
         Vector2 _barHome;
         bool _modeChosen;
         Camera _vrCamera;
-        Canvas _wristCanvas;
-        CanvasGroup _wristGroup;
+        Canvas _handCanvas;
+        HapticImpulsePlayer _haptics;
+        int _buzzStep;
+        CanvasGroup _handGroup;
         readonly List<Material> _onTopMaterials = new List<Material>();
 
         void Awake()
@@ -125,8 +131,16 @@ namespace SomethingIsCalling
         void LateUpdate()
         {
             if (!_modeChosen) ChooseMode();
-            if (_wristCanvas != null) UpdateWristVisibility();
+            if (LookoutTower.PlayerHud.Hidden)
+            {
+                // the night is over: nothing on top of the ending card
+                if (_canvas != null) _canvas.enabled = false;
+                if (_handCanvas != null) _handCanvas.enabled = false;
+                return;
+            }
+            if (_handCanvas != null) UpdateHand();
             if (meter == null) return;
+            if (_haptics != null) BuzzWhenRising();
 
             _shown = Mathf.SmoothDamp(_shown, meter.Value, ref _velocity, easeTime);
             if (Mathf.Abs(_shown - meter.Value) < 0.01f) _shown = meter.Value;
@@ -170,12 +184,25 @@ namespace SomethingIsCalling
 
             _vrCamera = cam;
             Vector2 size = CentreBar();
-            Transform leftController = vrPlacement == VrPlacement.LeftWrist ? FindLeftController(origin) : null;
-            if (leftController != null) UseWrist(cam, leftController, size);
+            Transform leftController = vrPlacement == VrPlacement.LeftHand ? FindLeftController(origin) : null;
+            if (leftController != null) UseHand(cam, leftController, size);
             else UseViewCorner(cam, size);
+            Transform buzzHand = leftController != null ? leftController : FindLeftController(origin);
+            _haptics = buzzHand != null ? buzzHand.GetComponentInChildren<HapticImpulsePlayer>(true) : null;
+            _buzzStep = BuzzStep();
 
             if (vrDrawOnTop) DrawOnTop();
             InVR = true;
+        }
+
+        int BuzzStep() => meter != null && buzzEvery > 0f ? Mathf.FloorToInt(meter.Value / buzzEvery) : 0;
+
+        /// <summary>A short buzz in the left hand each time insanity climbs past another <see cref="buzzEvery"/>.</summary>
+        void BuzzWhenRising()
+        {
+            int step = BuzzStep();
+            if (step > _buzzStep) _haptics.SendHapticImpulse(0.25f + 0.55f * meter.Normalized, 0.12f);
+            _buzzStep = step;
         }
 
         /// <summary>Re-anchors the bar to its own centre, for the world-space panels. Returns its size in pixels.</summary>
@@ -191,7 +218,7 @@ namespace SomethingIsCalling
         /// <summary>
         /// The rig's left controller, as its <see cref="XRInputModalityManager"/> knows it. That object follows the
         /// controller's grip pose, and the modality manager turns it off while the controller isn't tracked, which
-        /// hides the wrist bar with it.
+        /// hides the hand bar with it.
         /// </summary>
         static Transform FindLeftController(XROrigin origin)
         {
@@ -201,33 +228,30 @@ namespace SomethingIsCalling
         }
 
         /// <summary>
-        /// Moves the bar onto its own small world-space canvas on the back of the left wrist. The HUD's own canvas has
-        /// nothing left to draw, so it is turned off: still one canvas drawing, and the <see cref="InsanityMeter"/> on
-        /// this object stays put.
+        /// Moves the bar onto its own small world-space canvas that rides with the left controller. The HUD's own
+        /// canvas has nothing left to draw, so it is turned off: still one canvas drawing, and the
+        /// <see cref="InsanityMeter"/> on this object stays put. <see cref="UpdateHand"/> places it every frame.
         /// </summary>
-        void UseWrist(Camera cam, Transform leftController, Vector2 size)
+        void UseHand(Camera cam, Transform leftController, Vector2 size)
         {
-            var wrist = new GameObject("Insanity Wrist Bar", typeof(RectTransform));
-            wrist.layer = gameObject.layer;
-            _wristCanvas = wrist.AddComponent<Canvas>();
-            _wristCanvas.renderMode = RenderMode.WorldSpace;
-            _wristCanvas.worldCamera = cam;
-            _wristCanvas.sortingOrder = _canvas.sortingOrder;
-            _wristGroup = wrist.AddComponent<CanvasGroup>();
-            _wristGroup.alpha = 0f;
-            _wristGroup.interactable = false;
-            _wristGroup.blocksRaycasts = false;
-            _wristCanvas.enabled = false;
+            var hand = new GameObject("Insanity Hand Bar", typeof(RectTransform));
+            hand.layer = gameObject.layer;
+            _handCanvas = hand.AddComponent<Canvas>();
+            _handCanvas.renderMode = RenderMode.WorldSpace;
+            _handCanvas.worldCamera = cam;
+            _handCanvas.sortingOrder = _canvas.sortingOrder;
+            _handGroup = hand.AddComponent<CanvasGroup>();
+            _handGroup.alpha = 0f;
+            _handGroup.interactable = false;
+            _handGroup.blocksRaycasts = false;
+            _handCanvas.enabled = false;
 
-            var rt = (RectTransform)wrist.transform;
+            var rt = (RectTransform)hand.transform;
+            // Under the controller, so it follows the hand and goes when the controller loses tracking.
             rt.SetParent(leftController, false);
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.sizeDelta = size;
-            rt.localPosition = wristOffset;
-            // Face out of the back of the wrist (-x), reading from the elbow toward the hand (-y), with the
-            // little-finger side (-z) up, which is how it sits when you turn the wrist to look at it.
-            rt.localRotation = Quaternion.LookRotation(Vector3.right, Vector3.back);
-            rt.localScale = Vector3.one * wristMetresPerPixel;
+            rt.localScale = Vector3.one * handMetresPerPixel;
 
             if (bar != null) bar.SetParent(rt, false);
             _canvas.enabled = false;
@@ -253,21 +277,30 @@ namespace SomethingIsCalling
         }
 
         /// <summary>
-        /// Fades the wrist bar in while the back of the wrist faces the eyes and is near the middle of the view, and
-        /// out otherwise. A fully faded-out bar's canvas is turned off, so it costs nothing while hidden.
+        /// Holds the bar <see cref="handLift"/> straight above the left hand, upright and turned to face the eyes, and
+        /// fades it in while the hand is held up in view (near the middle of the view and within
+        /// <see cref="handMaxDistance"/>), out otherwise. A fully faded-out bar's canvas is turned off, so it costs
+        /// nothing while hidden.
         /// </summary>
-        void UpdateWristVisibility()
+        void UpdateHand()
         {
             if (_vrCamera == null) return;
-            Transform panel = _wristCanvas.transform;
-            Vector3 eye = _vrCamera.transform.position;
-            Vector3 toEye = eye - panel.position;
-            bool facing = Vector3.Angle(-panel.forward, toEye) <= wristFacingAngle;
-            bool looking = Vector3.Angle(_vrCamera.transform.forward, -toEye) <= wristGazeAngle;
-            float target = facing && looking ? 1f : 0f;
-            _wristGroup.alpha = Mathf.MoveTowards(_wristGroup.alpha, target,
-                Time.unscaledDeltaTime / Mathf.Max(0.01f, wristFadeTime));
-            _wristCanvas.enabled = _wristGroup.alpha > 0f;
+            Transform panel = _handCanvas.transform;
+            Transform hand = panel.parent;
+            Transform eyes = _vrCamera.transform;
+            Vector3 up = hand.parent != null ? hand.parent.up : Vector3.up;   // the rig's up
+
+            Vector3 toHand = hand.position - eyes.position;
+            bool looking = Vector3.Angle(eyes.forward, toHand) <= handGazeAngle && toHand.magnitude <= handMaxDistance;
+            float target = looking ? 1f : 0f;
+            _handGroup.alpha = Mathf.MoveTowards(_handGroup.alpha, target,
+                Time.unscaledDeltaTime / Mathf.Max(0.01f, handFadeTime));
+            _handCanvas.enabled = _handGroup.alpha > 0f;
+            if (!_handCanvas.enabled) return;
+
+            panel.position = hand.position + up * handLift;
+            Vector3 away = Vector3.ProjectOnPlane(panel.position - eyes.position, up);
+            if (away.sqrMagnitude > 1e-6f) panel.rotation = Quaternion.LookRotation(away, up);   // canvas faces -forward
         }
 
         /// <summary>
@@ -301,7 +334,7 @@ namespace SomethingIsCalling
 
         void OnDestroy()
         {
-            if (_wristCanvas != null) Destroy(_wristCanvas.gameObject); // it lives on the controller, not under this
+            if (_handCanvas != null) Destroy(_handCanvas.gameObject); // it lives on the controller, not under this
             foreach (Material material in _onTopMaterials) Destroy(material);
             _onTopMaterials.Clear();
         }

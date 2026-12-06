@@ -120,6 +120,9 @@ namespace SomethingIsCalling
             if (Result != Ending.None || ending == Ending.None) return;
             Result = ending;
             Debug.Log($"[Night] The night is over: {ending}.");
+            // the meter stops where it ended, and the HUD stays off the ending card
+            if (InsanityMeter.Instance != null) InsanityMeter.Instance.Frozen = true;
+            PlayerHud.Hidden = true;
             // nothing else happens tonight
             if (director != null) director.enabled = false;
             if (pool != null) pool.enabled = false;
@@ -180,8 +183,8 @@ namespace SomethingIsCalling
 
         IEnumerator CaughtRoutine()
         {
-            yield return new WaitForSeconds(0.8f);
-            yield return Fade(0.4f);
+            yield return new WaitForSeconds(0.6f);
+            yield return Fade(1.2f);
             ShowCard("THE TRAPDOOR WAS OPEN", "It came up the stairs.", false);
         }
 

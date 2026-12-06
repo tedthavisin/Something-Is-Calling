@@ -10,7 +10,10 @@ namespace SomethingIsCalling
     [RequireComponent(typeof(AudioSource))]
     public class EngineHum : MonoBehaviour
     {
-        [Range(0f, 1f)] public float volume = 0.55f;
+        [Range(0f, 1f)] public float volume = 0.3f;
+        [Tooltip("Muffles the engine: frequencies above this are rolled off, which takes the rattle out of the "
+                 + "exhaust noise and the click out of each firing. Lower is softer.")]
+        [Range(200f, 4000f)] public float toneHz = 700f;
         [Tooltip("Firings per second while running.")]
         public float firingRate = 29f;
         [Tooltip("Pitch of each thump.")]
@@ -18,13 +21,13 @@ namespace SomethingIsCalling
 
         // read on the audio thread
         volatile bool _running;
-        volatile float _sputter, _volume, _firingRate = 29f, _thumpHz = 68f;
+        volatile float _sputter, _volume, _firingRate = 29f, _thumpHz = 68f, _toneHz = 700f;
         int _coughFirings;
 
         AudioSource _source;
         int _rate;
         double _phase, _sinceFire = 1.0, _gain, _humPhase;
-        float _env, _noiseLp;
+        float _env, _noiseLp, _out1, _out2;
         readonly System.Random _rng = new System.Random();
 
         public bool Running
@@ -63,6 +66,7 @@ namespace SomethingIsCalling
             _volume = volume;
             _firingRate = Mathf.Max(1f, firingRate);
             _thumpHz = thumpHz;
+            _toneHz = toneHz;
         }
 
         void OnRead(float[] data)
@@ -71,6 +75,8 @@ namespace SomethingIsCalling
             double period = 1.0 / _firingRate;
             float decay = Mathf.Exp(-1f / (0.028f * _rate));
             bool running = _running;
+            // two one-pole low-passes in a row: a gentle 12 dB/octave roll-off above toneHz
+            float tone = 1f - Mathf.Exp(-2f * Mathf.PI * _toneHz / _rate);
             float sputter = _sputter, vol = _volume;
             for (int i = 0; i < data.Length; i++)
             {
@@ -96,13 +102,16 @@ namespace SomethingIsCalling
                 _env *= decay;
                 float noise = (float)(_rng.NextDouble() * 2.0 - 1.0);
                 _noiseLp += (noise - _noiseLp) * 0.08f;
-                float thump = (float)System.Math.Sin(2.0 * System.Math.PI * _thumpHz * _sinceFire) * 0.65f + _noiseLp * 1.6f;
+                float thump = (float)System.Math.Sin(2.0 * System.Math.PI * _thumpHz * _sinceFire) * 0.65f + _noiseLp * 0.9f;
                 // the alternator whines only while the engine turns over
                 double target = running ? 1.0 : 0.0;
                 _gain += (target - _gain) * 0.00005;
                 _humPhase = (_humPhase + dt * 120.0) % 1.0;
                 float hum = (float)(System.Math.Sin(2.0 * System.Math.PI * _humPhase) * 0.04 * _gain);
-                data[i] = (thump * _env + hum) * vol;
+                float raw = thump * _env + hum;
+                _out1 += (raw - _out1) * tone;
+                _out2 += (_out1 - _out2) * tone;
+                data[i] = _out2 * vol;
             }
         }
     }
