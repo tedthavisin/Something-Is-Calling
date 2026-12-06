@@ -42,6 +42,8 @@ namespace SomethingIsCalling
         public Vector2 bloodMoonRange = new Vector2(45f, 90f);
         [Tooltip("Seconds for the moon's colour to catch up with the insanity, so it creeps rather than jumps.")]
         [Min(0.01f)] public float bloodMoonEase = 6f;
+        [Tooltip("How much a cloud over the moon also darkens the ambient light at night.")]
+        [Range(0f, 1f)] public float cloudAmbientDim = 0.3f;
 
         [Header("Sun")]
         [Tooltip("The dawn sun. Created at runtime if left empty. It rises opposite where the moon sets.")]
@@ -90,12 +92,26 @@ namespace SomethingIsCalling
         public float Daylight { get; private set; }
         /// <summary>How red the moon is, 0..1 (follows insanity, eased).</summary>
         public float BloodMoon { get; private set; }
+        /// <summary>Direction from the player toward the moon (where they'd look to see it).</summary>
+        public Vector3 MoonDirection => moon != null ? -moon.transform.forward : Vector3.up;
+        /// <summary>The moon is above the horizon and not hidden by a cloud.</summary>
+        public bool MoonShowing { get; private set; }
+
+        // set by the other sky pieces each frame (MoonClouds, MoonOmens); not saved
+        /// <summary>How much a cloud covers the moon, 0..1 (<see cref="MoonClouds"/>).</summary>
+        [System.NonSerialized] public float moonCover;
+        /// <summary>Where the moon has been moved from its path, in degrees (elevation, turn) (<see cref="MoonOmens"/>).</summary>
+        [System.NonSerialized] public Vector2 moonShift;
+        /// <summary>How open the moon disc is, 1 = round, 0 = shut like an eyelid (<see cref="MoonOmens"/>).</summary>
+        [System.NonSerialized] public float moonOpen = 1f;
 
         // the scene's night look, captured on enable and put back on disable
         float _moonIntensity, _moonYaw, _skyExposure, _skyRotation;
         Color _moonColor, _ambientSky, _ambientEquator, _ambientGround, _fogColor, _skyTint;
         Light _sceneSun;
         Material _sceneSkybox, _sky;
+        Vector3 _moonDiscScale;
+        bool _moonDiscScaleSet;
         float _afterDawn;
         bool _captured;
 
@@ -191,10 +207,13 @@ namespace SomethingIsCalling
             Daylight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(daylightRange.x, daylightRange.y, sunElev));
 
             // moon: starts where the scene put it, turns with the sky, sinks toward the horizon
-            float moonElev = moonElevation.Evaluate(t);
+            float pathElev = moonElevation.Evaluate(t);
             float moonYaw = _moonYaw + travel;
-            moon.transform.rotation = Quaternion.Euler(moonElev, moonYaw, 0f);
-            float moonI = _moonIntensity * AboveHorizon(moonElev) * (1f - Daylight * moonFadeAtDawn);
+            float moonElev = pathElev + moonShift.x;
+            moon.transform.rotation = Quaternion.Euler(moonElev, moonYaw + moonShift.y, 0f);
+            float clear = 1f - Mathf.Clamp01(moonCover);
+            float moonI = _moonIntensity * AboveHorizon(moonElev) * (1f - Daylight * moonFadeAtDawn) * clear;
+            MoonShowing = moonElev > 0f && clear > 0.5f;
             moon.intensity = moonI;
             if (insanity == null) insanity = InsanityMeter.Instance; // it may wake after us
             float bloodTarget = insanity != null
@@ -213,9 +232,10 @@ namespace SomethingIsCalling
             sun.enabled = sunI > 0.001f;
             RenderSettings.sun = sunI > moonI ? sun : moon;
 
-            RenderSettings.ambientSkyColor = Color.Lerp(_ambientSky, ambientSkyDawn.Evaluate(Daylight), Daylight);
-            RenderSettings.ambientEquatorColor = Color.Lerp(_ambientEquator, ambientEquatorDawn.Evaluate(Daylight), Daylight);
-            RenderSettings.ambientGroundColor = Color.Lerp(_ambientGround, ambientGroundDawn, Daylight);
+            float overcast = 1f - Mathf.Clamp01(moonCover) * cloudAmbientDim * (1f - Daylight);
+            RenderSettings.ambientSkyColor = Color.Lerp(_ambientSky, ambientSkyDawn.Evaluate(Daylight), Daylight) * overcast;
+            RenderSettings.ambientEquatorColor = Color.Lerp(_ambientEquator, ambientEquatorDawn.Evaluate(Daylight), Daylight) * overcast;
+            RenderSettings.ambientGroundColor = Color.Lerp(_ambientGround, ambientGroundDawn, Daylight) * overcast;
             RenderSettings.fogColor = Color.Lerp(_fogColor, fogDawn.Evaluate(Daylight), Daylight);
 
             if (_sky != null)
@@ -226,7 +246,13 @@ namespace SomethingIsCalling
             }
 
             // the moon disc stays visible a while after its light has faded, like the real morning moon
-            float moonGlow = AboveHorizon(moonElev) * (1f - Daylight * 0.6f) * (_moonIntensity > 0f ? 1f : 0f);
+            float moonGlow = AboveHorizon(moonElev) * (1f - Daylight * 0.6f) * (_moonIntensity > 0f ? 1f : 0f)
+                             * (1f - Mathf.Clamp01(moonCover) * 0.9f);
+            if (moonDisc != null)
+            {
+                if (!_moonDiscScaleSet) { _moonDiscScale = moonDisc.localScale; _moonDiscScaleSet = true; }
+                moonDisc.localScale = new Vector3(_moonDiscScale.x, _moonDiscScale.y * Mathf.Clamp01(moonOpen), _moonDiscScale.z);
+            }
             PlaceDisc(moonDisc, moon.transform, moonElev, moon.color * moonGlow);
             PlaceDisc(sunDisc, sun.transform, sunElev, sun.color * (sunI / Mathf.Max(0.01f, sunMaxIntensity)));
         }

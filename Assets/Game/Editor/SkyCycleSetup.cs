@@ -11,7 +11,8 @@ namespace SomethingIsCalling.EditorTools
     /// <summary>
     /// Adds the moving sky to the tower scene: a "SkyCycle" object with the <see cref="SkyCycle"/>, following the
     /// <see cref="NightClock"/> and moving the scene's Moonlight, a "Sunlight" for dawn, the moon and sun you can see
-    /// (quads with <c>Shaders/SkyDisc</c>), and the <see cref="DawnAmbience"/>. Safe to run again: "SkyCycle" is
+    /// (quads with <c>Shaders/SkyDisc</c>), <see cref="MoonClouds"/>, <see cref="MoonOmens"/>, <see cref="Meteors"/> and
+    /// the <see cref="DawnAmbience"/>. Safe to run again: "SkyCycle" is
     /// rebuilt. Can run before or after Set Up Night.
     /// </summary>
     public static class SkyCycleSetup
@@ -67,6 +68,25 @@ namespace SomethingIsCalling.EditorTools
             });
             sky.moonDisc = Disc(root.transform, "MoonDisc", moonMat, 16f);
             sky.sunDisc = Disc(root.transform, "SunDisc", sunMat, 30f);
+
+            // clouds over the moon, the moon going wrong, and the meteors (one of them the Echo's)
+            var clouds = root.AddComponent<MoonClouds>();
+            clouds.sky = sky;
+            var omens = root.AddComponent<MoonOmens>();
+            omens.sky = sky;
+            omens.insanity = sky.insanity;
+            var meteors = root.AddComponent<Meteors>();
+            meteors.sky = sky;
+            meteors.clouds = clouds;
+            meteors.insanity = sky.insanity;
+            meteors.streakMaterial = SetupUtil.MakeMaterial("M_MeteorStreak", "SomethingIsCalling/SkyStreak", null);
+            meteors.glowMaterial = SetupUtil.MakeMaterial("M_FallenStar", "SomethingIsCalling/SkyDisc", m =>
+            {
+                m.SetFloat("_Radius", 0.12f);
+                m.SetFloat("_Glow", 1.1f);
+                m.SetFloat("_GlowFalloff", 2.2f);
+                m.SetFloat("_Mottle", 0f);
+            });
 
             var dawn = root.AddComponent<DawnAmbience>();
             dawn.sky = sky;

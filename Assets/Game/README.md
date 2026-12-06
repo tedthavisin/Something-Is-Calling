@@ -322,6 +322,20 @@ about half, and birds start in the trees below the tower, a few at first, then a
 short whistled songs), so there's no clip to import; drop a recorded dawn chorus into `chorusLoop` to layer one under
 it. When the Echo hushes the forest the birds go quiet too.
 
+**Clouds.** Every one to three minutes a cloud covers the moon for 20-40 s (`MoonClouds`): the moonlight drops to a
+tenth or so and the ambient dims, so the forest goes properly dark and the flashlight matters. No meteors while it's
+overcast.
+
+**The moon going wrong** (`MoonOmens`, High insanity, 67+). While the player isn't looking, the moon jumps 45-110° to
+another part of the sky, light and shadows with it, and later goes back the same way. Stare at it and it may blink once,
+like an eye (+1.5 insanity).
+
+**Meteors** (`Meteors`). Real ones from about 12:24, every few minutes: a quick streak that burns out. Once a night,
+between 2:30 and about 3:40 and only at Mid insanity or above with the Echo prowling, a fake one falls: slower,
+reddening, curving down into the trees 90-160 m out, where it keeps glowing for 25 s. It's a lure (`Lure.Out`, through
+the new `Echo.Tempt`): go out on the catwalk to look while it's up and the Echo comes up the stairs. To test, use
+**Drop the fake meteor now** on the component's context menu.
+
 ## Setup tools (Tools ▸ Something Is Calling)
 
 - **Set Up Radio Task**: updates `Prop_Radio`, splits the desk chair's collider, creates missing materials, and rebuilds
@@ -339,8 +353,9 @@ it. When the Echo hushes the forest the birds go quiet too.
   usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
   their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it
   after the briefing.
-- **Set Up Sky Cycle**: rebuilds the scene's `SkyCycle` object (`SkyCycle`, `DawnAmbience`, a `Sunlight`, and the moon
-  and sun discs with their materials `M_MoonDisc` and `M_SunDisc`), which moves the sky with the night clock (see
+- **Set Up Sky Cycle**: rebuilds the scene's `SkyCycle` object (`SkyCycle`, `MoonClouds`, `MoonOmens`, `Meteors`,
+  `DawnAmbience`, a `Sunlight`, and the moon and sun discs; materials `M_MoonDisc`, `M_SunDisc`, `M_MeteorStreak` and
+  `M_FallenStar`), which moves the sky with the night clock (see
   **The sky**). Run it any time.
 - **Set Up VR**: makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
   and the reply rows pokeable, for the scene's `Player (VR Rig)`. Run it last, and again after

@@ -377,10 +377,16 @@ namespace SomethingIsCalling
 
         // ------------------------------------------------------------------ lures
 
-        void OnFake(RadioLine fake)
+        void OnFake(RadioLine fake) => Tempt(fake.wants);
+
+        /// <summary>
+        /// A lure from something other than the radio (the falling star, say): if the player falls for it within
+        /// <see cref="lureWindow"/> seconds, the Echo comes up the stairs.
+        /// </summary>
+        public void Tempt(Lure lure)
         {
-            if (fake.wants == Lure.None) return;
-            _lure = fake.wants;
+            if (lure == Lure.None) return;
+            _lure = lure;
             _lureUntil = Time.time + lureWindow;
         }
 
