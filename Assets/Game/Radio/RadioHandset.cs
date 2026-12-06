@@ -4,8 +4,9 @@ using UnityEngine;
 namespace SomethingIsCalling
 {
     /// <summary>
-    /// The microphone and the radio's sounds. Lifting the microphone answers; putting it back hangs up.
-    /// Desktop: <b>E</b> on the radio. VR: call <see cref="GrabStarted"/> and <see cref="GrabEnded"/> from the grab events.
+    /// The microphone, and the radio's sounds. Calls play from the speaker whether it's lifted or not; lifting it keys
+    /// up, so a reply can be picked (<see cref="ReplyPanel"/>), and the picked reply is heard in the player's own voice.
+    /// Desktop: <b>E</b> on the radio. VR: grab it (<see cref="GrabStarted"/> and <see cref="GrabEnded"/>).
     /// </summary>
     public class RadioHandset : HeldItem, IInteractable
     {
@@ -20,22 +21,28 @@ namespace SomethingIsCalling
         public float cordReach = 2.2f;
 
         [Header("Sound")]
-        [Tooltip("On the radio's speaker. The voice line and static have their own sources: pooled voices can be stolen.")]
+        [Tooltip("On the radio's speaker: the transmissions.")]
         public AudioSource voiceSource;
+        [Tooltip("On the radio's speaker: the hiss under a transmission.")]
         public AudioSource staticSource;
-        public SoundCue ring;
-        [Min(0.5f)] public float ringEvery = 2.6f;
+        [Tooltip("The player's own voice, at their head. Made at start if empty.")]
+        public AudioSource replySource;
         public SoundCue lift;
         public SoundCue putBack;
+        [Tooltip("The mic's click when a reply is keyed.")]
+        public SoundCue keyUp;
 
-        [Tooltip("Shows the caption of calls that have no voice clip yet.")]
+        [Tooltip("Shows who is talking and what they say.")]
         public TextMesh captionText;
+
+        [Tooltip("Caption lines shown at once; a longer line scrolls with the voice.")]
+        [Min(1)] public int captionRows = 3;
 
         Vector3 _restPosition;
         Quaternion _restRotation;
-        bool _ringing;
-        float _nextRing;
-        AudioSource _ringVoice;
+        string[] _captionLines;
+        float _captionStart, _captionLength;
+        int _captionShown = -1;
 
         protected override bool FillsHands => false;
         protected override Transform Leash => cordJack;
@@ -43,37 +50,40 @@ namespace SomethingIsCalling
 
         public string Prompt => radio == null ? "Radio"
             : radio.OffHook ? "Hang up the microphone"
-            : radio.State == RadioState.Ringing ? "Answer the radio" : "Pick up the microphone";
+            : radio.State == RadioState.AwaitingReply ? "Pick up the microphone to answer" : "Pick up the microphone";
 
         protected override void Awake()
         {
             base.Awake();
             _restPosition = transform.localPosition;
             _restRotation = transform.localRotation;
+            if (replySource == null)
+            {
+                replySource = gameObject.AddComponent<AudioSource>();
+                replySource.playOnAwake = false;
+                replySource.spatialBlend = 0f;   // in the player's head
+                replySource.volume = 0.9f;
+            }
             ShowCaption(null);
         }
 
         void OnEnable()
         {
             if (radio == null) return;
-            radio.RingStarted += OnRingStarted;
-            radio.RingStopped += OnRingStopped;
-            radio.MessageStarted += OnMessageStarted;
-            radio.MessageStopped += OnMessageStopped;
-            radio.Resolved += OnResolved;
-            radio.PowerChanged += OnPowerChanged;
+            radio.TransmissionStarted += OnStarted;
+            radio.TransmissionStopped += OnStopped;
+            radio.Replied += OnReplied;
+            radio.Finished += OnFinished;
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
             if (radio == null) return;
-            radio.RingStarted -= OnRingStarted;
-            radio.RingStopped -= OnRingStopped;
-            radio.MessageStarted -= OnMessageStarted;
-            radio.MessageStopped -= OnMessageStopped;
-            radio.Resolved -= OnResolved;
-            radio.PowerChanged -= OnPowerChanged;
+            radio.TransmissionStarted -= OnStarted;
+            radio.TransmissionStopped -= OnStopped;
+            radio.Replied -= OnReplied;
+            radio.Finished -= OnFinished;
         }
 
         /// <summary>Desktop: toggles the microphone in and out of the player's hand.</summary>
@@ -109,17 +119,11 @@ namespace SomethingIsCalling
             transform.localRotation = _restRotation;
         }
 
-        void Update()
-        {
-            if (!_ringing || Time.time < _nextRing || radio != null && !radio.Powered) return;
-            _nextRing = Time.time + ringEvery;
-            _ringVoice = Sfx.Play(ring, Speaker, 1f, 40f, 1f, 3f);
-        }
-
         protected override void LateUpdate()
         {
             base.LateUpdate();
             DrawCord();
+            ScrollCaption();
         }
 
         void DrawCord()
@@ -128,56 +132,70 @@ namespace SomethingIsCalling
             CordLine.Draw(cord, cordJack.position, cordSocket.position, cordJack.forward * 0.07f, cordSag);
         }
 
-        Vector3 Speaker => voiceSource != null ? voiceSource.transform.position : transform.position;
-
-        void OnRingStarted(RadioCall call)
+        void OnStarted(Transmission t)
         {
-            _ringing = true;
-            _nextRing = Time.time;
-        }
-
-        void OnRingStopped(RadioCall call)
-        {
-            _ringing = false;
-            if (_ringVoice != null) _ringVoice.Stop();
-            _ringVoice = null;
-        }
-
-        void OnMessageStarted(RadioCall call)
-        {
-            if (staticSource != null) staticSource.Play();
-            if (voiceSource != null && call.voice != null)
+            var source = t.dry ? replySource : voiceSource;
+            if (!t.dry && staticSource != null) staticSource.Play();
+            if (source != null && t.Clip != null)
             {
-                voiceSource.clip = call.voice;
-                voiceSource.Play();
+                source.clip = t.Clip;
+                source.Play();
             }
-            ShowCaption(call.voice == null ? call.caption : null);
+            ShowCaption(t.Caption.Length == 0 ? null : $"{Speaker(t.line.voice)}: {t.Caption}", t.Length);
         }
 
-        void OnMessageStopped()
+        void OnStopped(Transmission t)
         {
             if (staticSource != null) staticSource.Stop();
             if (voiceSource != null) voiceSource.Stop();
+            if (t.dry && replySource != null) replySource.Stop();
             ShowCaption(null);
         }
 
-        void OnResolved(RadioCall call, TaskResult result) => OnMessageStopped();
-
-        // the controller raises RingStopped/MessageStopped too; this catches a ring sound already playing
-        void OnPowerChanged(bool on)
+        void OnReplied(RadioLine reply)
         {
-            if (on) return;
-            if (_ringVoice != null) _ringVoice.Stop();
-            _ringVoice = null;
+            Sfx.Play(keyUp, transform.position, 1f, 6f);
+            if (replySource != null && reply.clip != null)
+            {
+                replySource.clip = reply.clip;
+                replySource.Play();
+            }
+            ShowCaption($"You: {reply.caption}", reply.Length);
         }
 
-        void ShowCaption(string text)
+        void OnFinished(Transmission t, RadioLine reply, TransmissionEnd how)
         {
-            if (captionText == null) return;
-            captionText.text = string.IsNullOrEmpty(text) ? "" : Wrap(text, 34);
+            // the power going mid-reply cuts the player's voice too: the radio's dead, so is the mic
+            if (how == TransmissionEnd.Lost) OnStopped(t);
+            if (reply != null && replySource != null && how != TransmissionEnd.Replied) replySource.Stop();
+            ShowCaption(null);
         }
 
-        static string Wrap(string text, int width)
+        static string Speaker(Voice v) => v == Voice.None ? "Radio" : v == Voice.Dispatch ? "Dispatch" : v.ToString();
+
+        /// <summary>Shows the text; if it's longer than <see cref="captionRows"/>, it scrolls over <paramref name="seconds"/>.</summary>
+        void ShowCaption(string text, float seconds = 0f)
+        {
+            _captionLines = string.IsNullOrEmpty(text) ? null : Wrap(text, 40).Split('\n');
+            _captionStart = Time.time;
+            _captionLength = seconds;
+            _captionShown = -1;
+            if (captionText != null && _captionLines == null) captionText.text = "";
+            ScrollCaption();
+        }
+
+        void ScrollCaption()
+        {
+            if (captionText == null || _captionLines == null) return;
+            int extra = Mathf.Max(0, _captionLines.Length - captionRows);
+            float f = _captionLength > 0f ? Mathf.Clamp01((Time.time - _captionStart) / _captionLength) : 0f;
+            int first = Mathf.Min(extra, Mathf.FloorToInt(f * (extra + 1)));
+            if (first == _captionShown) return;
+            _captionShown = first;
+            captionText.text = string.Join("\n", _captionLines, first, Mathf.Min(captionRows, _captionLines.Length - first));
+        }
+
+        public static string Wrap(string text, int width)
         {
             var result = new System.Text.StringBuilder();
             int line = 0;

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: D14
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: D14
+  voice: 1
+  kind: 0
+  clip: {fileID: 8300000, guid: 909fbe01847500f4dab10a2f2aa0349b, type: 3}
+  text: '[confused] Four? ... [worried] That didn''t sound like you. Talk to me.'
+  caption: Four? ... That didn't sound like you. Talk to me.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

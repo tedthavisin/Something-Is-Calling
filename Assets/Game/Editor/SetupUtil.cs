@@ -8,6 +8,23 @@ namespace SomethingIsCalling.EditorTools
     public static class SetupUtil
     {
         public const string MaterialDir = "Assets/Game/Materials";
+        /// <summary>The night's props and the sweep's anomalies (SourceArt/build_night.py).</summary>
+        public const string NightModelPath = "Assets/Game/Models/NightParts.fbx";
+
+        /// <summary>
+        /// A child of <paramref name="parent"/> showing one part of NightParts.fbx at a local position (unrotated,
+        /// unscaled). The part's materials must already exist (see <see cref="UseModel"/>).
+        /// </summary>
+        public static Transform NightPart(Transform parent, string name, string mesh, Vector3 localPosition, bool shadows = true)
+        {
+            var t = Child(parent, name);
+            t.localPosition = localPosition;
+            t.localRotation = Quaternion.identity;
+            t.localScale = Vector3.one;
+            UseModel(t.gameObject, NightModelPath, mesh);
+            if (!shadows) t.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return t;
+        }
 
         /// <summary>Gives the object a mesh from a model file, with the project's own materials of the same names.</summary>
         public static void UseModel(GameObject target, string modelPath, string meshName)

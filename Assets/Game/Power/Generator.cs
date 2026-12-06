@@ -68,7 +68,7 @@ namespace SomethingIsCalling
                 if (mallet && ice > 0f) return "Knock the ice off";
                 if (!Running) return ice > restartBelowIce ? "Pull the starter cord (it's iced up)" : "Pull the starter cord";
                 if (mallet) return "No ice on the generator";
-                return ice >= 1f / IceChunks ? "Iced up: knock it off with the mallet" : "Generator";
+                return ice >= 1f / IceChunks ? "Iced up: knock it off with the hammer" : "Generator";
             }
         }
 

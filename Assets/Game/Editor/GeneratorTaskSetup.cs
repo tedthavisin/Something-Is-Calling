@@ -30,7 +30,9 @@ namespace SomethingIsCalling.EditorTools
         static readonly Quaternion GeneratorRot = Quaternion.Euler(0f, 135f, 0f);   // front faces the cab corner
         static readonly Vector3 PullRest = FromBlender(-0.12f, -0.165f, 0.15f);
         static readonly Vector3 Recoil = FromBlender(-0.12f, -0.13f, 0.15f);
-        static readonly Vector3 HookPos = new Vector3(0.95f, Floor + 0.82f, -3.53f);     // inside the south wall, east of the door
+        // inside the west wall, south of the radio table: "Hammer's by the hatch" (Ruth, D03)
+        static readonly Vector3 HookPos = new Vector3(-3.53f, Floor + 0.82f, -1.6f);
+        static readonly Quaternion HookRot = Quaternion.Euler(0f, 270f, 0f);   // sticking out of the wall into the cab
         static readonly Vector3 CeilingLightPos = new Vector3(0.55f, Floor + 2.75f, -0.55f);
         static readonly Vector3 FloodPos = new Vector3(3.25f, Floor + 1.1f, -4.59f);     // on the south rail cap
 
@@ -295,7 +297,7 @@ namespace SomethingIsCalling.EditorTools
 
                 // mallet and hook (the hook sticks out of the wall into the cab)
                 var hook = Child(props, "Mallet Hook");
-                hook.SetLocalPositionAndRotation(HookPos, Quaternion.Euler(0f, 180f, 0f));
+                hook.SetLocalPositionAndRotation(HookPos, HookRot);
                 Part(hook, "MalletHook");
                 var hookBox = Get<BoxCollider>(hook.gameObject);
                 hookBox.center = new Vector3(0f, 0f, -0.03f);

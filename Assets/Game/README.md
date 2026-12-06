@@ -1,35 +1,117 @@
 # Night-shift tasks
 
-Three duties so far: the radio, the wood stove and the generator. All report to the same insanity interface (see
-below).
+The night follows `Assets/RadioCalls/RadioScript_v2.md`: Ruth's briefing (the stove, the generator, the flashlight and
+reports), then a report from her every hour from 12 AM to 4 AM, other calls in between, and dawn at 6 AM (10 real
+minutes in all). On the radio it's Ruth all night, apart from one warning from Walt and the player's own replies. The
+Echo fakes Ruth's voice from 2:40, mostly as fake reports, and at 5:15 talks to the player in his own voice. The thing
+on the stairs comes from 2 AM. The player's duties: the radio and its reports, the wood stove, the generator, the
+trapdoor bolt and the flashlight. All of them report to the
+same insanity interface (see below). The night ends at dawn, or earlier if the player breaks down or is caught (see
+**How the night ends**).
 
 ## Radio
 
-The ham radio on the east desk rings. The player lifts the microphone, hears a call giving a compass direction, searches
-from the cab or catwalk, and records what they saw in the logbook, or reports the call as false (The Echo).
+Calls play from the radio's speaker, with a caption above it. After a call that expects an answer, up to three replies
+appear on the panel above the radio for 10 seconds. To say one, lift the microphone and pick it: the player says it
+in their own voice. Picking nothing is staying silent.
 
-| Call | Player does | Result |
+| Call | Player does | Result (insanity) |
 |---|---|---|
-| Any | Never answers the ring | Missed |
-| Real | Sees the target, logs the correct observation | Succeeded |
-| Real | Logs the wrong observation, or reports it as false | Failed |
-| Fake | Reports it as false without looking | Succeeded |
-| Fake | Looks at the Echo | Failed at once |
-| Any answered | Search time runs out | Missed |
+| Real, expects an answer | Answers | Succeeded (-3) |
+| Real, expects an answer | Stays silent, or the radio is dead | Missed (+8), then Ruth's missed-call line (M01, then M02) |
+| Fake or hallucination | Answers | Failed (+12), and the Echo plays the reply back, cut up |
+| Fake or hallucination | Lets it play out | Succeeded (-2) |
+
+The briefing doesn't count: the clock only starts once the player has answered each of Ruth's three calls (she
+asks again if they don't). A call cut off by a power failure is tried again once the generator is running.
+
+### The Echo
+
+Story fakes play at their times in the script, but only if the Echo has heard every piece (XY1, the player's own voice
+at 5:15, is performed whole and needs none). Between real calls the `EchoPool` adds more: about 1 an in-game hour at Low
+insanity (below 34), 2 at Mid (below 67) and 3 at High, once XD1 has played, never twice. At High the
+radio hallucinations join them (N03 plays the player's last reply back clean). All the numbers are on `NightTask`
+(`NightDirector`, `EchoPool`).
+
+### Echo sightings
+
+A fake that sends the player to look somewhere (its *Look* in the script: XD1 and XD3 east, XD4 and XD5 west, XD2 and
+XD6 the top of the stairs) puts something of the Echo's out there instead of what was reported (`EchoSightings`, on
+`RadioTask`). It stands about 30 degrees round from the real reports' spot on that side (at least 12 m from any real
+one), or on the highest stretch of the stairs that can actually be seen from the platform (setup finds it, through the
+missing plank, and marks the place to look from as `Spots/Stairs Lookout`). One is picked at random, never the same
+twice running:
+
+| Sign | Where | When the player stares |
+|---|---|---|
+| The skinwalker itself, standing at the tree line | any side, from 40 insanity (three times as likely above 70) | its head turns to the tower; gone when he looks away |
+| Eyes low among the trunks, a dark shape behind them | any side, or the stairs | the eyes go out, come back a metre closer, go out for good |
+| A deer carcass, opened up, its head twisted back | any side | gone when he looks away or lowers the binoculars |
+| An antler-and-bone effigy on a post, a hide hung off it | any side | gone the same way |
+| Walt's things: hat, rifle, pack, a flare burning blue, drag marks | south or west | gone the same way |
+| A small fire with something too tall crouched beside it | any side, from 20 insanity | its head turns to the tower; gone when he looks away |
+| The skinwalker on the stairs | the stairs, never while the real one is climbing | its eyes go out, then it's gone |
+
+Watching one costs 1.5 insanity a second, up to 6 for each sign (charged when it's gone), and after 2.5 seconds of
+looking it reacts. The next real report takes it in, and so does dawn.
 
 ### Radio controls
 
 | | Desktop | Quest |
 |---|---|---|
-| Answer / hang up | **E** on the radio (walking away also hangs up) | Grab the microphone / let go |
-| Logbook buttons | **E** | Poke with a finger or controller |
-| Send the next call now (testing) | **R** | **X** |
+| Lift / hang up the microphone | **E** on the radio (walking away also hangs up) | Grab the microphone / let go |
+| Say a reply (microphone lifted) | **1**, **2**, **3**, or **E** on a reply | Touch a reply, or point and pull the trigger |
+| Report what you saw (microphone lifted) | **1**, **2**, **3**, or **E** on a reply | Touch it, or point and pull the trigger |
+| Skip to the next call (testing) | **N** | |
 
-Observation buttons do nothing until the target has been seen.
+### Reports
+
+Every hour from 12 AM to 4 AM Ruth passes on a report and names a side: smoke east (D01), a fire north (D03), a flare
+south (D07), someone west (D10), and at 4 AM whether the fire north is still going (D12: it isn't). The thing appears on
+that side as her call starts (`SweepTask`). The player answers "copy, looking now" like any call; then three report
+lines (the right one and two others) stay on the reply panel, with no timer, until he lifts the microphone and says
+one. Other calls and fakes can come in meanwhile; the report lines come back once the channel is clear.
+
+| Report | Result (insanity) | Ruth |
+|---|---|---|
+| Right | Succeeded (-5) | R01 or R02 ("nothing out there"), or the hour's own answer (D04, D08, D11), then what follows it (D02) |
+| Wrong | Failed (+4) | R03: take another look. The report lines come back |
+| None by the half hour | Missed (+6) | M03: still waiting on that report |
+
+The photo is pinned to the map board on the south wall: the four sides as seen from the catwalk by day. The binoculars
+sit on the east windowsill. All the numbers are on `NightDirector` (`reportRight`, `reportWrong`, `reportLate`,
+`reportChaseAfter`).
+
+Where things stand: setup tries spots 32 to 70 m out (farthest first, about 23 to 45 degrees down from the cab) within
+20 degrees of each side, and keeps the first one every sight line reaches from the catwalk railing and most reach from
+just inside the window. A sight line is blocked by trees, the ground, and the tower as it's drawn (posts, rails, deck,
+sill), not by its solid collision. Each spot is logged with its distance, angle and clear lines, and a warning if it's
+hard to see.
+
+| | Desktop | Quest |
+|---|---|---|
+| Take the binoculars | **E** on them | Grab them |
+| Look through them | Hold **F** | Raise them to your eyes |
+| Put them back | **G** | Let go (they return to the sill) |
+
+Looking through them draws a second camera's 12-degree view inside two lens circles (`Binoculars`,
+`Shaders/BinocularLens`):
+
+- **Up to the eyes.** In VR they count once they're within 18 cm of the head and in front of the face (within 50
+  degrees of where it points), and stop only past 26 cm, so the view doesn't flicker at the edge. It irises open and
+  shut over 0.12 s. The binoculars themselves hide while you look, so they don't clip into your face.
+- **Steady.** The lens camera follows the head through a one-euro filter (`steadiness`, `turnResponse`): still at
+  rest, so head tremor isn't magnified six times, but quick when you turn.
+- **Easy on the eyes.** The view is drawn 20 m away, so both eyes rest near infinity instead of converging on a
+  picture at arm's length.
+- **Sharp.** The picture is 3:2, the shape of the two circles (720 px high), with 4x MSAA and no shadows; it's a little
+  brighter than the naked eye (`gain`).
+- **Compass.** A faint heading tape runs along the bottom: ticks every 15 degrees, N (red), E, S and W.
 
 ## Wood stove
 
-The stove in the NE corner burns down. Carry logs from the firewood pile and put them in through the door. As the fire
+The stove in the NE corner burns down. Carry logs from the firewood pile (by the cab door, as Ruth says) and put them
+in through the stove door. As the fire
 dies, condensation creeps over every pane of cab glass until nothing outside can be seen, and insanity rises while the
 windows are badly fogged. The cab windows don't open (only the door does), and the catwalk view is never fogged.
 
@@ -51,7 +133,7 @@ fogged as it dies, and are opaque about 2 minutes later. Relighting clears them 
 
 | | Desktop | Quest |
 |---|---|---|
-| Take a log | **E** on the firewood pile | Grab the loose log on top of the pile |
+| Take a log | **E** on the firewood pile | Grip on the pile (reach in, or point at it): a log lands in your hand |
 | Open / shut the stove door | **E** on the stove | Point and pull the trigger at the stove |
 | Put the log in | **E** on the stove, door open | Push or drop the log into the open firebox |
 | Drop the log | **G** | Let go (a dropped log vanishes after a few seconds) |
@@ -62,8 +144,8 @@ A full stove refuses the log. The pile never runs out (`FirewoodPile.stock = -1`
 
 A petrol generator in the SE corner of the catwalk powers the cab's electric lights (the work lamp on the desk, the
 ceiling light, the floodlight on the railing) and the radio. In the cold it ices up while it runs. Knock the ice off
-with the mallet that hangs inside the door; let it freeze solid and it stalls: the lights go out, the radio goes dead
-(calls still come in and end Missed), and insanity creeps up in the dark. Knock the ice off and pull the starter cord
+with the hammer (a rubber mallet) that hangs by the trapdoor; let it freeze solid and it stalls: the lights go out, the radio goes dead
+(calls are lost, and Ruth tries again when it's back), and insanity creeps up in the dark. Knock the ice off and pull the starter cord
 until it catches. Only the stove glow, the moon and the flashlight (**F**) are left in a blackout.
 
 | Value | Default | Where |
@@ -83,7 +165,7 @@ So the generator needs a visit every 3 to 4 minutes. From frozen solid it takes 
 
 | | Desktop | Quest |
 |---|---|---|
-| Take / hang up the mallet | **E** on the hook inside the door (**G** also hangs it up) | Grab it / let go near the hook |
+| Take / hang up the hammer | **E** on the hook by the trapdoor (**G** also hangs it up) | Grab it / let go near the hook |
 | Knock ice off | **E** on the generator while carrying the mallet | Hit the generator with the mallet's head (bring it away again for the next hit) |
 | Pull the starter cord | **E** on the stalled generator, once per pull | Grab the T-handle and yank it out at least 35 cm |
 
@@ -94,9 +176,45 @@ The engine sound is made in code (`EngineHum`) because there's no engine recordi
 use trimmed door and ratchet sounds as stand-ins. `Power` (`Power.On`, `Power.Changed`) is what the lights
 (`PoweredLight`) and `RadioController.Powered` listen to.
 
+## The tower at night
+
+What Ruth tells the player about the tower is true:
+
+- **The trapdoor bolt (I01, I08).** An electric bolt on the floor by the trapdoor, with a lamp that's lit while it
+  has power. **E** on it (VR: point and pull the trigger) locks or unlocks the trapdoor. It starts locked. When the
+  generator stops, the bolt lets go, and it stays unlocked until the power is back and the player locks it again
+  (`TrapdoorLock`).
+- **The missing plank (I04).** One plank is gone from the east catwalk, in line with the top of the stairs, so the
+  player can look (and shine the flashlight) down at the stairs. The cut is made in the tower's own meshes
+  (`Generated/Catwalk`). It's too narrow to fall through.
+- **The flashlight battery (I04).** About 3 minutes of light from full, dimming in the last fifth. A flat one won't
+  switch on. It charges on its charger (a minute from flat), only while the generator runs (`FlashlightBattery`).
+- **Comfort.** Within 2 m of the lit stove or a powered lamp, insanity falls by 0.2 a second (`Comfort`).
+
+### The thing on the stairs
+
+From 2 AM the skinwalker climbs the tower's stairs, about once every 80 s at Low insanity, 60 at Mid and 40 at High,
+sooner after the player falls for a fake that wants them out or wants the trapdoor open (going onto the catwalk, or
+opening or unlocking the trapdoor, within 20 s of it). Footsteps on the stairs carry up to the cab (`StairStalker`).
+
+- **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it runs back down.
+- **At a locked trapdoor** it knocks for a few seconds (+5) and leaves.
+- **At an unlocked trapdoor** it pushes it open and climbs in: the night is over (Caught).
+
+## How the night ends
+
+| Ending | When | Card |
+|---|---|---|
+| Dawn (won) | 6 AM: Ruth's D15 (the relief is on his way up), then three slow knocks on the trapdoor | FIRST LIGHT |
+| Breakdown | Insanity reaches 100: static swells and the voices heard tonight talk at once | STATIC |
+| Caught | The thing on the stairs finds the trapdoor unlocked | THE TRAPDOOR WAS OPEN |
+
+The screen fades to black and the card shows the calls answered and missed, the fakes resisted and answered, and the
+insanity. **R** on the keyboard, or a controller's trigger or A/X button, starts the night again (`NightOutcome`).
+
 ## For the insanity and Echo systems
 
-Every radio call, every time the fire goes out and every time the generator stalls reports one `TaskResult`
+Every call, every report, every time the fire goes out and every time the generator stalls reports one `TaskResult`
 (`TaskId`, `Outcome`, `Reason`, `InsanityDelta`). Ongoing conditions (fogged windows, a blackout) add insanity
 gradually instead:
 
@@ -110,35 +228,50 @@ void OnEnable()
 
 `TaskInsanityFeed` on the `RadioTask` object passes both into the `InsanityMeter` (0 to 100) on the scene's
 `InsanityHUD` (`Assets/UI/Insanity`), and logs them to the Console while `logToConsole` is on. The amounts are on the
-meter's scale: a radio call is -5 / +15 / +10 (succeeded / failed / missed, set per call), the fire going out +10, the
-generator stalling +10, fully fogged windows +0.5 a second (+30 a minute) and a blackout +0.3 a second.
+meter's scale: the radio as above, the fire going out +10, the
+generator stalling +10, the thing knocking at the trapdoor +5, fully fogged windows +0.5 a second (+30 a minute), a
+blackout +0.3 a second, and comfort -0.2 a second.
 
-## Adding a call (voice lines)
+## Changing the lines
 
-1. **Assets ▸ Create ▸ Something Is Calling ▸ Radio Call** (see the examples in `Calls/`).
-2. Set `id`, the `voice` clip, `bearing`, `targetId` and `correctObservation`. While `voice` is empty the `caption` is shown
-   above the radio. A fake call (`isEcho`) must be recognisable from the audio alone.
-3. Add it to the list on `RadioTask ▸ Radio Call Scheduler`.
+`RadioScript_v2.md` is the source of truth. Edit it, put any new recordings in `Assets/RadioCalls/AudioV2/<ID>.wav`, and run
+**Tools ▸ Something Is Calling ▸ Import Radio Script**. It writes one `RadioLine` per line to `Night/Lines/<ID>.asset` and
+the timeline to `Night/Night.asset`, and warns about lines with no clip.
 
-Targets in the scene: `smoke_ne`, `figure_w`, `echo_s`, `flare_se`, `campfire_nw`. They are placeholder shapes. Some can
-only be seen after stepping out onto the catwalk, because the deck hides them from inside the cab.
+The clips in `AudioV2` are placeholders until the real recordings arrive. Lines carried over from the first script use
+their old clips. The rest are ElevenLabs takes in `Tools/RadioPlaceholders/takes_v2/` (listed in its `takes.json`), turned
+into radio clips by `Tools/RadioPlaceholders/build_radio_audio_v2.py`, which also cuts the fakes XD1 to XD6 from their
+source lines and makes N04. To replace a take, overwrite `takes_v2/<ID>.mp3` (and its `takes_v2/words/<ID>.json` if
+fakes are cut from it), rerun the script, then import again. It needs numpy, scipy and ffmpeg.
 
 ## Setup tools (Tools ▸ Something Is Calling)
 
-- **Set Up Radio Task**: updates `Prop_Radio`, splits the desk chair's collider, creates missing calls and materials, and
-  rebuilds the scene's `RadioTask` object. Edits made inside `RadioTask` (including the scheduler's list) are replaced.
+- **Set Up Radio Task**: updates `Prop_Radio`, splits the desk chair's collider, creates missing materials, and rebuilds
+  the scene's `RadioTask` object (reply panel, the anomalies Ruth's reports put out). Edits made inside it are replaced.
 - **Set Up Stove Task**: updates `Prop_WoodStove` (door, embers, light, firebox) and `Prop_Firewood`, makes the
   `FirewoodLog` prefab, locks the cab windows shut and puts a fog overlay on every pane of cab glass (meshes in
   `Generated/WindowFog`), and rebuilds the scene's `StoveTask` object (`CabFog`).
 - **Set Up Generator Task**: builds `Prefabs/Prop_Generator` (ice, starter cord, engine, power cable) and stands it in
-  the catwalk's SE corner, hangs the mallet hook inside the door, turns the desk lantern into an electric work lamp,
+  the catwalk's SE corner, hangs the mallet hook by the trapdoor, turns the desk lantern into an electric work lamp,
   adds the ceiling light and the railing floodlight, puts the radio's dials on the power, and rebuilds the scene's
   `GeneratorTask` object (`Blackout`).
-- **Set Up VR**: makes the microphone, the firewood log, the mallet and the starter handle XR Interaction Toolkit grabs
-  and the logbook buttons pokeable, for the scene's `Player (VR Rig)`. Run it last, and again after **Set Up Radio
-  Task**, which rebuilds the buttons.
+- **Set Up Night**: imports the radio script; in the `LookoutTower` prefab, moves the firewood pile by the door and
+  cuts the missing plank; and rebuilds the scene's `NightTask` object (`NightDirector`, `EchoPool`, `NightOutcome`, the
+  trapdoor bolt, the stalker's path up the stairs). It also puts the battery on the flashlight, makes the binoculars
+  usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
+  their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it
+  after the briefing.
+- **Set Up VR**: makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
+  and the reply rows pokeable, for the scene's `Player (VR Rig)`. Run it last, and again after
+  **Set Up Radio Task**, which rebuilds the buttons.
 
-Run them in this order: Radio, Stove, Generator, VR.
+Run them in this order: Radio, Stove, Generator, Night, VR.
 
-The models come from `SourceArt/build_radio.py`, `build_stove.py` and `build_generator.py` (Blender), exported to
-`Models/RadioParts.fbx`, `StoveParts.fbx` and `GeneratorParts.fbx`.
+The models come from `SourceArt/build_radio.py`, `build_stove.py`, `build_generator.py` and `build_night.py` (Blender),
+exported to `Models/RadioParts.fbx`, `StoveParts.fbx`, `GeneratorParts.fbx` and `NightParts.fbx`. `NightParts` holds the
+night's props: the trapdoor bolt and its lamp, the reply console, keys and timer bar, the photo print, the broken plank
+stubs at the gap, the four things Ruth's reports put out (a camp with a tent, a road flare with red smoke, a smoke
+column, a hiker), and the Echo's signs (`Echo_*`). The skinwalker in the Echo's signs is a copy of
+`Monster/Skinwalker/Skinwalker.prefab`. `SourceArt/preview_night.py` renders them for a look (`props`, `anomalies`,
+`echo`). In the game they're drawn unlit (`Shaders/AnomalyUnlit`); the two smokes are see-through and soft at each puff's
+edge (`Shaders/AnomalySoft`), so they read as smoke through the binoculars, not a flat cut-out.

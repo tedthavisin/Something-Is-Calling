@@ -50,6 +50,13 @@ namespace SomethingIsCalling
         public void StartNight() => Running = !IsDawn;
         public void Pause() => Running = false;
 
+        /// <summary>Moves the clock to this many real seconds into the night (for testing). Skipped hours don't raise onHour.</summary>
+        public void JumpTo(float elapsed)
+        {
+            Elapsed = Mathf.Clamp(elapsed, 0f, nightLength);
+            Refresh();
+        }
+
         public void ResetNight()
         {
             Elapsed = 0f;

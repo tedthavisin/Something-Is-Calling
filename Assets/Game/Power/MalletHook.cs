@@ -20,9 +20,9 @@ namespace SomethingIsCalling
             get
             {
                 if (mallet == null) return "Hook";
-                if (mallet.HeldOnDesktop) return "Hang up the mallet";
-                if (!mallet.OnHook) return "Mallet hook";
-                return HeldItem.DesktopHeld != null ? "Your hands are full" : "Take the mallet";
+                if (mallet.HeldOnDesktop) return "Hang up the hammer";
+                if (!mallet.OnHook) return "Hammer hook";
+                return HeldItem.DesktopHeld != null ? "Your hands are full" : "Take the hammer";
             }
         }
 

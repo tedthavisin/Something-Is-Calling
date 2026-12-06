@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: D15
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: D15
+  voice: 1
+  kind: 4
+  clip: {fileID: 8300000, guid: 09b147eab9867f645a92f8a0b23a9c25, type: 3}
+  text: '[relieved] Tower Four, Dispatch. Sun''s up, Four. You made it. ... [sadly]
+    Still nothing on Walt. Or Dale. ... [warmly] Your relief''s on his way up the
+    stairs now. He''ll knock. Open up for him, and get some sleep. Dispatch clear.'
+  caption: Tower Four, Dispatch. Sun's up, Four. You made it. ... Still nothing on
+    Walt. Or Dale. ... Your relief's on his way up the stairs now. He'll knock. Open
+    up for him, and get some sleep. Dispatch clear.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

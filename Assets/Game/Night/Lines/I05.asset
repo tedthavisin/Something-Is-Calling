@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: I05
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: I05
+  voice: 5
+  kind: 1
+  clip: {fileID: 8300000, guid: a0a3a346c3106cc42aabd95dcfdbb846, type: 3}
+  text: Copy. I'll go out on the catwalk and check the stairs.
+  caption: Copy. I'll go out on the catwalk and check the stairs.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

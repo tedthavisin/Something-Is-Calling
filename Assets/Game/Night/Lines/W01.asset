@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: W01
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: W01
+  voice: 2
+  kind: 0
+  clip: {fileID: 8300000, guid: 91d4054385f9fc14195c464b311d55cc, type: 3}
+  text: '[serious] Kid, it''s Haskins. Listen to me. Anything calls you tonight and
+    it sounds wrong, you don''t answer. Don''t even key up. The Echo can only use
+    what you give it. ... [quietly] And lock your trapdoor. My brother didn''t.'
+  caption: Kid, it's Haskins. Listen to me. Anything calls you tonight and it sounds
+    wrong, you don't answer. Don't even key up. The Echo can only use what you give
+    it. ... And lock your trapdoor. My brother didn't.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

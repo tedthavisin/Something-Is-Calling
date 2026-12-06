@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: I04
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: I04
+  voice: 1
+  kind: 0
+  clip: {fileID: 8300000, guid: fb0e4d9e70fec6b4395cde7a2df43c14, type: 3}
+  text: '[dry] Three: animals. Mountain lions and the odd bear come up those stairs
+    on cold nights, looking for somewhere warm. East side of your catwalk''s missing
+    a plank. You can see the top of your stairs through the gap. Go out on the catwalk
+    now and then and take a look. Anything on those stairs, you put your flashlight
+    on it. They hate the light. They''ll run. Flashlight''s on the charger by the
+    radio. It only charges while the generator runs. Copy?'
+  caption: 'Three: animals. Mountain lions and the odd bear come up those stairs
+    on cold nights, looking for somewhere warm. East side of your catwalk''s missing
+    a plank. You can see the top of your stairs through the gap. Go out on the catwalk
+    now and then and take a look. Anything on those stairs, you put your flashlight
+    on it. They hate the light. They''ll run. Flashlight''s on the charger by the
+    radio. It only charges while the generator runs. Copy?'
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

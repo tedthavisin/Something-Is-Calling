@@ -2,10 +2,10 @@ using UnityEngine;
 
 namespace SomethingIsCalling
 {
-    /// <summary>Something a radio call sends the player looking for. Hidden until its call is answered.</summary>
+    /// <summary>Something out in the valley for the sweep to find. Hidden until the sweep puts it out.</summary>
     public class SightingTarget : MonoBehaviour
     {
-        [Tooltip("Matches RadioCall.targetId.")]
+        [Tooltip("Its name in the logs.")]
         public string id;
         [Tooltip("The point the player has to look at.")]
         public Transform aimPoint;

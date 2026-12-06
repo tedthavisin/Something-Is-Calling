@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: D11
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: D11
+  voice: 1
+  kind: 0
+  clip: {fileID: 8300000, guid: 20a1504f5f2c44740aca8166029c9544, type: 3}
+  text: '[uneasy] Copy. ... Could be Walt. Could be Dale. I''ll send someone at first
+    light. Keep your trapdoor locked.'
+  caption: Copy. ... Could be Walt. Could be Dale. I'll send someone at first light.
+    Keep your trapdoor locked.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

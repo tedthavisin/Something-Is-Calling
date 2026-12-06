@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: D13
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: D13
+  voice: 1
+  kind: 0
+  clip: {fileID: 8300000, guid: 8e9c78467ba88e74f91dc78e1874a651, type: 3}
+  text: '[dry] Tower Four, Dispatch. One more hour, Four. ... [warmly] And listen.
+    I know it''s not protocol. My name''s Ruth. Twenty-two years on this desk, and
+    nobody up there ever asks. You should know who you''re talking to. Dispatch clear.'
+  caption: Tower Four, Dispatch. One more hour, Four. ... And listen. I know it's
+    not protocol. My name's Ruth. Twenty-two years on this desk, and nobody up there
+    ever asks. You should know who you're talking to. Dispatch clear.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

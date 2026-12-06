@@ -15,7 +15,7 @@ namespace SomethingIsCalling.EditorTools
     /// <summary>
     /// Makes the radio task work with the scene's VR rig (<c>Player (VR Rig)</c>, the XR Interaction Toolkit starter
     /// rig): the microphone, the firewood log, the ice mallet and the generator's starter handle become
-    /// <see cref="XRGrabInteractable"/>s and the logbook buttons can be poked. Run after the other "Set Up ..." items (<b>Set Up Radio Task</b> rebuilds the buttons). Safe to run again.
+    /// <see cref="XRGrabInteractable"/>s and the logbook buttons and reply rows can be poked. Run after the other "Set Up ..." items (<b>Set Up Radio Task</b> rebuilds the buttons). Safe to run again.
     /// </summary>
     public static class RadioVrSetup
     {
@@ -34,10 +34,13 @@ namespace SomethingIsCalling.EditorTools
             MakeLogGrabbable();
             // generator task (if it's been set up): the ice mallet, and the starter handle, which follows the hand itself
             MakeGrabbable(Find<IceMallet>(scene));
+            // night: the binoculars (raised to the eyes to look through them)
+            MakeGrabbable(Find<Binoculars>(scene));
             var starter = Find<StarterCord>(scene);
             if (starter != null) MakeGrabbable(starter.gameObject, starter.GrabStarted, starter.GrabEnded, false, followHand: false);
-            foreach (var choice in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<LogbookChoice>(true)))
-                MakePokeable(choice);
+            // the reply rows stand upright, facing the player: the finger pushes into them
+            foreach (var row in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ReplyButton>(true)))
+                MakePokeable(row.gameObject, row.Press, PokeAxis.Z);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -93,21 +96,20 @@ namespace SomethingIsCalling.EditorTools
             return grab;
         }
 
-        /// <summary>Pressing the button down with a finger (or the controller's poke point) presses it.</summary>
-        static void MakePokeable(LogbookChoice choice)
+        /// <summary>Pushing it with a finger (or the controller's poke point) along <paramref name="axis"/> presses it.</summary>
+        static void MakePokeable(GameObject go, UnityAction press, PokeAxis axis)
         {
-            var go = choice.gameObject;
             var simple = go.GetComponent<XRSimpleInteractable>();
             if (simple == null) simple = go.AddComponent<XRSimpleInteractable>();
             var filter = go.GetComponent<XRPokeFilter>();
             if (filter == null) filter = go.AddComponent<XRPokeFilter>();
             filter.pokeInteractable = simple;
             var poke = filter.pokeConfiguration.Value;
-            poke.pokeDirection = PokeAxis.NegativeY;   // the button's top faces up
+            poke.pokeDirection = axis;
             poke.enablePokeAngleThreshold = true;
             poke.pokeAngleThreshold = 60f;
             poke.interactionDepthOffset = 0f;
-            Wire(simple.selectEntered, choice.Press);
+            Wire(simple.selectEntered, press);
             EditorUtility.SetDirty(filter);
             EditorUtility.SetDirty(simple);
         }

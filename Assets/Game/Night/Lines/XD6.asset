@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: XD6
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: XD6
+  voice: 1
+  kind: 2
+  clip: {fileID: 8300000, guid: 5246e6f56b977e145b379056ad4a6023, type: 3}
+  text: Four / Four / Old stories, Four / the top of your stairs / Go out on the
+    catwalk.
+  caption: Four... Four... Old stories, Four... the top of your stairs... Go out
+    on the catwalk.
+  piecedFrom:
+  - D06
+  - D06
+  - D06
+  - I04
+  - I04
+  wants: 1
+  look: 5
+  tier: 2
+  unlockedBy: XD1
+  offeredFor: 0

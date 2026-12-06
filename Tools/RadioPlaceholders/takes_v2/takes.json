@@ -1,0 +1,141 @@
+{
+  "about": "ElevenLabs takes behind the new and changed lines in Assets/RadioCalls/AudioV2. One take per line, model eleven_v4, text exactly as in RadioScript_v2.md (tags included), on the ElevenLabs flow 'Radio voice samples v2'. D06.mp3 is the first script's D05 take (same line), kept here because fakes are cut from it. words/<ID>.json are ElevenLabs Scribe word timings [text, start, end] for the lines the fakes are cut from. Build with build_radio_audio_v2.py.",
+  "model": "eleven_v4",
+  "flow_id": "Ru96hdBtKIqPR5whHMtv",
+  "cast": {
+    "Dispatch": {
+      "elevenlabs_voice": "Eryn",
+      "voice_id": "kdnRe2koJdOK4Ovxn2DI"
+    },
+    "You": {
+      "elevenlabs_voice": "Jerry B.",
+      "voice_id": "1t1EeRixsJrKbiF1zwM6"
+    }
+  },
+  "takes": {
+    "A01": {
+      "voice": "You",
+      "generation_id": "YWeBxwQ02C4HDzrMA3IM"
+    },
+    "A02": {
+      "voice": "You",
+      "generation_id": "Kd4sU5eteQrrFDSh9Bhg"
+    },
+    "D01": {
+      "voice": "Dispatch",
+      "generation_id": "MJtmnNRuzQ0kMuGYogGq"
+    },
+    "D02": {
+      "voice": "Dispatch",
+      "generation_id": "OATE099Pz38oOr4JutzO"
+    },
+    "D03": {
+      "voice": "Dispatch",
+      "generation_id": "tTlktr2b6XtLxT0cOzNM"
+    },
+    "D04": {
+      "voice": "Dispatch",
+      "generation_id": "pBD18OGCQXGKmqBtv5Jc"
+    },
+    "D07": {
+      "voice": "Dispatch",
+      "generation_id": "G8TNpgEPgNXFZFqP8Vnc"
+    },
+    "D08": {
+      "voice": "Dispatch",
+      "generation_id": "tiYlgeH7nMDAexAD2X5P"
+    },
+    "D09": {
+      "voice": "Dispatch",
+      "generation_id": "DI0jO4O1mjGpgT6AGHJr"
+    },
+    "D10": {
+      "voice": "Dispatch",
+      "generation_id": "i1DoaVzDHlr1csiSLJtK"
+    },
+    "D11": {
+      "voice": "Dispatch",
+      "generation_id": "gEg8J3r9Y5P9ytTDvKu3"
+    },
+    "D12": {
+      "voice": "Dispatch",
+      "generation_id": "ox6I7g2jnC74I59N2fOE"
+    },
+    "D15": {
+      "voice": "Dispatch",
+      "generation_id": "Z8Z9Pmoun1bar6Qzj0hk"
+    },
+    "I01": {
+      "voice": "Dispatch",
+      "generation_id": "dmWcLO3OAyacgK3g5LLY"
+    },
+    "I03": {
+      "voice": "You",
+      "generation_id": "gZc1F5uWJ2cilho7eUQK"
+    },
+    "I04": {
+      "voice": "Dispatch",
+      "generation_id": "NOJEXSZpIVxqMMQjHdUk"
+    },
+    "I05": {
+      "voice": "You",
+      "generation_id": "JZTVfKsMYFSJN6w8dZse"
+    },
+    "I06": {
+      "voice": "You",
+      "generation_id": "LKfnjpHfqcT9cT3rhj82"
+    },
+    "I07": {
+      "voice": "Dispatch",
+      "generation_id": "PGEG2XhpBuSVaevvWmul"
+    },
+    "I08": {
+      "voice": "Dispatch",
+      "generation_id": "hqGP2JQSoBJX8uUIbMqx"
+    },
+    "I09": {
+      "voice": "You",
+      "generation_id": "z8FBPrFd6ShD36Ovrrja"
+    },
+    "M03": {
+      "voice": "Dispatch",
+      "generation_id": "4hXX4Eu3DDC0pBB97asj"
+    },
+    "R01": {
+      "voice": "Dispatch",
+      "generation_id": "WTy32r2zMQtvnCWjVGE9"
+    },
+    "R02": {
+      "voice": "Dispatch",
+      "generation_id": "PaIpfDQP0OgmA033BLfV"
+    },
+    "R03": {
+      "voice": "Dispatch",
+      "generation_id": "QHwJxY5513Qz3ki8eE9S"
+    },
+    "S01": {
+      "voice": "You",
+      "generation_id": "fXkUZuZKFhSG9JZPuAxS"
+    },
+    "S02": {
+      "voice": "You",
+      "generation_id": "vso7E79tGd5v5Imkly7H"
+    },
+    "S03": {
+      "voice": "You",
+      "generation_id": "9uc5rHIDNlAODkBX13LJ"
+    },
+    "S04": {
+      "voice": "You",
+      "generation_id": "TPADQxZ3Z6AIfPN77Hys"
+    },
+    "S05": {
+      "voice": "You",
+      "generation_id": "5CD5Apj6jJcZeFmvcWtQ"
+    },
+    "XY1": {
+      "voice": "You",
+      "generation_id": "ASdqolilexcpooPEH7Y8"
+    }
+  }
+}

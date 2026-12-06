@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 namespace SomethingIsCalling
 {
     /// <summary>
-    /// The rubber mallet for knocking ice off the generator. It lives on a <see cref="MalletHook"/> by the door.
+    /// The rubber mallet for knocking ice off the generator. It lives on a <see cref="MalletHook"/> by the trapdoor ("the hammer", on the radio).
     /// Desktop: carried in front of the camera; <b>E</b> on the generator swings it, <b>G</b> hangs it back up. VR:
     /// grabbed and hit against the generator: each time the head touches the iced generator, a layer of ice comes off. Let go of anywhere but the hook, it falls and returns to the hook a few
     /// seconds later (or at once if it drops off the catwalk).

@@ -6,13 +6,15 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using static SomethingIsCalling.EditorTools.SetupUtil;
+using static SomethingIsCalling.EditorTools.RadioVrSetup;
 
 namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
-    /// Builds the radio task into Prop_Radio and the open forest scene. Safe to run again: the prefab parts are found and
-    /// updated, the scene's "RadioTask" object is rebuilt (edits made inside it are replaced), and existing call and
-    /// material assets are kept.
+    /// Builds the radio into Prop_Radio and the open forest scene: the microphone, the reply panel above the radio, and
+    /// the anomalies out in the valley that Ruth's reports put out. The calls themselves come from
+    /// <see cref="NightSetup"/>. Safe to run again: the prefab parts are found and updated, the scene's "RadioTask"
+    /// object is rebuilt (edits made inside it are replaced), and existing material assets are kept.
     /// </summary>
     public static class RadioTaskSetup
     {
@@ -20,8 +22,7 @@ namespace SomethingIsCalling.EditorTools
         const string RadioPrefab = "Assets/LookoutTower/Prefabs/Props/Prop_Radio.prefab";
         const string ChairPrefab = "Assets/LookoutTower/Prefabs/Props/Prop_Chair.prefab";
         const string ModelPath = "Assets/Game/Models/RadioParts.fbx";
-        const string CallDir = "Assets/Game/Calls";
-                const string RootName = "RadioTask";
+        public const string RootName = "RadioTask";
 
         // Positions copied from SourceArt/build_radio.py, in Blender axes (x, y, z up) relative to the radio.
         const float BaseYaw = 4f;
@@ -36,13 +37,13 @@ namespace SomethingIsCalling.EditorTools
         {
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             AssetDatabase.ImportAsset(ModelPath, ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.ImportAsset(NightModelPath, ImportAssetOptions.ForceSynchronousImport);
             var textMaterial = MakeMaterial("M_WorldText", "SomethingIsCalling/WorldText", null);
             SetUpRadioPrefab(textMaterial);
             FitChairColliders();
-            var calls = MakeCalls();
             var scene = SceneManager.GetActiveScene().path == ScenePath
                 ? SceneManager.GetActiveScene() : EditorSceneManager.OpenScene(ScenePath);
-            SetUpScene(scene, calls, textMaterial);
+            SetUpScene(scene, textMaterial);
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
@@ -117,7 +118,7 @@ namespace SomethingIsCalling.EditorTools
                 handset.voiceSource = sources[0];
                 handset.staticSource = sources[1];
                 handset.captionText = caption;
-                handset.ring = SoundCue.Of(Clip("alarm_clock_ring"), 0f, 1.2f, 0.7f);
+                handset.keyUp = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.05f, 0.35f, 1.8f);
                 handset.lift = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.12f, 0.5f, 1.3f);
                 handset.putBack = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.12f, 0.5f, 0.8f);
                 Get<RadioCradle>(root).handset = handset;
@@ -173,53 +174,18 @@ namespace SomethingIsCalling.EditorTools
             }
         }
 
-        // ------------------------------------------------------------------ calls
-        static List<RadioCall> MakeCalls()
-        {
-            Folder(CallDir);
-            return new List<RadioCall>
-            {
-                Call("Call_01_Smoke_NE", "smoke_ne", CompassBearing.NorthEast, Observation.Smoke, false,
-                    "Tower Seven, this is Base. A camper reports smoke north-east of you. Take a look and log it. Over."),
-                Call("Call_02_Echo_S", "echo_s", CompassBearing.South, Observation.Figure, true,
-                    "Tower... Eleven. It is Base. Look south. Look at me south. Over. Over."),
-                Call("Call_03_Figure_W", "figure_w", CompassBearing.West, Observation.Figure, false,
-                    "Tower Seven, Base. We have a hiker overdue. Check west of you and log what you see. Over."),
-            };
-        }
-
-        static RadioCall Call(string name, string target, CompassBearing bearing, Observation answer, bool echo, string caption)
-        {
-            string path = $"{CallDir}/{name}.asset";
-            var call = AssetDatabase.LoadAssetAtPath<RadioCall>(path);
-            if (call != null) return call;
-            call = ScriptableObject.CreateInstance<RadioCall>();
-            call.id = name;
-            call.targetId = target;
-            call.bearing = bearing;
-            call.correctObservation = answer;
-            call.isEcho = echo;
-            call.caption = caption;
-            AssetDatabase.CreateAsset(call, path);
-            return call;
-        }
-
         // ------------------------------------------------------------------ scene
-        static void SetUpScene(Scene scene, List<RadioCall> calls, Material textMaterial)
+        static void SetUpScene(Scene scene, Material textMaterial)
         {
             foreach (var old in scene.GetRootGameObjects().Where(g => g.name == RootName)) Object.DestroyImmediate(old);
             var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList();
             var cab = all.First(t => t.name == "CabCentre");
-            var logbook = all.First(t => t.name == "Prop_Logbook");
             var controller = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<RadioController>(true)).First();
             float floor = cab.root.position.y + 30.5f;
 
             var root = new GameObject(RootName);
             SceneManager.MoveGameObjectToScene(root, scene);
 
-            var scheduler = root.AddComponent<RadioCallScheduler>();
-            scheduler.radio = controller;
-            scheduler.calls = calls.Select((c, i) => new RadioCallScheduler.Entry { call = c, delay = i == 0 ? 15f : 30f }).ToList();
             root.AddComponent<TaskInsanityFeed>();
             var haptics = root.AddComponent<RadioHaptics>();
             haptics.radio = controller;
@@ -229,61 +195,76 @@ namespace SomethingIsCalling.EditorTools
             labels.floorHeight = floor;
             labels.textMaterial = textMaterial;
 
+            var sweep = root.AddComponent<SweepTask>();
+            sweep.cabCentre = cab;
             var detector = root.AddComponent<SightingDetector>();
-            detector.radio = controller;
+            detector.sweep = sweep;
             detector.cabCentre = cab;
             detector.floorHeight = floor;
+            detector.wallCheckDistance = 14f;
             var targets = Child(root.transform, "Targets");
-            detector.targets = new List<SightingTarget>
+            // one on each side; Ruth's reports put them out one at a time
+            sweep.targets = new List<SightingTarget>
             {
-                Target(targets, cab, floor, "smoke_ne", 45f, BuildSmoke),
+                Target(targets, cab, floor, "campfire_n", 0f, BuildCampfire),
+                Target(targets, cab, floor, "smoke_e", 90f, BuildSmoke),
+                Target(targets, cab, floor, "flare_s", 180f, BuildFlare),
                 Target(targets, cab, floor, "figure_w", 270f, BuildFigure),
-                Target(targets, cab, floor, "echo_s", 180f, BuildEcho),
-                Target(targets, cab, floor, "flare_se", 135f, BuildFlare),
-                Target(targets, cab, floor, "campfire_nw", 315f, BuildCampfire),
             };
 
-            BuildButtons(root.transform, logbook, controller, haptics, textMaterial);
+            BuildReplyPanel(root.transform, controller, haptics, textMaterial);
         }
 
-        static void BuildButtons(Transform root, Transform logbook, RadioController controller, RadioHaptics haptics,
-                                 Material textMaterial)
+        // ------------------------------------------------------------------ reply panel
+        /// <summary>Above the radio, facing the chair: a line saying how to answer, the time left, and three rows.</summary>
+        static void BuildReplyPanel(Transform root, RadioController controller, RadioHaptics haptics, Material textMaterial)
         {
-            var panel = Child(root, "Logbook Buttons");
-            // the logbook mesh lies turned 12 degrees on the desk
-            panel.SetPositionAndRotation(logbook.position, logbook.rotation * Quaternion.Euler(0f, -12f, 0f));
-            var entries = (LogbookEntry[])System.Enum.GetValues(typeof(LogbookEntry));
-            for (int i = 0; i < entries.Length; i++)
+            var radio = controller.transform;
+            var panelRoot = Child(root, "Reply Panel");
+            // the radio's caption faces along its +X; the panel stands above it, facing the same way
+            panelRoot.SetPositionAndRotation(radio.TransformPoint(new Vector3(-0.06f, 0.56f, 0f)),
+                radio.rotation * Quaternion.Euler(0f, 90f, 0f));
+            var panel = panelRoot.gameObject.AddComponent<ReplyPanel>();
+            panel.radio = controller;
+            panel.haptics = haptics;
+            panel.picked = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.06f, 0.4f, 1.5f);
+            panel.refused = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.1f, 0.35f, 0.6f);
+            // the console stays up between calls; the header, timer and rows only show while replies are offered
+            NightPart(panelRoot, "Console", "ReplyConsole", Vector3.zero);
+            var body = Child(panelRoot, "Body");
+            panel.body = body.gameObject;
+
+            panel.header = Label(body, "Header", textMaterial, 0.0024f, new Color(0.95f, 0.85f, 0.6f));
+            panel.header.transform.localPosition = new Vector3(0f, 0.19f, 0f);
+            panel.header.text = "Lift the microphone to answer";
+
+            panel.timerBar = NightPart(body, "Time Left", "ReplyTimerBar", new Vector3(0f, 0.165f, 0f), false);
+
+            panel.rows = new ReplyButton[3];
+            for (int i = 0; i < 3; i++)
             {
-                var entry = entries[i];
-                var button = Child(panel, "Button " + entry);
-                button.localPosition = new Vector3(0.092f - i * 0.046f, 0.03f, 0f);   // top of the page first
-                var box = button.gameObject.AddComponent<BoxCollider>();
-                box.center = new Vector3(0f, 0.01f, 0f);
-                box.size = new Vector3(0.04f, 0.022f, 0.22f);
+                var row = Child(body, "Reply " + (i + 1));
+                row.localPosition = new Vector3(0f, 0.12f - i * 0.058f, 0f);
+                var box = row.gameObject.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 0f, 0.004f);
+                box.size = new Vector3(0.4f, 0.052f, 0.016f);
 
-                var cap = Child(button, "Cap");
-                cap.localPosition = new Vector3(0f, 0.006f, 0f);
-                var cube = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                Object.DestroyImmediate(cube.GetComponent<Collider>());
-                cube.transform.SetParent(cap, false);
-                cube.transform.localScale = new Vector3(0.038f, 0.012f, 0.22f);
-                cube.GetComponent<MeshRenderer>().sharedMaterial =
-                    LookoutMaterial(entry == LogbookEntry.ReportFalse ? "M_RedPaint" : "M_PlasticBlack");
+                var cap = Child(row, "Cap");
+                NightPart(cap, "Key", "ReplyKey", new Vector3(0f, 0f, 0.004f));
 
-                var text = Label(cap, "Text", textMaterial, 0.0026f, new Color(0.95f, 0.9f, 0.75f));
-                text.transform.localPosition = new Vector3(0f, 0.0068f, 0f);
-                text.transform.localRotation = Quaternion.Euler(90f, 90f, 0f);
-                text.text = entry == LogbookEntry.ReportFalse ? "FALSE CALL" : entry.ToString().ToUpperInvariant();
+                var text = Label(cap, "Text", textMaterial, 0.0021f, new Color(0.95f, 0.9f, 0.75f));
+                text.anchor = TextAnchor.MiddleLeft;
+                text.alignment = TextAlignment.Left;
+                text.transform.localPosition = new Vector3(-0.19f, 0f, -0.001f);
+                text.text = $"{i + 1}  ...";
 
-                var choice = button.gameObject.AddComponent<LogbookChoice>();
-                choice.radio = controller;
-                choice.entry = entry;
-                choice.cap = cap;
-                choice.haptics = haptics;
-                choice.accepted = SoundCue.Of(Clip("paper_handling"), 0f, 0.8f, 0.7f);
-                choice.ignored = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.1f, 0.35f, 0.6f);
+                var button = row.gameObject.AddComponent<ReplyButton>();
+                button.panel = panel;
+                button.label = text;
+                button.cap = cap;
+                panel.rows[i] = button;
             }
+            body.gameObject.SetActive(false);
         }
 
         // ------------------------------------------------------------------ targets
@@ -309,42 +290,51 @@ namespace SomethingIsCalling.EditorTools
             return target;
         }
 
-        /// <summary>Tries spots around the bearing and keeps the one the catwalk sees past the trees most easily.</summary>
-        static Vector3 FindClearSpot(Vector3 cab, float floor, float bearing, float aimHeight, string id)
+        // Half the cab's width (SightingDetector.cabHalfWidth): hits on the tower further in than this are the cab's own
+        // things standing on its floor (the stove, the table), which a player leans past.
+        const float CabHalf = 3.7f;
+
+        /// <summary>
+        /// Tries spots around the bearing, farthest first, and keeps the one most easily seen through the binoculars:
+        /// from the catwalk railing, and from inside the cab at the window. A sight line is blocked by the trees, by the
+        /// tower as it's drawn (rails, posts, deck, sill: its meshes, not its solid collision) and by the ground.
+        /// Spots nearer than <paramref name="avoidRadius"/> to any of <paramref name="avoid"/> are skipped.
+        /// </summary>
+        static Vector3 FindClearSpot(Vector3 cab, float floor, float bearing, float aimHeight, string id, float[] offsets = null,
+            int windowNeed = 12, IList<Vector3> avoid = null, float avoidRadius = 12f)
         {
-            var trees = SceneManager.GetActiveScene().GetRootGameObjects()
-                .SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(false))
-                .Where(r => IsTree(r.transform) && !r.name.Contains("LOD1") && !r.name.Contains("LOD2")).ToList();
+            var occluders = Occluders(cab);
             var temporary = new Dictionary<MeshRenderer, MeshCollider>();
             Vector3 best = Vector3.zero;
-            int bestScore = -1, total = 0;
+            int bestScore = -1, bestRail = 0, bestWindow = 0;
+            const int Lines = 15;
             try
             {
-                foreach (float offset in new[] { 0f, 5f, -5f, 10f, -10f, 15f, -15f })
-                // farther first: closer than about 36 m, the catwalk deck hides the target from inside the cab
-                foreach (float distance in new[] { 40f, 38f, 36f, 33f, 29f })
+                foreach (float distance in new[] { 70f, 62f, 55f, 48f, 40f, 36f, 32f })
+                foreach (float offset in offsets ?? new[] { 0f, 5f, -5f, 10f, -10f, 15f, -15f, 20f, -20f })
                 {
                     var spot = cab + Quaternion.Euler(0f, bearing + offset, 0f) * Vector3.forward * distance;
+                    if (avoid != null && avoid.Any(a => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(spot.x, spot.z)) < avoidRadius)) continue;
                     var terrain = Terrain.activeTerrain;
                     spot.y = terrain != null ? terrain.SampleHeight(spot) + terrain.transform.position.y : 0f;
                     var aim = spot + Vector3.up * aimHeight;
-                    int score = 0;
-                    total = 0;
-                    // eyes along the catwalk rail on that side of the tower
+                    // eyes along the catwalk rail on that side of the tower, and just inside the window
                     var forward = Quaternion.Euler(0f, Mathf.Round(bearing / 90f) * 90f, 0f) * Vector3.forward;
                     var side = Vector3.Cross(Vector3.up, forward);
+                    int rail = 0, window = 0;
                     foreach (float along in new[] { -3f, -1.5f, 0f, 1.5f, 3f })
+                    foreach (var point in new[] { aim, aim + Vector3.up * 0.5f, aim - Vector3.up * 0.5f })
                     {
-                        var eye = cab + forward * 4.5f + side * along;
-                        eye.y = floor + 1.6f;
-                        foreach (var point in new[] { aim, aim + Vector3.up * 0.5f, aim - Vector3.up * 0.5f })
-                        {
-                            total++;
-                            if (!Blocked(eye, point, trees, temporary)) score++;
-                        }
+                        var railEye = cab + forward * 4.5f + side * along;
+                        railEye.y = floor + 1.6f;
+                        if (!Blocked(railEye, point, occluders, temporary, cab, floor)) rail++;
+                        var windowEye = cab + forward * (CabHalf - 0.4f) + side * along * 0.8f;
+                        windowEye.y = floor + 1.6f;
+                        if (!Blocked(windowEye, point, occluders, temporary, cab, floor)) window++;
                     }
-                    if (score > bestScore) { bestScore = score; best = spot; }
-                    if (score == total) goto done;
+                    int score = rail * 2 + window;
+                    if (score > bestScore) { bestScore = score; best = spot; bestRail = rail; bestWindow = window; }
+                    if (rail == Lines && window >= windowNeed) goto done;
                 }
                 done:;
             }
@@ -352,8 +342,69 @@ namespace SomethingIsCalling.EditorTools
             {
                 foreach (var collider in temporary.Values) Object.DestroyImmediate(collider);
             }
-            Debug.Log($"[Radio] Target {id} at {best}: {bestScore}/{total} sight lines clear of trees.");
+            bool fine = bestRail == Lines && bestWindow >= windowNeed;
+            float down = Mathf.Atan2(floor + 1.6f - best.y, Vector2.Distance(new Vector2(cab.x, cab.z), new Vector2(best.x, best.z))) * Mathf.Rad2Deg;
+            var message = $"[Radio] Target {id} at {best} ({Vector3.Distance(cab, best):0} m, {down:0} degrees down): " +
+                          $"{bestRail}/{Lines} sight lines clear from the railing, {bestWindow}/{Lines} from the window." +
+                          (fine ? "" : " Hard to see: move it by hand, or clear some trees.");
+            if (fine) Debug.Log(message); else Debug.LogWarning(message);
             return best;
+        }
+
+        /// <summary>
+        /// The highest stair waypoint someone on the platform can actually see (between the treads, past the deck), and
+        /// from where. Tries eyes over the whole platform, standing and crouched, and prefers the catwalk to the cab.
+        /// </summary>
+        static int StairsSpot(StairStalker stalker, Vector3 cab, float floor, out Vector3 bestEye)
+        {
+            var occluders = Occluders(cab);
+            var temporary = new Dictionary<MeshRenderer, MeshCollider>();
+            var eyes = new List<Vector3>();
+            for (float x = -4.8f; x <= 4.81f; x += 0.4f)
+            for (float z = -4.8f; z <= 4.81f; z += 0.4f)
+                foreach (float h in new[] { 1.6f, 0.7f })
+                    eyes.Add(new Vector3(cab.x + x, floor + h, cab.z + z));
+            // the catwalk first
+            eyes = eyes.OrderByDescending(e => Mathf.Max(Mathf.Abs(e.x - cab.x), Mathf.Abs(e.z - cab.z)) > CabHalf).ToList();
+            bestEye = cab + Vector3.up * 1.6f;
+            try
+            {
+                int top = stalker.path.Length - 2;
+                for (int i = top; i >= Mathf.Max(0, top - 10); i--)
+                {
+                    var p = stalker.path[i].position;
+                    foreach (var eye in eyes)
+                    {
+                        if (Blocked(eye, p + Vector3.up * 1.2f, occluders, temporary, cab, floor)) continue;
+                        if (Blocked(eye, p + Vector3.up * 0.6f, occluders, temporary, cab, floor)) continue;
+                        bestEye = eye;
+                        Debug.Log($"[Echo] Stairs sign on waypoint {i} of {stalker.path.Length} ({floor - p.y:0.0} m below the cab floor), " +
+                                  $"seen from {eye - cab} (cab-relative).");
+                        return i;
+                    }
+                }
+            }
+            finally
+            {
+                foreach (var collider in temporary.Values) Object.DestroyImmediate(collider);
+            }
+            Debug.LogWarning("[Echo] No stair waypoint can be seen from the platform; the stairs sign goes under the hatch.");
+            return stalker.path.Length - 2;
+        }
+
+        /// <summary>What can hide a target: the trees, and the tower's own meshes (not the cab's glass or its fog).</summary>
+        static List<MeshRenderer> Occluders(Vector3 cab)
+        {
+            var renderers = SceneManager.GetActiveScene().GetRootGameObjects()
+                .SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(false))
+                .Where(r => !r.name.Contains("LOD1") && !r.name.Contains("LOD2"))
+                .ToList();
+            var tower = renderers.Where(r => !IsTree(r.transform)
+                                             && r.GetComponentInParent<CabWindow>() == null
+                                             && r.GetComponentInParent<SightingTarget>() == null
+                                             && r.GetComponentInParent<EchoSightings>() == null
+                                             && Vector2.Distance(new Vector2(r.bounds.center.x, r.bounds.center.z), new Vector2(cab.x, cab.z)) < 12f);
+            return renderers.Where(r => IsTree(r.transform)).Concat(tower).ToList();
         }
 
         static bool IsTree(Transform t)
@@ -363,105 +414,282 @@ namespace SomethingIsCalling.EditorTools
             return false;
         }
 
-        static bool Blocked(Vector3 from, Vector3 to, List<MeshRenderer> trees, Dictionary<MeshRenderer, MeshCollider> temporary)
+        static bool Blocked(Vector3 from, Vector3 to, List<MeshRenderer> occluders, Dictionary<MeshRenderer, MeshCollider> temporary,
+            Vector3 cab, float floor)
         {
-            var ray = new Ray(from, (to - from).normalized);
+            var dir = (to - from).normalized;
             float length = Vector3.Distance(from, to);
-            foreach (var tree in trees)
+            var terrain = Terrain.activeTerrain;
+            var ground = terrain != null ? terrain.GetComponent<TerrainCollider>() : null;
+            if (ground != null && ground.Raycast(new Ray(from, dir), out _, length - 0.3f)) return true;
+            foreach (var occluder in occluders)
             {
-                if (!tree.bounds.IntersectRay(ray, out float d) || d > length) continue;
-                if (!temporary.TryGetValue(tree, out var collider))
+                if (occluder == null) continue;
+                var ray = new Ray(from, dir);
+                if (!occluder.bounds.IntersectRay(ray, out float d) || d > length) continue;
+                if (!temporary.TryGetValue(occluder, out var collider))
                 {
-                    var filter = tree.GetComponent<MeshFilter>();
+                    var filter = occluder.GetComponent<MeshFilter>();
                     if (filter == null || filter.sharedMesh == null) continue;
-                    collider = tree.gameObject.AddComponent<MeshCollider>();
+                    collider = occluder.gameObject.AddComponent<MeshCollider>();
                     collider.sharedMesh = filter.sharedMesh;
-                    temporary.Add(tree, collider);
+                    temporary.Add(occluder, collider);
                     Physics.SyncTransforms();
                 }
-                if (collider.Raycast(ray, out _, length)) return true;
+                if (IsTree(occluder.transform))
+                {
+                    if (collider.Raycast(ray, out _, length)) return true;
+                    continue;
+                }
+                // the tower: hits inside the cab (the stove, the table) don't count; step past them
+                float left = length;
+                for (int i = 0; i < 6 && collider.Raycast(ray, out var hit, left); i++)
+                {
+                    var p = hit.point - cab;
+                    bool inCab = Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.z)) < CabHalf - 0.3f && hit.point.y > floor + 0.1f;   // the floor itself counts
+                    if (!inCab) return true;
+                    left -= hit.distance + 0.01f;
+                    ray = new Ray(hit.point + dir * 0.01f, dir);
+                }
             }
             return false;
         }
 
+        // The sweep's anomalies are models from NightParts.fbx, drawn unlit so they show up from the catwalk at night.
+        // Each returns the height to aim at.
         static float BuildSmoke(Transform v)
         {
-            var mat = Anomaly("M_Anomaly_Smoke", new Color(0.30f, 0.32f, 0.34f), 0.15f);
-            // a leaning column of uneven puffs, so it doesn't read as a solid shape
-            var random = new System.Random(7);
-            float Jitter(float range) => ((float)random.NextDouble() - 0.5f) * 2f * range;
-            for (int i = 0; i < 26; i++)
-            {
-                float t = i / 25f;
-                float spread = 0.25f + t * 1.1f;
-                var size = new Vector3(1f, 0.75f, 1f) * (Mathf.Lerp(0.45f, 1.35f, t) * (1f + Jitter(0.3f)));
-                Shape(v, PrimitiveType.Sphere, new Vector3(t * t * 1.8f + Jitter(spread), 0.4f + t * 6.5f + Jitter(0.3f), Jitter(spread)), size, mat);
-            }
+            SoftAnomaly("M_Anomaly_Smoke", new Color(0.36f, 0.38f, 0.40f, 0.55f), 1.6f, 0.15f);
+            Anomaly("M_Anomaly_Char", new Color(0.03f, 0.028f, 0.025f), 0f);
+            Model(v, "Smoke");
             return 3.5f;
         }
 
         static float BuildFlare(Transform v)
         {
-            var red = Anomaly("M_Anomaly_Flare", new Color(3f, 0.18f, 0.1f), 0.5f);
-            Shape(v, PrimitiveType.Sphere, new Vector3(0f, 0.35f, 0f), Vector3.one * 0.6f, red);
-            for (int i = 0; i < 4; i++)
-                Shape(v, PrimitiveType.Sphere, new Vector3(Mathf.Sin(i * 2.4f) * 0.3f, 0.9f + i * 0.45f, 0f),
-                    Vector3.one * (0.28f - i * 0.05f), red);
-            return 0.8f;
+            Anomaly("M_Anomaly_Flare", new Color(3f, 0.18f, 0.1f), 0.5f);
+            Anomaly("M_Anomaly_FireCore", new Color(2.8f, 2f, 0.5f), 0.5f);
+            SoftAnomaly("M_Anomaly_FlareSmoke", new Color(0.55f, 0.13f, 0.1f, 0.6f), 1.4f, 0.2f);
+            Anomaly("M_Anomaly_Char", new Color(0.03f, 0.028f, 0.025f), 0f);
+            Model(v, "Flare");
+            return 0.6f;
         }
 
         static float BuildCampfire(Transform v)
         {
-            var orange = Anomaly("M_Anomaly_Fire", new Color(2.4f, 0.8f, 0.1f), 0.7f);
-            var yellow = Anomaly("M_Anomaly_FireCore", new Color(2.8f, 2f, 0.5f), 0.5f);
-            for (int i = 0; i < 5; i++)
-            {
-                float a = i * 1.2566f;
-                Shape(v, PrimitiveType.Sphere, new Vector3(Mathf.Cos(a) * 0.45f, 0.4f, Mathf.Sin(a) * 0.45f),
-                    new Vector3(0.45f, 0.9f, 0.45f), orange);
-            }
-            Shape(v, PrimitiveType.Sphere, new Vector3(0f, 0.65f, 0f), new Vector3(0.55f, 1.4f, 0.55f), yellow);
+            Anomaly("M_Anomaly_Fire", new Color(2.4f, 0.8f, 0.1f), 0.7f);
+            Anomaly("M_Anomaly_FireCore", new Color(2.8f, 2f, 0.5f), 0.5f);
+            Anomaly("M_Anomaly_Char", new Color(0.03f, 0.028f, 0.025f), 0f);
+            Anomaly("M_Anomaly_Tent", new Color(0.6f, 0.32f, 0.12f), 0.25f);
+            Anomaly("M_Anomaly_Gear", new Color(0.3f, 0.28f, 0.2f), 0f);
+            Model(v, "Campfire");
             return 0.7f;
         }
 
         static float BuildFigure(Transform v)
         {
-            var pale = Anomaly("M_Anomaly_Figure", new Color(0.55f, 0.6f, 0.55f), 0f);
-            Shape(v, PrimitiveType.Capsule, new Vector3(0f, 1.15f, 0f), new Vector3(0.6f, 0.55f, 0.4f), pale);
-            Shape(v, PrimitiveType.Sphere, new Vector3(0f, 1.9f, 0f), Vector3.one * 0.38f, pale);
-            foreach (float x in new[] { -0.15f, 0.15f })
-                Shape(v, PrimitiveType.Capsule, new Vector3(x, 0.35f, 0f), new Vector3(0.2f, 0.4f, 0.2f), pale);
-            foreach (float x in new[] { -0.42f, 0.42f })
-                Shape(v, PrimitiveType.Capsule, new Vector3(x, 1.15f, 0f), new Vector3(0.16f, 0.45f, 0.16f), pale);
+            Anomaly("M_Anomaly_Figure", new Color(0.55f, 0.6f, 0.55f), 0f);
+            Anomaly("M_Anomaly_Gear", new Color(0.3f, 0.28f, 0.2f), 0f);
+            Anomaly("M_Anomaly_Char", new Color(0.03f, 0.028f, 0.025f), 0f);
+            Anomaly("M_Anomaly_Tent", new Color(0.6f, 0.32f, 0.12f), 0.25f);
+            Model(v, "Figure");     // faces +Z, which Target turns towards the tower
             return 1.3f;
         }
 
-        // The Echo: a figure that is wrong. Too tall, arms to the ground, a head tipped over, two white eyes.
-        static float BuildEcho(Transform v)
+        // ------------------------------------------------------------------ the Echo's signs
+        const string SkinwalkerPrefab = "Assets/Monster/Skinwalker/Skinwalker.prefab";
+
+        /// <summary>
+        /// What the Echo puts out where its fakes send the player to look (<see cref="EchoSightings"/>): one spot per side,
+        /// about 30 degrees round from the real reports' spot so the two never stand together, and one on the highest stretch
+        /// of the stairs that can be seen from the platform (see StairsSpot). Run after the stalker is set up (Set Up Night does).
+        /// </summary>
+        public static EchoSightings BuildEchoSightings(Scene scene, StairStalker stalker)
         {
-            var body = Anomaly("M_Anomaly_Echo", new Color(0.22f, 0.12f, 0.34f), 0.4f);
-            var eyes = Anomaly("M_Anomaly_EchoEyes", new Color(4f, 4f, 4f), 0.8f);
-            Shape(v, PrimitiveType.Capsule, new Vector3(0f, 2.2f, 0f), new Vector3(0.45f, 1.1f, 0.3f), body);
-            Shape(v, PrimitiveType.Sphere, new Vector3(0.22f, 3.55f, 0f), new Vector3(0.55f, 0.75f, 0.5f), body);
-            foreach (float x in new[] { -0.12f, 0.12f })
-                Shape(v, PrimitiveType.Capsule, new Vector3(x, 0.65f, 0f), new Vector3(0.14f, 0.7f, 0.14f), body);
-            foreach (float x in new[] { -0.55f, 0.55f })
-                Shape(v, PrimitiveType.Capsule, new Vector3(x, 1.7f, 0f), new Vector3(0.11f, 1.35f, 0.11f), body);
-            foreach (float x in new[] { 0.12f, 0.34f })
-                Shape(v, PrimitiveType.Sphere, new Vector3(x, 3.62f, 0.25f), Vector3.one * 0.1f, eyes);
-            return 2.6f;
+            var sweep = Find<SweepTask>(scene);
+            if (sweep == null) throw new System.InvalidOperationException("Run Set Up Radio Task first: there's no sweep.");
+            var task = sweep.transform;
+            var cab = sweep.cabCentre;
+            var detector = task.GetComponent<SightingDetector>();
+            float floor = detector != null ? detector.floorHeight : cab.position.y;
+            var old = task.Find("Echo Signs");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var root = Child(task, "Echo Signs");
+            var echo = Get<EchoSightings>(task.gameObject);
+            echo.detector = detector;
+            echo.stalker = stalker;
+            if (stalker != null) echo.stairsSeeThrough = stalker.seeThrough;
+
+            // where they stand
+            var spots = Child(root, "Spots");
+            var names = new[] { "North", "East", "South", "West" };
+            echo.spots = new Transform[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var s = Child(spots, names[i]);
+                // round from the real report's spot, and never on top of it
+                s.position = FindClearSpot(cab.position, floor, i * 90f + 30f, 1.0f, "echo " + names[i],
+                                           new[] { 0f, 5f, 10f, -5f, 15f, 20f, -10f }, 9, sweep.targets.Select(t => t.transform.position).ToList());
+                s.rotation = FacingTower(s.position, cab.position);
+                echo.spots[i] = s;
+            }
+            var stairs = Child(spots, "Stairs");
+            var lookout = Child(spots, "Stairs Lookout");
+            if (stalker != null && stalker.path.Length >= 2)
+            {
+                int at = StairsSpot(stalker, cab.position, floor, out var eye);
+                stairs.position = stalker.path[at].position;
+                stairs.rotation = FacingTower(stairs.position, cab.position);
+                lookout.position = eye;
+                lookout.rotation = Quaternion.LookRotation(stairs.position + Vector3.up - eye);
+            }
+            echo.stairsSpot = stairs;
+            echo.stairsLookout = lookout;
+
+            Anomaly("M_Anomaly_Char", new Color(0.03f, 0.028f, 0.025f), 0f);
+            Anomaly("M_Anomaly_Fire", new Color(2.4f, 0.8f, 0.1f), 0.7f);
+            Anomaly("M_Anomaly_FireCore", new Color(2.8f, 2f, 0.5f), 0.5f);
+            Anomaly("M_Anomaly_Figure", new Color(0.55f, 0.6f, 0.55f), 0f);
+            Anomaly("M_Anomaly_Gear", new Color(0.3f, 0.28f, 0.2f), 0f);
+            Anomaly("M_Anomaly_Tent", new Color(0.6f, 0.32f, 0.12f), 0.25f);
+            Anomaly("M_Anomaly_Eyes", new Color(1.8f, 1.5f, 0.5f), 0.05f);
+            Anomaly("M_Anomaly_Hide", new Color(0.22f, 0.16f, 0.12f), 0f);
+            Anomaly("M_Anomaly_Bone", new Color(0.6f, 0.58f, 0.5f), 0f);
+            Anomaly("M_Anomaly_Blood", new Color(0.18f, 0.02f, 0.02f), 0f);
+            Anomaly("M_Anomaly_Cold", new Color(0.35f, 0.8f, 1.6f), 0.4f);
+            Anomaly("M_Anomaly_Watcher", new Color(0.42f, 0.42f, 0.38f), 0f);
+
+            var all = new[] { Side.North, Side.East, Side.South, Side.West };
+            echo.signs = new List<EchoSign>();
+
+            // the monster itself, standing at the tree line: only once the player is far enough gone
+            var watcher = Skinwalker(root, "Watcher", true);
+            if (watcher != null)
+                echo.signs.Add(Sign(watcher, "watcher", EchoReaction.Turn, 1.6f, all, minInsanity: 40f, highWeight: 3f,
+                                    idle: watcher.GetComponentInChildren<SkinwalkerIdle>()));
+
+            var eyes = Child(root, "Eyes");
+            NightPart(eyes, "Body", "Echo_Eyes", Vector3.zero, false);
+            var glint = NightPart(eyes, "Glint", "Echo_EyesGlint", Vector3.zero, false);
+            var eyeSign = Sign(eyes, "eyes", EchoReaction.Blink, 0.9f, all, stairs: true);
+            eyeSign.eyes = new Renderer[] { glint.GetComponent<MeshRenderer>() };
+            echo.signs.Add(eyeSign);
+
+            echo.signs.Add(Sign(Part(root, "Carcass", "Echo_Carcass"), "carcass", EchoReaction.Gone, 0.5f, all));
+            echo.signs.Add(Sign(Part(root, "Effigy", "Echo_Effigy"), "effigy", EchoReaction.Gone, 1.7f, all));
+            // Walt went south and west
+            echo.signs.Add(Sign(Part(root, "Walt's Things", "Echo_WaltsCamp"), "walts_things", EchoReaction.Gone, 0.2f,
+                                new[] { Side.South, Side.West }));
+
+            var fire = Part(root, "False Fire", "Echo_FalseFire");
+            var head = NightPart(fire, "Head", "Echo_FalseFireHead", new Vector3(0.95f, 1.62f, 0.15f), false);
+            var fireSign = Sign(fire, "false_fire", EchoReaction.Turn, 1.1f, all, minInsanity: 20f);
+            fireSign.head = head;
+            echo.signs.Add(fireSign);
+
+            // on the stairs, through the gap: the monster again, never while the real one is climbing
+            var onStairs = Skinwalker(root, "On The Stairs", false);
+            if (onStairs != null)
+            {
+                var idle = onStairs.GetComponentInChildren<SkinwalkerIdle>();
+                var sign = Sign(onStairs, "on_the_stairs", EchoReaction.Blink, 1.2f, new Side[0], stairs: true, idle: idle);
+                if (idle != null && idle.eyeRenderer != null) sign.eyes = new[] { idle.eyeRenderer };
+                echo.signs.Add(sign);
+            }
+
+            var director = Find<NightDirector>(scene);
+            if (director != null)
+            {
+                director.echo = echo;
+                EditorUtility.SetDirty(director);
+            }
+            EditorUtility.SetDirty(echo);
+            Debug.Log($"[Echo] {echo.signs.Count} signs set up: {string.Join(", ", echo.signs.Select(s => s.id))}.");
+            return echo;
         }
 
-        static void Shape(Transform parent, PrimitiveType type, Vector3 position, Vector3 scale, Material material)
+        static Quaternion FacingTower(Vector3 at, Vector3 cab)
         {
-            var go = GameObject.CreatePrimitive(type);
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = position;
-            go.transform.localScale = scale;
-            var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = material;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var to = cab - at;
+            to.y = 0f;
+            return to.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(to) : Quaternion.identity;
+        }
+
+        static Transform Part(Transform parent, string name, string mesh)
+        {
+            var t = Child(parent, name);
+            NightPart(t, "Model", mesh, Vector3.zero, false);
+            return t;
+        }
+
+        static EchoSign Sign(Transform t, string id, EchoReaction reaction, float aimHeight, Side[] sides,
+                             bool stairs = false, float minInsanity = 0f, float highWeight = 1f, SkinwalkerIdle idle = null)
+        {
+            var aim = Child(t, "Aim");
+            aim.localPosition = new Vector3(0f, aimHeight, 0f);
+            t.gameObject.SetActive(false);
+            return new EchoSign
+            {
+                id = id, root = t.gameObject, aim = aim, reaction = reaction, sides = sides, stairs = stairs,
+                minInsanity = minInsanity, highWeight = highWeight, watcher = idle,
+            };
+        }
+
+        /// <summary>A still copy of the skinwalker: no colliders, standing idle. Far off, it's drawn unlit so it shows.</summary>
+        static Transform Skinwalker(Transform parent, string name, bool unlit)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SkinwalkerPrefab);
+            if (prefab == null)
+            {
+                Debug.LogWarning($"[Echo] No skinwalker prefab at {SkinwalkerPrefab}: no {name}.");
+                return null;
+            }
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = name;
+            go.transform.localPosition = Vector3.zero;
+            go.transform.localRotation = Quaternion.identity;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+            foreach (var r in go.GetComponentsInChildren<Rigidbody>(true)) Object.DestroyImmediate(r);
+            foreach (var a in go.GetComponentsInChildren<AudioSource>(true)) Object.DestroyImmediate(a);
+            // not the stalker: Set Up Night finds the real one by its controller
+            foreach (var c in go.GetComponentsInChildren<SkinwalkerController>(true)) Object.DestroyImmediate(c);
+            if (unlit)
+            {
+                var pale = ProjectMaterial("M_Anomaly_Watcher");
+                var eye = ProjectMaterial("M_Anomaly_Eyes");
+                var blood = ProjectMaterial("M_Anomaly_Blood");
+                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.sharedMaterials = r.sharedMaterials.Select(m =>
+                        m == null ? pale : m.name.Contains("Eye") ? eye : m.name.Contains("Blood") || m.name.Contains("Mouth") ? blood : pale).ToArray();
+                }
+                foreach (var l in go.GetComponentsInChildren<Light>(true)) l.enabled = false;
+            }
+            return go.transform;
+        }
+
+        static void Model(Transform visual, string mesh)
+        {
+            for (int i = visual.childCount - 1; i >= 0; i--) Object.DestroyImmediate(visual.GetChild(i).gameObject);
+            NightPart(visual, mesh, mesh, Vector3.zero, false);
+        }
+
+        /// <summary>
+        /// See-through glowing smoke (<c>SomethingIsCalling/AnomalySoft</c>), soft at each puff's edge. Unlike
+        /// <see cref="Anomaly"/> it resets an existing material too, so the smoke made before this shader turns soft.
+        /// </summary>
+        static Material SoftAnomaly(string name, Color color, float edge, float flicker)
+        {
+            var m = MakeMaterial(name, "SomethingIsCalling/AnomalySoft", null);
+            m.shader = Shader.Find("SomethingIsCalling/AnomalySoft");
+            m.SetColor("_Color", color);
+            m.SetFloat("_Edge", edge);
+            m.SetFloat("_Flicker", flicker);
+            m.enableInstancing = true;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static Material Anomaly(string name, Color color, float flicker)

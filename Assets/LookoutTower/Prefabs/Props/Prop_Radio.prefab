@@ -545,7 +545,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e959347282c66574f88d2c4bdca62e56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioController
-  gapBetweenCalls: 3
+  replyWindow: 10
+  gap: 1.2
+  afterReply: 0.4
 --- !u!114 &9149085505769449994
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -717,14 +719,7 @@ MonoBehaviour:
   cordReach: 2.2
   voiceSource: {fileID: 9027911155540367301}
   staticSource: {fileID: 5494776432236538683}
-  ring:
-    clip: {fileID: 8300000, guid: 0c205742e7636449caceb2a8ff810353, type: 3}
-    start: 0
-    length: 1.2
-    volume: 0.7
-    pitch: 1
-    pitchJitter: 0
-  ringEvery: 2.6
+  replySource: {fileID: 0}
   lift:
     clip: {fileID: 8300000, guid: ca5d99a9364e94c3bb3458e08bcc0c24, type: 3}
     start: 0
@@ -739,7 +734,15 @@ MonoBehaviour:
     volume: 0.5
     pitch: 0.8
     pitchJitter: 0
+  keyUp:
+    clip: {fileID: 8300000, guid: ca5d99a9364e94c3bb3458e08bcc0c24, type: 3}
+    start: 0
+    length: 0.05
+    volume: 0.35
+    pitch: 1.8
+    pitchJitter: 0
   captionText: {fileID: 4825712227464211290}
+  captionRows: 3
 --- !u!1 &7556072163563475307
 GameObject:
   m_ObjectHideFlags: 0

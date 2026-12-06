@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: D03
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: D03
+  voice: 1
+  kind: 0
+  clip: {fileID: 8300000, guid: 2a9928088618a3543992542f24a08efd, type: 3}
+  text: Tower Four, Dispatch. Got a report of a fire north of you, past the creek.
+    Could be Dale, keeping warm. Look north and tell me what you see.
+  caption: Tower Four, Dispatch. Got a report of a fire north of you, past the creek.
+    Could be Dale, keeping warm. Look north and tell me what you see.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

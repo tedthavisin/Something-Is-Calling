@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: XD4
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: XD4
+  voice: 1
+  kind: 2
+  clip: {fileID: 8300000, guid: bc803bc4e1c18f940be1a30a5d15b716, type: 3}
+  text: Tower / Six / Dispatch / west of you / the trapdoor unlocks.
+  caption: Tower... Six... Dispatch... west of you... the trapdoor unlocks.
+  piecedFrom:
+  - D01
+  - I01
+  - D01
+  - D10
+  - I01
+  wants: 2
+  look: 4
+  tier: 1
+  unlockedBy: XD1
+  offeredFor: 0
