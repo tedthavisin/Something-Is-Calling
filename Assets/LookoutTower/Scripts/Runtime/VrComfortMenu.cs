@@ -148,6 +148,8 @@ namespace LookoutTower
             var r = go.GetComponent<MeshRenderer>();
             r.sharedMaterial = textMaterial != null ? textMaterial : mesh.font.material;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            // a text material of our own doesn't know the font's texture: without this every letter is a solid block
+            if (textMaterial != null) go.AddComponent<SomethingIsCalling.WorldLabel>();
             return mesh;
         }
 

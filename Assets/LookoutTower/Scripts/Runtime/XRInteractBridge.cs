@@ -76,6 +76,13 @@ namespace LookoutTower
 
         void Update()
         {
+            if (SomethingIsCalling.StartScreen.Showing)
+            {
+                // the start card is up: its trigger press begins the night, it doesn't reach the cab
+                ShowPrompt(ref _leftPrompt, null, default);
+                ShowPrompt(ref _rightPrompt, null, default);
+                return;
+            }
             if (_leftTrigger.WasPressedThisFrame()) TryInteract(leftController);
             if (_rightTrigger.WasPressedThisFrame()) TryInteract(rightController);
             if (_cabJump != null && _cabJump.WasPressedThisFrame()) CabJump();
@@ -122,6 +129,10 @@ namespace LookoutTower
             r.sharedMaterial = promptMaterial != null ? promptMaterial : text.font.material;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            // a text material of our own doesn't know the font's texture: without this every letter is a solid block
+            if (promptMaterial != null) go.AddComponent<SomethingIsCalling.WorldLabel>();
+            // after the other see-through things (the fogged door window was drawn over it), still hidden by walls
+            r.material.renderQueue = 3100;
             go.SetActive(false);
             return text;
         }

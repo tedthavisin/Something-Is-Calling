@@ -173,7 +173,7 @@ namespace SomethingIsCalling.EditorTools
                 engineT.localPosition = new Vector3(-0.12f, 0.2f, 0f);
                 var source = Get<AudioSource>(engineT.gameObject);
                 source.spatialBlend = 1f;
-                source.minDistance = 1.2f;
+                source.minDistance = 2.5f;    // heard at full volume across most of the cab
                 source.maxDistance = 30f;
                 source.rolloffMode = AudioRolloffMode.Logarithmic;
                 source.dopplerLevel = 0f;

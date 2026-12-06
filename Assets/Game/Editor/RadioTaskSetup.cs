@@ -29,6 +29,7 @@ namespace SomethingIsCalling.EditorTools
         static readonly Vector3 Cradle = FromBlender(-0.045f, -0.208f, 0.11f);
         static readonly Vector3 CordJack = FromBlender(-0.134f, -0.052f, 0.04f);
         static readonly Vector3 SpeakerAt = FromBlender(-0.132f, 0.112f, 0.118f);
+        const float SpeakerFullVolumeWithin = 4.5f;
 
         static Vector3 FromBlender(float x, float y, float z) => Quaternion.Euler(0f, BaseYaw, 0f) * new Vector3(x, z, y);
 
@@ -94,8 +95,11 @@ namespace SomethingIsCalling.EditorTools
                 {
                     s.playOnAwake = false;
                     s.spatialBlend = 1f;
-                    s.minDistance = 0.8f;
-                    s.maxDistance = 14f;
+                    // Full volume anywhere in the cab (the far wall is about 4.5 m away), fading out down the stairs. With a
+                    // 0.8 m logarithmic falloff Ruth was 14 dB down across the cab, too quiet on the Quest's speakers.
+                    s.rolloffMode = AudioRolloffMode.Linear;
+                    s.minDistance = SpeakerFullVolumeWithin;
+                    s.maxDistance = 16f;
                     s.dopplerLevel = 0f;
                 }
                 sources[0].loop = false;

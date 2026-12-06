@@ -13886,10 +13886,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1801942220539511183, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_Target
+      value: 
+      objectReference: {fileID: 619811153}
     - target: {fileID: 2032798983271290625, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3752199730057449385, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_Target
+      value: 
+      objectReference: {fileID: 619811155}
     - target: {fileID: 4083252680172266230, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -41860,6 +41868,7 @@ GameObject:
   - component: {fileID: 1708785006}
   - component: {fileID: 1708785005}
   - component: {fileID: 1708785004}
+  - component: {fileID: 1708785009}
   m_Layer: 0
   m_Name: NightTask
   m_TagString: Untagged
@@ -41982,6 +41991,44 @@ Transform:
   - {fileID: 825063218}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1708785009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1708785003}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3eb1c83a5664f4ceeb983d7dc5b9a0e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.StartScreen
+  curtainMaterial: {fileID: 2100000, guid: 1f12f3fd89655e446a9b3fdffd4fd25b, type: 2}
+  textMaterial: {fileID: 2100000, guid: d28adf35809c4ce46bde00775b8a9587, type: 2}
+  modeSwitch: {fileID: 689439805}
+  title: SOMETHING IS CALLING
+  tagline: 'Tower Four, Cold Creek district. Your first night on watch.
+
+    Keep
+    the stove fed, keep the generator running, and keep listening.'
+  footnote: Best played with headphones.
+  vrControls: 'Trigger: use what you point at      Grip: pick up and hold
+
+    Stick
+    forward: teleport      Stick left or right: turn
+
+    Click a stick: crouch     
+    Left menu button: comfort settings'
+  desktopControls: 'WASD: move      Mouse: look      Shift: run      C: crouch
+
+    E:
+    use      F: use what you hold      G: put it down
+
+    On the radio: 1, 2 or
+    3 to answer'
+  cardDistance: 0.6
+  acceptAfter: 1
+  fadeSeconds: 1.2
 --- !u!1001 &1709360564
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -46889,6 +46936,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2150018437582487667, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+      propertyPath: MinDistance
+      value: 2.5
+      objectReference: {fileID: 0}
     - target: {fileID: 2604845511471068268, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
       propertyPath: m_LocalRotation.x
       value: 0
@@ -46949,8 +47000,36 @@ PrefabInstance:
       propertyPath: m_Name
       value: LookoutTower
       objectReference: {fileID: 0}
+    - target: {fileID: 5488232832341411098, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+      propertyPath: MinDistance
+      value: 1.6
+      objectReference: {fileID: 0}
     - target: {fileID: 5958497232742746997, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
       propertyPath: closeFromOpening
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6230641554641350529, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+      propertyPath: MaxDistance
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6230641554641350529, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+      propertyPath: MinDistance
+      value: 4.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6230641554641350529, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+      propertyPath: rolloffMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7457789647172653951, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+      propertyPath: MaxDistance
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 7457789647172653951, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+      propertyPath: MinDistance
+      value: 4.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7457789647172653951, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+      propertyPath: rolloffMode
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7621891100208861982, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}

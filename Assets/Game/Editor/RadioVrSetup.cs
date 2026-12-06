@@ -9,6 +9,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
@@ -146,6 +147,17 @@ namespace SomethingIsCalling.EditorTools
                 hand.controllerVisual = controller.Cast<Transform>().FirstOrDefault(t => t.name == side + " Controller Visual")?.gameObject;
                 hand.pokePoint = controller.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Poke Point");
                 EditorUtility.SetDirty(hand);
+
+                // The teleport arc starts from a stabilized copy of its target. The starter rig aims it with the poke point,
+                // which the hand moves onto the index fingertip: the arc then follows the finger (off to the side, and
+                // moving as the trigger curls it). Aim it with the controller itself.
+                var origin = rig.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == side + " Controller Teleport Stabilized Origin");
+                var stabilizer = origin != null ? origin.GetComponent<XRTransformStabilizer>() : null;
+                if (stabilizer != null)
+                {
+                    stabilizer.targetTransform = controller;
+                    EditorUtility.SetDirty(stabilizer);
+                }
             }
         }
 

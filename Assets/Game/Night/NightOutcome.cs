@@ -310,6 +310,7 @@ namespace SomethingIsCalling
 
         public void Restart()
         {
+            StartScreen.SkipNext = true;        // straight back into the night, not the title card
             AudioListener.volume = 1f;
             Time.timeScale = 1f;
             var scene = SceneManager.GetActiveScene();

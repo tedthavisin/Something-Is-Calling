@@ -95,6 +95,7 @@ namespace LookoutTower
             _cc.Move(move * Time.deltaTime);
 
             UpdateFocus();
+            if (SomethingIsCalling.StartScreen.Showing) return;     // the start card takes E (and clicks) to begin
             if (Pressed(Key.E) && _focus != null)
             {
                 _focus.Interact();
