@@ -286,11 +286,24 @@ namespace SomethingIsCalling.EditorTools
             // the stair core (x -1.92..0.40, z -2.02..1.92), from the ground to just under the cab floor
             stalker.seeThrough = new Bounds(tower.TransformPoint(new Vector3(-0.76f, (Floor - 0.25f) / 2f, -0.05f)),
                                             new Vector3(2.52f, Floor - 0.25f, 4.14f));
-            stalker.climbFrom = 13;
+            stalker.climbFrom = 0;    // it runs in from the forest and climbs every flight
             stalker.knock = SoundCue.Of(Clip("door_close"), 0f, 0.25f, 0.9f, 0.7f, 0.1f);
             stalker.footstep = SoundCue.Of(Clip("creak_floor"), 0f, 0.35f, 0.5f, 0.9f, 0.15f);
             walker.transform.position = points[0].position;
             EditorUtility.SetDirty(stalker);
+
+            // its noises: the gallop and breathing on the stairs, claws on the legs, bangs under the trapdoor
+            var sounds = Get<SkinwalkerSounds>(walker.gameObject);
+            SetUpSkinwalkerSounds(sounds, walker);
+            stalker.sounds = sounds;
+
+            // a player who stays out on the catwalk too long: it climbs a leg and comes for them
+            var catwalk = Get<EchoCatwalk>(walker.gameObject);
+            catwalk.walker = walker;
+            catwalk.sounds = sounds;
+            catwalk.tower = tower;
+            catwalk.cabDoor = tower.GetComponentsInChildren<HingedOpenable>(true).FirstOrDefault(h => h.name == "Door");
+            EditorUtility.SetDirty(catwalk);
 
             // one brain for the body: the prowl (tuned in the scene, kept as it is) and the stairs are its behaviours
             var echo = Get<Echo>(walker.gameObject);
@@ -298,6 +311,8 @@ namespace SomethingIsCalling.EditorTools
             echo.pool = pool;
             echo.prowl = walker.GetComponent<EchoProwl>();
             echo.stairs = stalker;
+            echo.catwalk = catwalk;
+            echo.sounds = sounds;
             var aim = Child(walker.transform, "Echo Aim");
             aim.localPosition = Vector3.up * 1.4f;
             aim.localRotation = Quaternion.identity;
@@ -306,6 +321,23 @@ namespace SomethingIsCalling.EditorTools
             if (shine != null) { shine.echo = echo; EditorUtility.SetDirty(shine); }
             if (echo.prowl == null) Debug.LogWarning("[Night] The skinwalker has no EchoProwl: it waits out of sight between visits.");
             EditorUtility.SetDirty(echo);
+        }
+
+        /// <summary>The skinwalker's generated noises (Tools/MonsterAudio/generate_skinwalker_audio.py).</summary>
+        public static void SetUpSkinwalkerSounds(SkinwalkerSounds sounds, SkinwalkerController walker)
+        {
+            const string dir = "Assets/Monster/Skinwalker/Audio/";
+            AudioClip A(string n) => AssetDatabase.LoadAssetAtPath<AudioClip>(dir + n + ".wav");
+            sounds.steps = new[] { A("sw_step_1"), A("sw_step_2"), A("sw_step_3"), A("sw_step_4") };
+            sounds.claws = new[] { A("sw_claw_1"), A("sw_claw_2"), A("sw_claw_3") };
+            sounds.breathLoop = A("sw_breath_loop");
+            sounds.shriek = A("sw_shriek");
+            sounds.bangs = new[] { A("sw_bang_1"), A("sw_bang_2") };
+            sounds.scratch = A("sw_scratch");
+            sounds.bite = A("sw_bite");
+            var idle = walker.GetComponentInChildren<SkinwalkerIdle>();
+            if (idle != null && idle.head != null) sounds.breathAnchor = idle.head;
+            EditorUtility.SetDirty(sounds);
         }
 
         /// <summary>Bottom to top, in tower coordinates: each flight's foot and head, then the foot of the ladder.</summary>

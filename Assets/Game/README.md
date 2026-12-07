@@ -42,6 +42,7 @@ one of these, in this order of priority:
 |---|---|---|
 | **Gone** / **Inside** | The night is over: at dawn (D15) it runs off past the fog; caught, it's in the cab | `Echo` |
 | **Climbing** | Coming up the stairs (below). A visit cuts anything else short | `EchoStairs` |
+| **Catwalk** | Up a tower leg after a player who stayed out too long (below) | `EchoCatwalk` |
 | **Posing** | Standing where a fake sent the player to look (a sign below), or once a night at the photo spot | `EchoSightings` asks, `Echo` decides |
 | **Prowling** | Waiting among the trees below the tower, seen only from the catwalk; the forest goes quiet when it moves, and it leaves prints in the snow | `EchoProwl` (forest atmosphere) |
 
@@ -51,7 +52,8 @@ at it while it poses. What that does depends on what it's doing:
 - **Prowling or at the photo spot:** it freezes and stares back while the forest falls silent, and goes once the
   player looks away (or after 8 s).
 - **Posing for a sign:** the sign's reaction (below).
-- **Climbing:** only the flashlight counts: 1.5 s of it and it runs back down.
+- **Climbing or on the catwalk:** only the flashlight counts: 1.5 s of it and it runs back down (about 0.5 s while
+  it's coming through the open trapdoor).
 
 Watching it costs the same everywhere: 1.5 insanity a second, up to 6 a sighting (`Echo.insanityPerSecond`,
 `maxPerSighting`), charged when the sighting ends. The signs that aren't the body cost the same. The prowl's own tuning
@@ -224,9 +226,35 @@ sooner after the player falls for a fake that wants them out or wants the trapdo
 opening or unlocking the trapdoor, within 20 s of it). Footsteps on the stairs carry up to the cab (`Echo` decides when, `EchoStairs` climbs).
 Once it's back down it returns to the forest.
 
-- **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it runs back down.
-- **At a locked trapdoor** it knocks for a few seconds (+5) and leaves.
-- **At an unlocked trapdoor** it pushes it open and climbs in: the night is over (Caught).
+It runs in from the trees and gallops up all twenty flights, freezing now and then on a landing. Its own sounds
+(`SkinwalkerSounds`, clips in `Assets/Monster/Skinwalker/Audio`, made by `Tools/MonsterAudio/generate_skinwalker_audio.py`)
+are a fast, uneven four-limbed gallop with claws on the treads, a wet breath and a shriek when the light hits it.
+
+- **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it shrieks and runs back
+  down a few flights, lurks, then comes up again.
+- **At a locked trapdoor** it knocks for a few seconds (+5) and leaves. If the bolt lets go while it's there, it
+  starts forcing.
+- **At an unlocked trapdoor** it bangs and scratches at it (3 times), then forces it open, peers up, and climbs in:
+  the night is over (Caught). Standing on the trapdoor holds it shut (it gives up after about 9 s), locking the bolt
+  sends it away, and the flashlight down the open hatch drives it back.
+
+### The thing on the catwalk
+
+From 2 AM, a player who stays out on the catwalk too long (30 s at 0 insanity, down to 10 s at 100) is hunted: it
+runs to the nearest tower leg away from them, climbs it and comes over the railing (`EchoCatwalk`, started by `Echo`;
+45 s before it'll do it again).
+
+- **Still outside:** it runs round the catwalk at them: caught (YOU STAYED OUT TOO LONG).
+- **Inside, door shut:** it creeps round the catwalk staring in for 20–35 s, then climbs back down.
+- **Inside, door open:** it comes in (THE DOOR WAS OPEN).
+- **The flashlight** on it drives it back down a leg, away from the player.
+
+### Insanity makes it worse
+
+`Echo.Aggression` is the insanity (0 to 1, times `Echo.insanityInfluence`). At full it runs and climbs 1.4x as
+fast, freezes less on landings, needs twice as much light to be driven off and goes back fewer flights, lurks for
+less time, forces the trapdoor after 1 bang, peers up for less time, keeps pushing against a player holding the trapdoor twice as long,
+and comes up a leg after 10 s outside instead of 30 (all on `EchoStairs` and `EchoCatwalk`, the `…AtFull` fields).
 
 ## How the night ends
 
@@ -234,7 +262,9 @@ Once it's back down it returns to the forest.
 |---|---|---|
 | Dawn (won) | 6 AM: Ruth's D15 (the relief is on his way up), then three slow knocks on the trapdoor | FIRST LIGHT |
 | Breakdown | Insanity reaches 100: static swells and the voices heard tonight talk at once | STATIC |
-| Caught | The thing on the stairs finds the trapdoor unlocked | THE TRAPDOOR WAS OPEN |
+| Caught | The thing on the stairs forces the unlocked trapdoor | THE TRAPDOOR WAS OPEN |
+| Caught | It comes over the railing at a player still on the catwalk | YOU STAYED OUT TOO LONG |
+| Caught | It comes in off the catwalk through the open door | THE DOOR WAS OPEN |
 
 The screen fades to black and the card shows the calls answered and missed, the fakes resisted and answered, and the
 insanity. **R** on the keyboard, or a controller's trigger or A/X button, starts the night again (`NightOutcome`).

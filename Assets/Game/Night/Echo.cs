@@ -13,9 +13,12 @@ namespace SomethingIsCalling
     /// <item><b>Prowling</b> the forest below the tower (<see cref="EchoProwl"/>), and once a night at the photo spot.</item>
     /// <item><b>Posing</b> where a fake sent the player to look (<see cref="EchoSightings"/> asks, <see cref="TryPose"/>).</item>
     /// <item><b>Climbing</b> the stairs (<see cref="EchoStairs"/>): from 2 AM now and then, sooner after a lure.</item>
+    /// <item><b>Catwalk</b>: from 2 AM, if the player stays out on the catwalk too long, it climbs a leg and comes for
+    ///   them (<see cref="EchoCatwalk"/>).</item>
     /// <item><b>Inside</b>: the trapdoor was open (<see cref="Caught"/>). <b>Gone</b>: dawn, or another ending.</item>
     /// </list>
-    /// Priority: an ending, then a stairs visit (it cuts a pose or the photo spot short), then a pose, then the prowl.
+    /// Priority: an ending, then a stairs or catwalk visit (either cuts a pose or the photo spot short), then a pose, then
+    /// the prowl. <see cref="Aggression"/>, from the insanity bar, makes the visits faster and harder to drive off.
     /// Anything that sees it calls <see cref="Seen"/> (the flashlight's eyeshine, the binoculars, a stare at a pose);
     /// what that does depends on the state: prowling, it freezes and stares back, then goes; on the stairs, only the
     /// flashlight counts, and enough of it drives it down; posing, the sign's reaction plays. Watching it costs insanity,
@@ -25,7 +28,9 @@ namespace SomethingIsCalling
     [RequireComponent(typeof(SkinwalkerController))]
     public class Echo : MonoBehaviour
     {
-        public enum State { Prowling, Posing, Climbing, Inside, Gone }
+        public enum State { Prowling, Posing, Climbing, Inside, Gone, Catwalk }
+        /// <summary>How it got the player.</summary>
+        public enum CaughtBy { Trapdoor, Catwalk, Door }
         public enum SeenBy { Flashlight, Binoculars, Eyes }
 
         public static Echo Instance { get; private set; }
@@ -36,6 +41,10 @@ namespace SomethingIsCalling
         public EchoProwl prowl;
         [Tooltip("The stairs. Empty = on the same object.")]
         public EchoStairs stairs;
+        [Tooltip("Coming for a player who stays out on the catwalk. Empty = on the same object; none = the catwalk is safe.")]
+        public EchoCatwalk catwalk;
+        [Tooltip("Its noises on the stairs and the catwalk. Empty = on the same object. Silent while it prowls.")]
+        public SkinwalkerSounds sounds;
         public EchoSightings sightings;
         [Tooltip("What something looking at it aims at: the middle of its chest.")]
         public Transform aim;
@@ -53,6 +62,10 @@ namespace SomethingIsCalling
         [Tooltip("Plays from the stairs below when the player falls for a lure (steps out for a fake, opens the " +
                  "trapdoor): the tell that doing what the voice asked is what brought it. Empty = a heavy, slow footstep.")]
         public SoundCue lureTell;
+
+        [Header("Aggression")]
+        [Tooltip("How much the insanity bar drives its aggression: at 1, a full bar makes it fully aggressive.")]
+        [Range(0f, 1f)] public float insanityInfluence = 1f;
 
         [Header("Getting in")]
         [Tooltip("Seconds it stands in the cab, watching the player, before it lunges.")]
@@ -87,6 +100,10 @@ namespace SomethingIsCalling
                 return clock != null ? Mathf.Clamp01(clock.Elapsed / clock.nightLength) : 0f;
             }
         }
+        /// <summary>0 (calm) .. 1 (frenzied), from the insanity bar: faster, harder to drive off, back sooner.</summary>
+        public float Aggression => Mathf.Clamp01((InsanityMeter.Instance != null ? InsanityMeter.Instance.Normalized : 0f) * insanityInfluence);
+        /// <summary>How it got the player (when <see cref="Now"/> is Inside).</summary>
+        public CaughtBy How { get; private set; }
         /// <summary>The state changed (old, new).</summary>
         public event Action<State, State> Changed;
         /// <summary>It got in: the night is over.</summary>
@@ -97,6 +114,7 @@ namespace SomethingIsCalling
         Renderer[] _renderers;
         readonly Dictionary<Renderer, Material[]> _ownMaterials = new Dictionary<Renderer, Material[]>();
         float _lastSeen = -999f, _seenSince, _flashlightAt = -999f, _watched, _nextVisit = -1f, _lureUntil, _idleTurn;
+        float _outsideFor, _catwalkAgain;
         bool _signPose, _photoDone, _caughtSent, _ended;
         Lure _lure;
 
@@ -110,6 +128,8 @@ namespace SomethingIsCalling
             _renderers = System.Array.FindAll(GetComponentsInChildren<Renderer>(true), r => !r.name.StartsWith("Eyeshine"));
             if (prowl == null) prowl = GetComponent<EchoProwl>();
             if (stairs == null) stairs = GetComponent<EchoStairs>();
+            if (catwalk == null) catwalk = GetComponent<EchoCatwalk>();
+            if (sounds == null) sounds = GetComponent<SkinwalkerSounds>();
             if (aim == null) aim = transform;
             if (_walker != null) _walker.onBite.AddListener(OnBite);
             Now = State.Prowling;
@@ -119,6 +139,7 @@ namespace SomethingIsCalling
         {
             if (director != null) director.FakeHeard += OnFake;
             if (stairs != null) { stairs.Finished += OnStairsDone; stairs.GotIn += OnGotIn; }
+            if (catwalk != null) { catwalk.Finished += OnCatwalkDone; catwalk.GotIn += OnCatwalkGotIn; }
             if (stairs != null && stairs.trapdoor != null) stairs.trapdoor.onOpened.AddListener(OnTrapdoorOpened);
             if (stairs != null && stairs.trapdoorLock != null) stairs.trapdoorLock.Changed += OnLockChanged;
         }
@@ -127,6 +148,7 @@ namespace SomethingIsCalling
         {
             if (director != null) director.FakeHeard -= OnFake;
             if (stairs != null) { stairs.Finished -= OnStairsDone; stairs.GotIn -= OnGotIn; }
+            if (catwalk != null) { catwalk.Finished -= OnCatwalkDone; catwalk.GotIn -= OnCatwalkGotIn; }
             if (stairs != null && stairs.trapdoor != null) stairs.trapdoor.onOpened.RemoveListener(OnTrapdoorOpened);
             if (stairs != null && stairs.trapdoorLock != null) stairs.trapdoorLock.Changed -= OnLockChanged;
         }
@@ -178,8 +200,21 @@ namespace SomethingIsCalling
                 return;
             }
 
+            float ag = Aggression;
+            if (stairs != null) stairs.aggression = ag;
+            if (catwalk != null) catwalk.aggression = ag;
+
+            // the catwalk: out there too long, and it comes
+            if (catwalk != null && stairs != null && (Now == State.Prowling || Now == State.Posing && !_signPose) &&
+                NightAllows && Time.time >= _catwalkAgain && stairs.PlayerOnCatwalk())
+            {
+                _outsideFor += Time.deltaTime;
+                if (_outsideFor >= catwalk.Patience) ClimbToCatwalk();
+            }
+            else if (Now != State.Catwalk) _outsideFor = 0f;
+
             // the stairs, by the clock or a lure
-            if (Now != State.Climbing && stairs != null)
+            if (Now != State.Climbing && Now != State.Catwalk && stairs != null)
             {
                 if (_lure == Lure.Out && Time.time <= _lureUntil && stairs.PlayerOnCatwalk()) FellFor(Lure.Out);
                 if (NightAllows)
@@ -192,13 +227,25 @@ namespace SomethingIsCalling
             switch (Now)
             {
                 case State.Climbing:
-                    if (stairs.State == EchoStairs.Phase.Climbing)
+                    if (stairs.CanBeRepelled)
                     {
                         if (stairs.InBeam()) Seen(SeenBy.Flashlight);
                         if (Time.time - _flashlightAt < 0.1f)
                         {
                             Exposure += Time.deltaTime;
-                            if (Exposure >= stairs.repelSeconds) stairs.Repel();
+                            if (Exposure >= stairs.RepelSeconds) { stairs.Repel(); Exposure = 0f; }
+                        }
+                    }
+                    else Exposure = 0f;
+                    break;
+                case State.Catwalk:
+                    if (catwalk.CanBeRepelled)
+                    {
+                        if (stairs.InBeam()) Seen(SeenBy.Flashlight);
+                        if (Time.time - _flashlightAt < 0.1f)
+                        {
+                            Exposure += Time.deltaTime;
+                            if (Exposure >= catwalk.RepelSeconds) { catwalk.Repel(); Exposure = 0f; }
                         }
                     }
                     break;
@@ -233,6 +280,8 @@ namespace SomethingIsCalling
             if (next == Now) return;
             var old = Now;
             Now = next;
+            // it only makes its noises when it comes for the player; the prowl is silent
+            if (sounds != null) sounds.SetHidden(!(next == State.Climbing || next == State.Catwalk || next == State.Inside));
             Debug.Log($"[Echo] {old} -> {next}.");
             Changed?.Invoke(old, next);
         }
@@ -249,7 +298,7 @@ namespace SomethingIsCalling
         /// <summary>A visit up the stairs, now (the schedule, a lure, or a test). It cuts a pose short.</summary>
         public void Visit()
         {
-            if (stairs == null || Now == State.Inside || Now == State.Gone || Now == State.Climbing) return;
+            if (stairs == null || Now == State.Inside || Now == State.Gone || Now == State.Climbing || Now == State.Catwalk) return;
             bool wasSign = Now == State.Posing && _signPose;
             if (prowl != null) prowl.Halt();
             EndLook();
@@ -275,7 +324,52 @@ namespace SomethingIsCalling
             Schedule();
         }
 
+        // ------------------------------------------------------------------ the catwalk
+
+        /// <summary>Up a leg onto the catwalk, now (the player stayed out too long, or a test).</summary>
+        public void ClimbToCatwalk()
+        {
+            if (catwalk == null || Now == State.Inside || Now == State.Gone || Now == State.Climbing || Now == State.Catwalk) return;
+            bool wasSign = Now == State.Posing && _signPose;
+            if (prowl != null) prowl.Halt();
+            ChargeOpenSighting();
+            EndLook();
+            SetState(State.Catwalk);
+            Exposure = 0f;
+            _flashlightAt = -999f;
+            if (wasSign && sightings != null) sightings.Clear();
+            if (!catwalk.Begin())
+            {
+                SetState(State.Prowling);
+                if (prowl != null) prowl.StartWander(true);
+                return;
+            }
+            Show(true);
+        }
+
+        void OnCatwalkDone()
+        {
+            if (Now != State.Catwalk) return;
+            _outsideFor = 0f;
+            _catwalkAgain = Time.time + catwalk.cooldown;
+            SetState(State.Prowling);
+            if (prowl != null) prowl.StartWander(true); else Show(false);
+            if (_nextVisit < Time.time + 10f) _nextVisit = Time.time + 10f;   // not straight up the stairs as well
+        }
+
+        void OnCatwalkGotIn()
+        {
+            How = catwalk.How == EchoCatwalk.Way.Door ? CaughtBy.Door : CaughtBy.Catwalk;
+            GetInside();
+        }
+
         void OnGotIn()
+        {
+            How = CaughtBy.Trapdoor;
+            GetInside();
+        }
+
+        void GetInside()
         {
             if (prowl != null) prowl.Halt();
             SetState(State.Inside);
@@ -426,6 +520,7 @@ namespace SomethingIsCalling
         {
             foreach (var r in _renderers)
                 if (r != null) r.enabled = shown;
+            if (!shown && sounds != null) sounds.SetHidden(true);
         }
 
         // ------------------------------------------------------------------ the end
@@ -440,6 +535,7 @@ namespace SomethingIsCalling
             ChargeOpenSighting();
             EndLook();
             if (stairs != null) stairs.Halt();
+            if (catwalk != null) catwalk.Halt();
             if (prowl != null) prowl.Halt();
             SetState(State.Gone);
             if (wasSign && sightings != null) sightings.Clear();

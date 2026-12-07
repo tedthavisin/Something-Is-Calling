@@ -13,7 +13,7 @@ namespace SomethingIsCalling
     /// <list type="bullet">
     /// <item><b>Dawn</b>: Ruth's sunup call (D15), then three slow knocks on the trapdoor. You made it.</item>
     /// <item><b>Breakdown</b>: insanity reaches 100. The static swells and every voice you've heard talks at once.</item>
-    /// <item><b>Caught</b>: the thing on the stairs found the trapdoor unlocked.</item>
+    /// <item><b>Caught</b>: it got into the cab (through the trapdoor or the cab door), or caught the player on the catwalk.</item>
     /// </list>
     /// The card is drawn on a black curtain just in front of the eyes, so it reads the same on the desktop and in VR.
     /// <b>R</b> on the keyboard, or a controller's trigger or A/X button, starts the night again (reloads the scene).
@@ -191,6 +191,7 @@ namespace SomethingIsCalling
 
         IEnumerator CaughtRoutine()
         {
+            var how = echo != null ? echo.How : Echo.CaughtBy.Trapdoor;
             if (jumpscare != null)
             {
                 // the one in the cab becomes the one in your face
@@ -200,10 +201,12 @@ namespace SomethingIsCalling
             }
             else
             {
-                yield return new WaitForSeconds(0.6f);
-                yield return Fade(1.2f);
+                yield return new WaitForSeconds(0.8f);
+                yield return Fade(0.4f);
             }
-            ShowCard("THE TRAPDOOR WAS OPEN", "It came up the stairs.", false);
+            if (how == Echo.CaughtBy.Catwalk) ShowCard("YOU STAYED OUT TOO LONG", "It came over the railing.", false);
+            else if (how == Echo.CaughtBy.Door) ShowCard("THE DOOR WAS OPEN", "It came in off the catwalk.", false);
+            else ShowCard("THE TRAPDOOR WAS OPEN", "It came up the stairs.", false);
         }
 
         AudioSource Loop(AudioClip clip, Transform at, float volume)
