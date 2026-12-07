@@ -62,14 +62,14 @@ namespace SomethingIsCalling.EditorTools
             });
             var sunMat = SetupUtil.MakeMaterial("M_SunDisc", "SomethingIsCalling/SkyDisc", m =>
             {
-                m.SetFloat("_Radius", 0.2f);
+                m.SetFloat("_Radius", 0.25f);
                 m.SetFloat("_Glow", 0.7f);
                 m.SetFloat("_GlowFalloff", 2.6f);
                 m.SetFloat("_Mottle", 0f);
             });
             sky.moonDisc = Disc(root.transform, "MoonDisc", moonMat, 24f);
             sky.dawnDome = DawnDome(root.transform, SetupUtil.MakeMaterial("M_DawnSky", "SomethingIsCalling/SkyDawn", null));
-            sky.sunDisc = Disc(root.transform, "SunDisc", sunMat, 48f);
+            sky.sunDisc = Disc(root.transform, "SunDisc", sunMat, 56f);
 
             // clouds over the moon, the moon going wrong, and the meteors (one of them the Echo's)
             var clouds = root.AddComponent<MoonClouds>();
