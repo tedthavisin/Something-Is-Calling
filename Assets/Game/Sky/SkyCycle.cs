@@ -70,6 +70,10 @@ namespace SomethingIsCalling
         [Tooltip("Skybox exposure at full daylight.")]
         public float skyExposureDawn = 1.25f;
         public Color skyTintDawn = new Color(0.58f, 0.52f, 0.5f, 0.5f);
+        [Tooltip("The night sky panorama has a moon painted in, where the Moonlight starts. Once this moon moves there " +
+                 "would be two, so the painted one is covered over with the sky beside it, out to this many degrees " +
+                 "(skybox shader NightSkyClouds, _HideMoonSize). 0 leaves it.")]
+        [Range(0f, 20f)] public float hidePaintedMoon = 6f;
         [Tooltip("Turns the skybox so the stars drift, in degrees an hour. 0 to keep it still.")]
         public float starDriftPerHour = 6f;
         [Tooltip("Optional: a sphere around the player (Shaders/SkyDawn) that brightens the sky itself at dawn. " +
@@ -118,6 +122,7 @@ namespace SomethingIsCalling
         Color _moonColor, _ambientSky, _ambientEquator, _ambientGround, _fogColor, _skyTint;
         Light _sceneSun;
         Material _sceneSkybox, _sky;
+        Quaternion _moonRotation;
         Vector3 _moonDiscScale;
         bool _moonDiscScaleSet;
         float _afterDawn;
@@ -126,6 +131,8 @@ namespace SomethingIsCalling
         static readonly int ExposureId = Shader.PropertyToID("_Exposure");
         static readonly int TintId = Shader.PropertyToID("_Tint");
         static readonly int RotationId = Shader.PropertyToID("_Rotation");
+        static readonly int HideMoonDirId = Shader.PropertyToID("_HideMoonDir");
+        static readonly int HideMoonSizeId = Shader.PropertyToID("_HideMoonSize");
         static readonly int ColorId = Shader.PropertyToID("_Color");
         static readonly int ZenithId = Shader.PropertyToID("_ZenithColor");
         static readonly int HorizonId = Shader.PropertyToID("_HorizonColor");
@@ -149,6 +156,7 @@ namespace SomethingIsCalling
 
             _moonIntensity = moon.intensity;
             _moonColor = moon.color;
+            _moonRotation = moon.transform.rotation;
             _moonYaw = moon.transform.eulerAngles.y;
             _sceneSun = RenderSettings.sun;
             _ambientSky = RenderSettings.ambientSkyColor;
@@ -164,6 +172,12 @@ namespace SomethingIsCalling
                 _skyExposure = _sky.HasProperty(ExposureId) ? _sky.GetFloat(ExposureId) : 1f;
                 _skyTint = _sky.HasProperty(TintId) ? _sky.GetColor(TintId) : Color.gray;
                 _skyRotation = _sky.HasProperty(RotationId) ? _sky.GetFloat(RotationId) : 0f;
+                // the painted moon sits where the scene's Moonlight starts
+                if (_sky.HasProperty(HideMoonSizeId))
+                {
+                    _sky.SetVector(HideMoonDirId, -moon.transform.forward);
+                    _sky.SetFloat(HideMoonSizeId, hidePaintedMoon);
+                }
                 RenderSettings.skybox = _sky;
             }
             _captured = true;
@@ -178,6 +192,7 @@ namespace SomethingIsCalling
             {
                 moon.intensity = _moonIntensity;
                 moon.color = _moonColor;
+                moon.transform.rotation = _moonRotation;
                 moon.enabled = true;
             }
             if (sun != null) sun.enabled = false;
