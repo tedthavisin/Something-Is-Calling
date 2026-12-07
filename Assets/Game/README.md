@@ -305,8 +305,10 @@ fakes are cut from it), rerun the script, then import again. It needs numpy, sci
 
 `ForestEvents` holds three things that make the night outside feel alive (and give the Echo more places to hide).
 
-**Snow** (`Forest/Snowfall`). Drives the scene's existing snowfall (`SnowFollow` on "Snow") through the night: light at
-midnight, heaviest around 3 AM (twice the builder's snowfall), clearing by 5:30 (`intensityByHour`).
+**Snow** (`Forest/Snowfall`). Drives the scene's existing snowfall (`SnowFollow` on "Snow") through the night: a few
+flakes at midnight (a quarter of the builder's snowfall), a real storm around 3 AM (1.6 times it, about six times the
+midnight snow), clearing by 5:30 (`intensityByHour`). The snow's flake limit is raised for the storm (up to `maxFlakes`,
+7000) and put back after. To see it, tick **Override Time** on Snowfall and drag **Preview Hour**.
 
 **Frost** (`Windows/CabFrost`). When the cab goes cold, frost feathers in from the corners of the glass. It's the
 stove's early warning: it starts as the cab cools, before the condensation (`CabFog`) costs anything, and is worst in the
