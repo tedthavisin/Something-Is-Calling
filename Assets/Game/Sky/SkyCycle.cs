@@ -53,22 +53,26 @@ namespace SomethingIsCalling
         [Tooltip("Extra turn of the sun's direction, in degrees, relative to opposite the moon.")]
         public float sunYawOffset = 0f;
         [Tooltip("Sun colour from just under the horizon (left) to well up (right).")]
-        public Gradient sunColor = Grad((0f, new Color(0.85f, 0.32f, 0.18f)), (0.45f, new Color(1f, 0.62f, 0.38f)), (1f, new Color(1f, 0.9f, 0.78f)));
-        [Min(0f)] public float sunMaxIntensity = 1.2f;
+        public Gradient sunColor = Grad((0f, new Color(0.85f, 0.32f, 0.18f)), (0.45f, new Color(1f, 0.6f, 0.36f)), (1f, new Color(1f, 0.84f, 0.68f)));
+        [Min(0f)] public float sunMaxIntensity = 0.9f;
         [Tooltip("Optional: a far-away quad showing the sun (SkyDisc shader).")]
         public Transform sunDisc;
         [Tooltip("How far out the discs sit. Keep it inside the camera's far clip plane (260 m in the tower scene).")]
         [Min(1f)] public float discDistance = 240f;
-        [Tooltip("Disc brightness relative to its light's colour and intensity.")]
-        [Min(0f)] public float discBrightness = 1.6f;
+        [Tooltip("Moon disc brightness relative to its light's colour (it needs to read against the night grade).")]
+        [Min(0f)] public float moonDiscBrightness = 3.5f;
+        [Tooltip("Sun disc brightness relative to its light's colour and intensity.")]
+        [Min(0f)] public float sunDiscBrightness = 1.3f;
 
         [Header("Dawn colours (lerped from the scene's night look as the sky lightens)")]
-        public Gradient ambientSkyDawn = Grad((0f, new Color(0.22f, 0.26f, 0.38f)), (0.5f, new Color(0.46f, 0.43f, 0.52f)), (1f, new Color(0.62f, 0.64f, 0.7f)));
-        public Gradient ambientEquatorDawn = Grad((0f, new Color(0.16f, 0.17f, 0.25f)), (0.5f, new Color(0.52f, 0.38f, 0.36f)), (1f, new Color(0.62f, 0.52f, 0.46f)));
-        public Color ambientGroundDawn = new Color(0.2f, 0.19f, 0.2f);
-        public Gradient fogDawn = Grad((0f, new Color(0.11f, 0.12f, 0.2f)), (0.5f, new Color(0.5f, 0.38f, 0.42f)), (1f, new Color(0.74f, 0.68f, 0.64f)));
+        public Gradient ambientSkyDawn = Grad((0f, new Color(0.2f, 0.23f, 0.34f)), (0.5f, new Color(0.34f, 0.32f, 0.42f)), (1f, new Color(0.45f, 0.48f, 0.56f)));
+        public Gradient ambientEquatorDawn = Grad((0f, new Color(0.15f, 0.16f, 0.23f)), (0.5f, new Color(0.38f, 0.28f, 0.28f)), (1f, new Color(0.46f, 0.4f, 0.38f)));
+        public Color ambientGroundDawn = new Color(0.16f, 0.15f, 0.16f);
+        [Tooltip("Fog colour as the sky lightens. Keep it well short of white: the fog is thick, so a pale colour washes " +
+                 "the whole view out.")]
+        public Gradient fogDawn = Grad((0f, new Color(0.11f, 0.12f, 0.2f)), (0.5f, new Color(0.34f, 0.26f, 0.31f)), (1f, new Color(0.42f, 0.42f, 0.49f)));
         [Tooltip("Skybox exposure at full daylight.")]
-        public float skyExposureDawn = 1.25f;
+        public float skyExposureDawn = 1.05f;
         public Color skyTintDawn = new Color(0.58f, 0.52f, 0.5f, 0.5f);
         [Tooltip("The night sky panorama has a moon painted in, where the Moonlight starts. Once this moon moves there " +
                  "would be two, so the painted one is covered over with the sky beside it, out to this many degrees " +
@@ -83,7 +87,7 @@ namespace SomethingIsCalling
         [Min(1f)] public float dawnDomeRadius = 230f;
         public Color dawnZenith = new Color(0.2f, 0.3f, 0.48f);
         [Tooltip("How bright the dawn dome gets at full daylight.")]
-        [Range(0f, 2f)] public float dawnDomeStrength = 1f;
+        [Range(0f, 2f)] public float dawnDomeStrength = 0.7f;
         [Tooltip("Sun elevation (degrees) where the sky starts lightening and where it's fully light.")]
         public Vector2 daylightRange = new Vector2(-12f, 8f);
 
@@ -92,6 +96,10 @@ namespace SomethingIsCalling
         [Min(0f)] public float afterDawnHours = 0.75f;
         [Tooltip("Speed of the sky after dawn, relative to the night's pace.")]
         [Min(0f)] public float afterDawnSpeed = 1f;
+
+        [Tooltip("Seconds for the sky to glide to a new time when the time jumps (a skip, the preview slider), so the " +
+                 "moon and sun never snap. Normal running is already smooth. 0 to follow exactly.")]
+        [Min(0f)] public float timeEase = 1.5f;
 
         [Header("Testing")]
         [Tooltip("Ignore the clock and show the sky at Preview Hour (play mode).")]
@@ -125,7 +133,8 @@ namespace SomethingIsCalling
         Quaternion _moonRotation;
         Vector3 _moonDiscScale;
         bool _moonDiscScaleSet;
-        float _afterDawn;
+        float _afterDawn, _shownTime, _timeVelocity;
+        bool _timeShown;
         bool _captured;
 
         static readonly int ExposureId = Shader.PropertyToID("_Exposure");
@@ -226,7 +235,16 @@ namespace SomethingIsCalling
 
         void Apply()
         {
-            TimeOfDay = CurrentTime();
+            float target = CurrentTime();
+            // glide to a jumped-to time; snap if it's a different night altogether
+            if (!_timeShown || timeEase <= 0f || Mathf.Abs(target - _shownTime) > 3f)
+            {
+                _shownTime = target;
+                _timeVelocity = 0f;
+                _timeShown = true;
+            }
+            else _shownTime = Mathf.SmoothDamp(_shownTime, target, ref _timeVelocity, timeEase);
+            TimeOfDay = _shownTime;
             float t = TimeOfDay;
             float travel = (t - StartHour) * degreesPerHour;
 
@@ -282,8 +300,8 @@ namespace SomethingIsCalling
                 moonDisc.localScale = new Vector3(_moonDiscScale.x, _moonDiscScale.y * Mathf.Clamp01(moonOpen), _moonDiscScale.z);
             }
             PlaceDome();
-            PlaceDisc(moonDisc, moon.transform, moonElev, moon.color * moonGlow);
-            PlaceDisc(sunDisc, sun.transform, sunElev, sun.color * (sunI / Mathf.Max(0.01f, sunMaxIntensity)));
+            PlaceDisc(moonDisc, moon.transform, moonElev, moon.color * (moonGlow * moonDiscBrightness));
+            PlaceDisc(sunDisc, sun.transform, sunElev, sun.color * (sunI / Mathf.Max(0.01f, sunMaxIntensity) * sunDiscBrightness));
         }
 
         void PlaceDome()
@@ -318,7 +336,7 @@ namespace SomethingIsCalling
             {
                 if (_discBlock == null) _discBlock = new MaterialPropertyBlock();
                 r.GetPropertyBlock(_discBlock);
-                _discBlock.SetColor(ColorId, tint * discBrightness);
+                _discBlock.SetColor(ColorId, tint);
                 r.SetPropertyBlock(_discBlock);
             }
             var cam = Camera.main;
