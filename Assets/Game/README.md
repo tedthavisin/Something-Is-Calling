@@ -22,9 +22,14 @@ starts over the radio or a thought.
 | Call | Player does | Result (insanity) |
 |---|---|---|
 | Real, expects an answer | Answers | Succeeded (-3) |
-| Real, expects an answer | Stays silent, or the radio is dead | Missed (+8), then Ruth's missed-call line (M01, then M02) |
+| Real, expects an answer | Stays silent, or the radio is dead | Missed (+8, growing with every miss, below), then Ruth's missed-call line (M01, then M02) |
 | Fake or hallucination | Answers | Failed (+12), and the Echo plays the reply back, cut up |
 | Fake or hallucination | Lets it play out | Succeeded (-2) |
+
+**Misses get worse.** Every miss (a call left unanswered, a report late or never made) costs 1.6 times the one before
+(`NightDirector.missGrowth`): an 8-point miss costs 8, then 13, 20, 33, 52, so four or five misses end the night. A
+wrong report is a smaller mistake: +4, then 1.3 times more each time (`wrongGrowth`), and never more than 60% of what
+the next miss would cost (`wrongAtMostOfMiss`). `NightDirector.Strikes` and `WrongReports` count them.
 
 The briefing doesn't count: the clock only starts once the player has answered each of Ruth's three calls (she
 asks again if they don't). A call cut off by a power failure is tried again once the generator is running.
@@ -149,16 +154,16 @@ windows are badly fogged. The cab windows don't open (only the door does), and t
 
 | Value | Default | Where |
 |---|---|---|
-| Full stove burns for | 480 s (8 min) | `WoodStove.burnSeconds` |
-| One log adds | 0.25 (2 min) | `WoodStove.fuelPerLog` |
-| Fuel at the start of the night | 0.5 | `WoodStove.fuel` |
+| Full stove burns for | 400 s (6 min 40 s) | `WoodStove.burnSeconds` |
+| One log adds | 0.25 (100 s) | `WoodStove.fuelPerLog` |
+| Fuel at the start of the night | 0.45 (3 min) | `WoodStove.fuel` |
 | Windows start fogging below fire level | 0.25 | `CabFog.fogBelowFire` |
 | Fog rises / clears | 1/240 per s (4 min to opaque) / 1/60 per s | `CabFog.risePerSecond` / `clearPerSecond` |
 | Insanity from fog | from opacity 0.5, up to 0.5 per s at full fog | `CabFog.insanityFrom` / `insanityPerSecond` |
 | Sightings through cab glass stop counting | opacity 0.85 | `CabFog.blockViewFrom` |
-| Insanity when the fire goes out | +10 (a failed `Stove` result) | `WoodStove.onFireOut` |
+| Insanity when the fire goes out | +10, then 1.35 times more each time it goes out again (a failed `Stove` result) | `WoodStove.onFireOut` / `repeatGrowth` |
 
-So a stove left alone from full goes out after 8 minutes. The windows start fogging 2 minutes before that, are half
+So a stove left alone from full goes out after 6 min 40 s. The windows start fogging 2 minutes before that, are half
 fogged as it dies, and are opaque about 2 minutes later. Relighting clears them within a minute.
 
 ### Stove controls
@@ -182,16 +187,18 @@ until it catches. Only the stove glow, the moon and the flashlight (**F**) are l
 
 | Value | Default | Where |
 |---|---|---|
-| Clear to frozen solid while running | 300 s (5 min) | `Generator.freezeSeconds` |
-| Sputters (lights flicker, engine misses) | from 0.75 ice (about 3¾ min) | `Generator.sputterFrom` |
-| Ice layers | 8; a new layer shows every 37.5 s of running | `GeneratorIce` |
+| Clear to frozen solid while running | 250 s (4 min 10 s) | `Generator.freezeSeconds` |
+| Sputters (lights flicker, engine misses) | from 0.75 ice (about 3 min) | `Generator.sputterFrom` |
+| Ice layers | 8; a new layer shows every 31 s of running | `GeneratorIce` |
 | One mallet hit | knocks off the outermost visible layer (0.125) | `IceMallet.iceLayersPerHit` |
 | Restart possible | at 0.25 ice or less (two layers); above that it coughs | `Generator.restartBelowIce` |
 | Pulls to start | 1 to 3 (random), one more if dead over 60 s | `minPulls` / `maxPulls` / `coldAfterSeconds` |
-| Stalling | +10 (a failed `Generator` result) | `Generator.onStall` |
+| Stalling | +10, then 1.35 times more each time it stalls again (a failed `Generator` result) | `Generator.onStall` / `repeatGrowth` |
+| Keeping clear of the stove | due at least 45 s after the fire needs wood: while they'd come due closer, the ice grows at 35% | `Generator.gapFromStove` / `holdBackRate` |
 | Blackout | +0.3 a second after 5 s of darkness | `Blackout.insanityPerSecond` / `graceSeconds` |
 
-So the generator needs a visit every 3 to 4 minutes. From frozen solid it takes six blows and a pull or three.
+So the generator needs a visit about every 3 minutes, and never in the same moment as the stove: it holds back until it's
+due well after the fire (not once it's sputtering, or while the fire is out). From frozen solid it takes six blows and a pull or three.
 
 ### Generator controls
 
@@ -282,6 +289,13 @@ spatializer), so it's heard below and behind, not only left or right.
 - **Inside, door shut:** it creeps round the catwalk staring in for 20–35 s, then climbs back down.
 - **Inside, door open:** it comes in (THE DOOR WAS OPEN).
 - **The flashlight** on it drives it back down a leg, away from the player.
+
+**At high insanity it comes anyway.** Once insanity reaches 75 (`Echo.siegeAt`), at any hour after the briefing, it
+climbs to the catwalk even with the player shut in the cab, creeps round staring in through the glass for 25 s (12 s at
+a full bar; `EchoCatwalk.siegeStareSeconds`), then throws the cab door open and comes in for them (THE DOOR WAS OPEN).
+Holding the door shut doesn't help. The flashlight still drives it down a leg; calming down below 62
+(`Echo.siegeCalmBelow`) before it's done staring calls it off and it leaves. It won't start another for 35 s after a
+catwalk visit (`Echo.siegeCooldown`).
 
 ### Insanity makes it worse
 

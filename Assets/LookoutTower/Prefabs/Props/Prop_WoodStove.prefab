@@ -72,8 +72,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c92431e5bcd19b49a4b132e8b255cf9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.WoodStove
-  fuel: 0.5
-  burnSeconds: 480
+  fuel: 0.45
+  burnSeconds: 400
   fuelPerLog: 0.25
   door: {fileID: 8044181093137166426}
   glowRenderers:

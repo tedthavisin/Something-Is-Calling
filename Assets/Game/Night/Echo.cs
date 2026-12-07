@@ -15,6 +15,9 @@ namespace SomethingIsCalling
     /// <item><b>Climbing</b> the stairs (<see cref="EchoStairs"/>): from 2 AM now and then, sooner after a lure.</item>
     /// <item><b>Catwalk</b>: from 2 AM, if the player stays out on the catwalk too long, it climbs a leg and comes for
     ///   them (<see cref="EchoCatwalk"/>).</item>
+    /// <item><b>Siege</b>: any time in the night once insanity reaches <see cref="siegeAt"/>, it climbs to the catwalk
+    ///   even with the player shut in, stares in through the glass, then breaks in. Calming down below
+    ///   <see cref="siegeCalmBelow"/> before it does calls it off; the flashlight drives it down as usual.</item>
     /// <item><b>Inside</b>: the trapdoor was open (<see cref="Caught"/>). <b>Gone</b>: dawn, or another ending.</item>
     /// </list>
     /// Priority: an ending, then a stairs or catwalk visit (either cuts a pose or the photo spot short), then a pose, then
@@ -67,6 +70,14 @@ namespace SomethingIsCalling
         [Tooltip("How much the insanity bar drives its aggression: at 1, a full bar makes it fully aggressive.")]
         [Range(0f, 1f)] public float insanityInfluence = 1f;
 
+        [Header("Siege (high insanity)")]
+        [Tooltip("Insanity (0-100) at which it comes up onto the catwalk for the player wherever they are.")]
+        [Range(0f, 100f)] public float siegeAt = 75f;
+        [Tooltip("Insanity below which a siege still staring in is called off (it leaves instead of breaking in).")]
+        [Range(0f, 100f)] public float siegeCalmBelow = 62f;
+        [Tooltip("Real seconds after a catwalk visit before a siege can start.")]
+        public float siegeCooldown = 35f;
+
         [Header("Getting in")]
         [Tooltip("Seconds it stands in the cab, watching the player, before it lunges.")]
         public float stareSeconds = 2.5f;
@@ -114,7 +125,7 @@ namespace SomethingIsCalling
         Renderer[] _renderers;
         readonly Dictionary<Renderer, Material[]> _ownMaterials = new Dictionary<Renderer, Material[]>();
         float _lastSeen = -999f, _seenSince, _flashlightAt = -999f, _watched, _nextVisit = -1f, _lureUntil, _idleTurn;
-        float _outsideFor, _catwalkAgain;
+        float _outsideFor, _catwalkAgain, _siegeAgain;
         bool _signPose, _photoDone, _caughtSent, _ended;
         Lure _lure;
 
@@ -213,6 +224,13 @@ namespace SomethingIsCalling
             }
             else if (Now != State.Catwalk) _outsideFor = 0f;
 
+            // the siege: too far gone, and it comes up for the player even inside
+            float insanity = InsanityMeter.Instance != null ? InsanityMeter.Instance.Value : 0f;
+            if (catwalk != null && SiegeAllowed && insanity >= siegeAt && Time.time >= _siegeAgain &&
+                (Now == State.Prowling || Now == State.Posing && !_signPose))
+                ClimbToCatwalk(true);
+            if (Now == State.Catwalk && catwalk.Siege && insanity < siegeCalmBelow) catwalk.CallOff();
+
             // the stairs, by the clock or a lure
             if (Now != State.Climbing && Now != State.Catwalk && stairs != null)
             {
@@ -269,6 +287,8 @@ namespace SomethingIsCalling
                 _watched = 0f;
             }
         }
+
+        bool SiegeAllowed => director == null || director.BriefingDone && !director.DawnDone;
 
         bool NightAllows => director == null || director.BriefingDone && !director.DawnDone && director.Minute >= fromMinute;
 
@@ -327,7 +347,10 @@ namespace SomethingIsCalling
         // ------------------------------------------------------------------ the catwalk
 
         /// <summary>Up a leg onto the catwalk, now (the player stayed out too long, or a test).</summary>
-        public void ClimbToCatwalk()
+        public void ClimbToCatwalk() => ClimbToCatwalk(false);
+
+        /// <summary>Up a leg onto the catwalk, now; with <paramref name="siege"/>, it comes in after the player.</summary>
+        public void ClimbToCatwalk(bool siege)
         {
             if (catwalk == null || Now == State.Inside || Now == State.Gone || Now == State.Climbing || Now == State.Catwalk) return;
             bool wasSign = Now == State.Posing && _signPose;
@@ -338,7 +361,7 @@ namespace SomethingIsCalling
             Exposure = 0f;
             _flashlightAt = -999f;
             if (wasSign && sightings != null) sightings.Clear();
-            if (!catwalk.Begin())
+            if (!(siege ? catwalk.BeginSiege() : catwalk.Begin()))
             {
                 SetState(State.Prowling);
                 if (prowl != null) prowl.StartWander(true);
@@ -352,6 +375,7 @@ namespace SomethingIsCalling
             if (Now != State.Catwalk) return;
             _outsideFor = 0f;
             _catwalkAgain = Time.time + catwalk.cooldown;
+            _siegeAgain = Time.time + siegeCooldown;
             SetState(State.Prowling);
             if (prowl != null) prowl.StartWander(true); else Show(false);
             if (_nextVisit < Time.time + 10f) _nextVisit = Time.time + 10f;   // not straight up the stairs as well

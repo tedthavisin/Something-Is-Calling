@@ -15,7 +15,7 @@ namespace SomethingIsCalling
         [Header("Ice (0 = clear, 1 = frozen solid)")]
         [Range(0f, 1f)] public float ice;
         [Tooltip("Seconds from clear to frozen solid while running.")]
-        [Min(1f)] public float freezeSeconds = 300f;
+        [Min(1f)] public float freezeSeconds = 250f;
         [Tooltip("From this much ice the engine misses and the lights flicker.")]
         [Range(0f, 1f)] public float sputterFrom = 0.75f;
         [Tooltip("The engine won't catch with more ice than this on it.")]
@@ -30,6 +30,22 @@ namespace SomethingIsCalling
         [Header("Letting it freeze")]
         [Tooltip("Insanity change reported (as a failed task) each time it stalls.")]
         public float onStall = 10f;
+        [Tooltip("Each stall after the first costs this many times the one before.")]
+        [Min(1f)] public float repeatGrowth = 1.35f;
+
+        [Header("Keeping clear of the stove")]
+        [Tooltip("The stove whose fire it keeps its distance from. Empty = found in the scene.")]
+        public WoodStove stove;
+        [Tooltip("The generator freezes up at least this many real seconds after the stove needs wood, so the two " +
+                 "never need the player at once: while they'd come due closer together, the ice grows slower.")]
+        [Min(0f)] public float gapFromStove = 45f;
+        [Tooltip("How fast the ice grows while it's holding back for the stove (1 = normal).")]
+        [Range(0.05f, 1f)] public float holdBackRate = 0.35f;
+
+        /// <summary>Times it has stalled tonight.</summary>
+        public int Stalls { get; private set; }
+        /// <summary>Real seconds until it stalls, at the normal rate (infinite while it's stopped).</summary>
+        public float SecondsLeft => Running ? (1f - ice) * freezeSeconds : float.PositiveInfinity;
 
         [Header("Parts")]
         public GeneratorIce iceShell;
@@ -146,17 +162,34 @@ namespace SomethingIsCalling
             _pullsNeeded = Random.Range(minPulls, maxPulls + 1);
             if (engine != null) engine.Cough(4);
             Apply();
-            TaskEvents.Report(new TaskResult(TaskId, TaskOutcome.Failed, "let the generator freeze", onStall));
+            float cost = onStall * Mathf.Pow(repeatGrowth, Stalls);
+            Stalls++;
+            TaskEvents.Report(new TaskResult(TaskId, TaskOutcome.Failed,
+                Stalls > 1 ? $"let the generator freeze ({Stalls} times)" : "let the generator freeze", cost));
         }
 
         void Update()
         {
             if (Running && !NightClock.Holding)     // no ice during the briefing
             {
-                ice = Mathf.Min(1f, ice + Time.deltaTime / freezeSeconds);
+                ice = Mathf.Min(1f, ice + Time.deltaTime / freezeSeconds * Pace());
                 if (ice >= 1f) Stall();
             }
             Apply();
+        }
+
+        /// <summary>
+        /// 1, or <see cref="holdBackRate"/> while it would come due within <see cref="gapFromStove"/> seconds of the
+        /// stove (either side): the generator drifts back until it's due well after the fire needs wood. Not once it's
+        /// sputtering (the player's been warned) or while the fire is out.
+        /// </summary>
+        float Pace()
+        {
+            if (gapFromStove <= 0f || ice >= sputterFrom) return 1f;
+            if (stove == null) stove = FindAnyObjectByType<WoodStove>();
+            if (stove == null || !stove.IsLit) return 1f;
+            float mine = (1f - ice) * freezeSeconds;
+            return Mathf.Abs(mine - stove.SecondsLeft) < gapFromStove ? holdBackRate : 1f;
         }
 
         void Apply()

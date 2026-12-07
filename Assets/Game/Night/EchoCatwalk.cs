@@ -16,6 +16,9 @@ namespace SomethingIsCalling
     /// <item>Inside with the door open: it comes in (How = Door).</item>
     /// <item>The flashlight on it (Echo counts) drives it back down the leg.</item>
     /// </list>
+    /// A <b>siege</b> (<see cref="BeginSiege"/>, when the insanity bar is high) comes up the same way whether the
+    /// player is outside or not; with the player shut in, it stares in through the glass for
+    /// <see cref="siegeStareSeconds"/>, then throws the door open and comes in. The flashlight still drives it off.
     /// </summary>
     public class EchoCatwalk : MonoBehaviour
     {
@@ -70,6 +73,12 @@ namespace SomethingIsCalling
         [Tooltip("Seconds of flashlight on it before it climbs down (no insanity / full bar).")]
         public Vector2 repelSeconds = new Vector2(1f, 3f);
 
+        [Header("Siege (high insanity)")]
+        [Tooltip("Seconds it stares in through the glass before it breaks in (at the siege threshold / a full bar).")]
+        public Vector2 siegeStareSeconds = new Vector2(25f, 12f);
+        [Tooltip("Plays at the door as it throws it open. Empty = its shriek.")]
+        public SoundCue breakInSound;
+
         [Header("Insanity")]
         [Tooltip("0 calm .. 1 frenzied. Echo sets it from the insanity bar.")]
         [Range(0f, 1f)] public float aggression;
@@ -87,6 +96,8 @@ namespace SomethingIsCalling
         public bool CanBeRepelled => State == Phase.ToLeg || State == Phase.Climbing || State == Phase.Hunting ||
                                      State == Phase.Stalking || State == Phase.Entering;
         public bool Busy => State != Phase.Away;
+        /// <summary>This visit ends with it coming in, unless it's driven off or called off (<see cref="CallOff"/>).</summary>
+        public bool Siege { get; private set; }
 
         TowerRoutes _routes;
         readonly List<int> _path = new List<int>();
@@ -127,11 +138,29 @@ namespace SomethingIsCalling
             Vector3 off = Flat(transform.position - b);
             if (off.magnitude > 40f) transform.position = Ground(b + off.normalized * 25f);
             _climbOff = Vector3.zero;
+            Siege = false;
             PlanPauses();
             State = Phase.ToLeg;
             _atNode = -1;
             Debug.Log("[Echo] Climbing to the catwalk.");
             return true;
+        }
+
+        /// <summary>A visit that ends with it coming in through the door (see <see cref="Siege"/>). False if it can't.</summary>
+        public bool BeginSiege()
+        {
+            if (!Begin()) return false;
+            Siege = true;
+            Debug.Log("[Echo] Siege: it's coming up for the player, inside or not.");
+            return true;
+        }
+
+        /// <summary>The player has calmed down: this visit goes back to an ordinary one (it stares a while and leaves).</summary>
+        public void CallOff()
+        {
+            if (!Siege || State == Phase.Entering || State == Phase.Inside) return;
+            Siege = false;
+            Debug.Log("[Echo] Siege called off.");
         }
 
         /// <summary>The light drove it off: it shrieks and climbs back down.</summary>
@@ -242,6 +271,8 @@ namespace SomethingIsCalling
 
         void Hunt()
         {
+            // breaking in: the player can't hold the door shut against it
+            if (Siege && State == Phase.Entering && cabDoor != null && !cabDoor.IsOpen) cabDoor.Open();
             var pz = PlayerZone();
             bool doorOpen = cabDoor == null || cabDoor.OpenAmount > 0.6f;
             if (pz == TowerZone.Cab && !doorOpen && State != Phase.Entering) { StartStalking(); return; }
@@ -285,7 +316,8 @@ namespace SomethingIsCalling
             _pathIdx = -1;
             _waitUntil = 0f;
             if (float.IsPositiveInfinity(_stalkUntil))
-                _stalkUntil = Time.time + Mathf.Lerp(stalkSeconds.x, stalkSeconds.y, aggression);
+                _stalkUntil = Time.time + (Siege ? Mathf.Lerp(siegeStareSeconds.x, siegeStareSeconds.y, aggression)
+                                                 : Mathf.Lerp(stalkSeconds.x, stalkSeconds.y, aggression));
         }
 
         void Stalk()
@@ -295,7 +327,7 @@ namespace SomethingIsCalling
             if (pz != TowerZone.Cab) { StartLeaving(); return; }
             if (Following) { if (Step()) _waitUntil = Time.time + UnityEngine.Random.Range(3f, 6f); return; }
             if (Time.time < _waitUntil) { FaceTowards(PlayerFeet()); return; }
-            if (Time.time >= _stalkUntil) { StartLeaving(); return; }
+            if (Time.time >= _stalkUntil) { if (Siege) BreakIn(); else StartLeaving(); return; }
             // creep one step round towards wherever the player is inside
             int here = _atNode >= 0 && _routes.nodes[_atNode].zone == TowerZone.Catwalk ? _atNode
                 : _routes.Nearest(transform.position, n => n.zone == TowerZone.Catwalk);
@@ -315,8 +347,24 @@ namespace SomethingIsCalling
             }
         }
 
+        /// <summary>The siege's end: the door flies open and it comes in for the player.</summary>
+        void BreakIn()
+        {
+            Debug.Log("[Echo] It's done staring. It throws the door open.");
+            if (cabDoor != null) { cabDoor.Unlock(); cabDoor.Open(); }
+            Vector3 at = cabDoor != null ? cabDoor.transform.position : transform.position;
+            if (breakInSound.clip != null) Sfx.Play(breakInSound, at, 1f, 20f);
+            else if (sounds != null) sounds.Shriek(transform.position + transform.up * 2f * Scale);
+            State = Phase.Entering;
+            _pathIdx = -1;
+            _goal = -1;
+            _repathAt = 0f;
+            _stalkUntil = float.PositiveInfinity;
+        }
+
         void StartLeaving()
         {
+            Siege = false;
             State = Phase.Leaving;
             int start = StartNode();
             int leg = LegAwayFromPlayer();

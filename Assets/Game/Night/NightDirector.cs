@@ -43,6 +43,13 @@ namespace SomethingIsCalling
         public float reportRight = -5f;
         public float reportWrong = 4f;
         public float reportLate = 6f;
+        [Tooltip("Each miss (a call left unanswered, a report never made) costs this many times the one before: with " +
+                 "the default 1.6, an 8-point miss is 8, then 13, 20, 33, 52, so four or five misses end the night.")]
+        [Min(1f)] public float missGrowth = 1.6f;
+        [Tooltip("Each wrong report costs this many times the one before (smaller steps than a miss).")]
+        [Min(1f)] public float wrongGrowth = 1.3f;
+        [Tooltip("A wrong report never costs more than this share of what the next miss would.")]
+        [Range(0f, 1f)] public float wrongAtMostOfMiss = 0.6f;
 
         [Header("Testing")]
         [Tooltip("N skips to the next call.")]
@@ -53,6 +60,10 @@ namespace SomethingIsCalling
         /// <summary>Ruth's call at dawn has played.</summary>
         public bool DawnDone { get; private set; }
         public int Missed { get; private set; }
+        /// <summary>Misses so far that count towards the next miss's cost: calls unanswered, reports late or never made.</summary>
+        public int Strikes { get; private set; }
+        /// <summary>Wrong reports so far.</summary>
+        public int WrongReports { get; private set; }
         public int RealAnswered { get; private set; }
         public int FakesAnswered { get; private set; }
         public int FakesResisted { get; private set; }
@@ -138,7 +149,7 @@ namespace SomethingIsCalling
                 && (radio == null || radio.State != RadioState.Replying))
             {
                 _chased = true;
-                Report(PendingReport.line.id, TaskOutcome.Missed, "no report by the half hour", reportLate);
+                Report(PendingReport.line.id, TaskOutcome.Missed, "no report by the half hour", MissCost(reportLate));
                 var chase = script.reportChase;
                 if (chase != null) Send(chase, null, true, 0f, (t, r, h) => Memory.Heard(chase.id));
             }
@@ -229,7 +240,7 @@ namespace SomethingIsCalling
             {
                 // a new report: the last one is over, reported or not
                 if (PendingReport != null && !_chased)
-                    Report(PendingReport.line.id, TaskOutcome.Missed, "never reported", reportLate);
+                    Report(PendingReport.line.id, TaskOutcome.Missed, "never reported", MissCost(reportLate));
                 CloseReport();
                 if (sweep != null) sweep.Post(beat.look, !beat.nothingThere);
                 // a real report: whatever the Echo put out is gone
@@ -260,7 +271,7 @@ namespace SomethingIsCalling
                 else
                 {
                     Missed++;
-                    Report(line.id, TaskOutcome.Missed, how == TransmissionEnd.Lost ? "the radio was dead" : "no answer", missReal);
+                    Report(line.id, TaskOutcome.Missed, how == TransmissionEnd.Lost ? "the radio was dead" : "no answer", MissCost(missReal));
                     var missedLine = script.missed.Count == 0 ? null : script.missed[Mathf.Min(Missed - 1, script.missed.Count - 1)];
                     Send(missedLine, null, true, 0f, (t, r, h) => Memory.Heard(missedLine.id));
                 }
@@ -276,6 +287,27 @@ namespace SomethingIsCalling
         }
 
         readonly HashSet<NightScript.Beat> _retried = new HashSet<NightScript.Beat>();
+
+        // ------------------------------------------------------------------ what a mistake costs
+        /// <summary>What the next miss costs: <paramref name="baseCost"/> grown by <see cref="missGrowth"/> per earlier
+        /// miss. Counts this one.</summary>
+        float MissCost(float baseCost)
+        {
+            float cost = baseCost * Mathf.Pow(missGrowth, Strikes);
+            Strikes++;
+            if (Strikes > 1) Debug.Log($"[Night] Miss {Strikes}: costs {cost:0.#} (x{missGrowth} each time).");
+            return cost;
+        }
+
+        /// <summary>What the next wrong report costs: smaller steps than a miss, and never more than
+        /// <see cref="wrongAtMostOfMiss"/> of what the next miss would cost. Counts this one.</summary>
+        float WrongCost()
+        {
+            float cost = reportWrong * Mathf.Pow(wrongGrowth, WrongReports);
+            cost = Mathf.Min(cost, missReal * Mathf.Pow(missGrowth, Strikes) * wrongAtMostOfMiss);
+            WrongReports++;
+            return cost;
+        }
 
         // ------------------------------------------------------------------ reports
         bool _chased;
@@ -304,7 +336,7 @@ namespace SomethingIsCalling
             string key = beat.line.id + NightScript.AfterReport;
             if (reply.id != beat.answer)
             {
-                Report(beat.line.id, TaskOutcome.Failed, $"reported {reply.id}, not {beat.answer}", reportWrong);
+                Report(beat.line.id, TaskOutcome.Failed, $"reported {reply.id}, not {beat.answer}", WrongCost());
                 var wrong = script.reportWrong;
                 // "take another look": the report lines come back once she's said it
                 if (wrong != null) Send(wrong, null, true, 0f, (t, r, h) => { Memory.Heard(wrong.id); if (PendingReport == beat) OpenReport(beat); });
