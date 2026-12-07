@@ -10,8 +10,7 @@ namespace SomethingIsCalling.EditorTools
     /// <summary>
     /// Adds the forest's night events to the tower scene: a "ForestEvents" object with the <see cref="Snowfall"/>
     /// (which drives the scene's existing snow),
-    /// the <see cref="DistantLights"/> and the <see cref="CabFrost"/> (frost on the cab glass, drawn by the window fog
-    /// overlays the stove setup made). Safe to run again: "ForestEvents" is rebuilt. Run after Set Up Stove Task.
+    /// and the <see cref="DistantLights"/>. Safe to run again: "ForestEvents" is rebuilt.
     /// </summary>
     public static class ForestEventsSetup
     {
@@ -26,8 +25,6 @@ namespace SomethingIsCalling.EditorTools
 
             var clock = FindIn<NightClock>(scene);
             if (clock == null) throw new System.InvalidOperationException("The scene has no NightClock.");
-            var stove = FindIn<WoodStove>(scene);
-            if (stove == null) Debug.LogWarning("[Forest] No WoodStove: run Set Up Stove Task first, or the frost won't come.");
 
             foreach (var old in scene.GetRootGameObjects().Where(g => g.name == RootName)) Object.DestroyImmediate(old);
             var root = new GameObject(RootName);
@@ -44,9 +41,6 @@ namespace SomethingIsCalling.EditorTools
             lights.insanity = FindIn<InsanityMeter>(scene);
             lights.glowMaterial = SetupUtil.MakeMaterial("M_DistantGlow", "SomethingIsCalling/DistantGlow", null);
 
-            var frost = root.AddComponent<CabFrost>();
-            frost.stove = stove;
-            frost.clock = clock;
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);

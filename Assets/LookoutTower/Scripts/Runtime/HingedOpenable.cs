@@ -9,7 +9,7 @@ namespace LookoutTower
     /// Lock it from puzzle scripts with Lock()/Unlock() and listen to the UnityEvents.
     /// </summary>
     [DisallowMultipleComponent]
-    public class HingedOpenable : MonoBehaviour, IInteractable
+    public class HingedOpenable : MonoBehaviour, IInteractable, IAimTarget
     {
         [Tooltip("Hinge axis in this object's local space. The pivot is already on the hinge.")]
         public Vector3 localAxis = Vector3.up;
@@ -34,6 +34,10 @@ namespace LookoutTower
                  "head up through the hatch) stops the swing; someone standing beside it doesn't. For trapdoors, where " +
                  "the player closing the hatch from above is usually standing right at its edge.")]
         public bool onlyCharactersInOpening;
+
+        [Tooltip("While open, aiming at the empty opening closes it too (for a door whose open leaf is hard to see from " +
+                 "one side). Makes a trigger the size of the closed leaf.")]
+        public bool closeFromOpening;
 
         [Tooltip("Optional: plays when it starts opening/closing or when someone tries it while locked.")]
         public AudioSource audioSource;
@@ -69,13 +73,35 @@ namespace LookoutTower
 
         void Awake() => Init();
 
+        AimGlow _glow;
+
+        /// <summary>VR: a controller points at it (it brightens).</summary>
+        public void SetAimed(bool aimed) => (_glow ??= AimGlow.On(this)).Set(aimed);
+        public bool ShowsPrompt => true;
+
         void Init()
         {
             if (_init) return;
             _init = true;
             _closedRotation = transform.localRotation;
             _current = _target = startOpen ? 1f : 0f;
+            if (closeFromOpening && Application.isPlaying) MakeOpening();
             Apply();
+        }
+
+        void MakeOpening()
+        {
+            if (_leaf == null && !TryGetComponent(out _leaf)) return;
+            var go = new GameObject(name + " Opening");
+            go.transform.SetParent(transform.parent, false);
+            go.transform.localPosition = transform.localPosition;
+            go.transform.localRotation = _closedRotation;
+            go.transform.localScale = transform.localScale;
+            var box = go.AddComponent<BoxCollider>();
+            box.center = _leaf.center;
+            box.size = _leaf.size;
+            box.isTrigger = true;
+            go.AddComponent<DoorOpening>().door = this;
         }
 
         public void Interact() => Toggle();

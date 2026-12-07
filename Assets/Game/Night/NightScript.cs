@@ -65,6 +65,22 @@ namespace SomethingIsCalling
         [Tooltip("Ruth when a report hasn't come by the half hour.")]
         public RadioLine reportChase;
 
+        [Header("The player")]
+        [Tooltip("Said in the cab the first time the generator quits: the trapdoor's unlocked (PlayerThoughts).")]
+        public RadioLine blackoutThought;
+        [Tooltip("Said in the cab soon after the briefing: walk the catwalk, check every side, light anything out there.")]
+        public RadioLine patrolThought;
+        [Tooltip("Said in the cab after the first taunt in his own voice: that's my voice.")]
+        public RadioLine ownVoiceThought;
+        [Tooltip("Said in the cab the first time he hears the Echo climbing the tower.")]
+        public RadioLine climbingThought;
+
+        [Header("The Echo's taunts")]
+        [Tooltip("When he looks at the stove while it burns low (EchoTaunts).")]
+        public RadioLine stoveTaunt;
+        [Tooltip("One more each time he lets a fake play out, from the second on, each in a new voice (EchoTaunts).")]
+        public List<RadioLine> ignoredChain = new List<RadioLine>();
+
         public Beat BeatFor(string lineId) => beats.Find(b => b.line != null && b.line.id == lineId);
 
         /// <summary>Replies to offer for a fake in this voice: the ones for any fake, then the voice's own.</summary>

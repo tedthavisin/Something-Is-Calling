@@ -293,6 +293,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 36cfd82a135fc154abde84296e096f79, type: 2}
   - {fileID: 11400000, guid: 7bc1871d064d56741b691a4db58efbd3, type: 2}
   - {fileID: 11400000, guid: 8ac940f4decdef8448e56390bc23782f, type: 2}
+  - {fileID: 11400000, guid: c46f2aacc5a924397ac5bbf5b5da0543, type: 2}
+  - {fileID: 11400000, guid: bdc707435df2947d48ee9df3e9117f7f, type: 2}
+  - {fileID: 11400000, guid: a179f3349c15a472cab8fb18e89618e9, type: 2}
+  - {fileID: 11400000, guid: f07f32526ba9948be842eaf81c1a9b91, type: 2}
+  - {fileID: 11400000, guid: 0279f14b416904fbe8cf452b4feee6d0, type: 2}
   fakeReplies:
   - {fileID: 11400000, guid: 6dc0f3ebd5ee0c945b220fac3358d7b6, type: 2}
   - {fileID: 11400000, guid: e2f2111b3a216b2479930b5039bae7bc, type: 2}
@@ -319,3 +324,13 @@ MonoBehaviour:
   reportNothing: {fileID: 11400000, guid: fe5116a67ab2b4744813085dca060376, type: 2}
   reportWrong: {fileID: 11400000, guid: 4d915867c741d99418e421c3b9849e85, type: 2}
   reportChase: {fileID: 11400000, guid: b04aad7cf34a42247aeda04313686bf5, type: 2}
+  blackoutThought: {fileID: 11400000, guid: bbd604cf125864915a40b4e4ca39b256, type: 2}
+  patrolThought: {fileID: 11400000, guid: c82041f47ad63481db73b2e2fcdb72b0, type: 2}
+  ownVoiceThought: {fileID: 11400000, guid: df27d9735dced4bdcb2999bba32803e4, type: 2}
+  climbingThought: {fileID: 11400000, guid: 18e45e1e6e90f40b58487d29669816b6, type: 2}
+  stoveTaunt: {fileID: 11400000, guid: 592ac4196d8ca4c369215281082665c9, type: 2}
+  ignoredChain:
+  - {fileID: 11400000, guid: 85c5404982bc74836b87618f42d12315, type: 2}
+  - {fileID: 11400000, guid: d9b48b76bccff4801813ea7be151fd23, type: 2}
+  - {fileID: 11400000, guid: bf7612c2c9ad94869952dafd2d945387, type: 2}
+  - {fileID: 11400000, guid: 3da518075a5af4c1ba1bea4c4037f49a, type: 2}

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using LookoutTower;
 using UnityEngine;
@@ -58,9 +59,17 @@ namespace SomethingIsCalling
         [Tooltip("Seconds the player has, after a fake that wants them out or the trapdoor open, to fall for it.")]
         public float lureWindow = 20f;
 
+        [Tooltip("Plays from the stairs below when the player falls for a lure (steps out for a fake, opens the " +
+                 "trapdoor): the tell that doing what the voice asked is what brought it. Empty = a heavy, slow footstep.")]
+        public SoundCue lureTell;
+
         [Header("Aggression")]
         [Tooltip("How much the insanity bar drives its aggression: at 1, a full bar makes it fully aggressive.")]
         [Range(0f, 1f)] public float insanityInfluence = 1f;
+
+        [Header("Getting in")]
+        [Tooltip("Seconds it stands in the cab, watching the player, before it lunges.")]
+        public float stareSeconds = 2.5f;
 
         [Header("Watching it")]
         public float insanityPerSecond = 1.5f;
@@ -364,8 +373,16 @@ namespace SomethingIsCalling
         {
             if (prowl != null) prowl.Halt();
             SetState(State.Inside);
-            if (_walker != null) { _walker.Stop(); _walker.Eat(); }
+            if (_walker != null) { _walker.Stop(); StartCoroutine(StareThenEat()); }
             else OnBite();
+        }
+
+        // a moment with it before the end: it stands in the cab and looks at the player
+        IEnumerator StareThenEat()
+        {
+            if (_idle != null) { _idle.watchPlayer = true; _idle.turnSpeed = _idleTurn; }
+            yield return new WaitForSeconds(stareSeconds);
+            if (_walker != null) _walker.Eat();
         }
 
         void OnBite()
@@ -377,10 +394,16 @@ namespace SomethingIsCalling
 
         // ------------------------------------------------------------------ lures
 
-        void OnFake(RadioLine fake)
+        void OnFake(RadioLine fake) => Lured(fake.wants);
+
+        /// <summary>
+        /// It just tried to draw the player out (a fake on the radio, a cry from the trees): doing what it wants within
+        /// <see cref="lureWindow"/> brings it sooner.
+        /// </summary>
+        public void Lured(Lure wants)
         {
-            if (fake.wants == Lure.None) return;
-            _lure = fake.wants;
+            if (wants == Lure.None) return;
+            _lure = wants;
             _lureUntil = Time.time + lureWindow;
         }
 
@@ -392,7 +415,25 @@ namespace SomethingIsCalling
             if (_lure != what || Time.time > _lureUntil) return;
             _lure = Lure.None;
             Debug.Log($"[Echo] The player fell for it ({what}): it's coming.");
+            Tell();
             if (Now != State.Climbing && _nextVisit > Time.time + afterLure) _nextVisit = Time.time + afterLure;
+        }
+
+        /// <summary>A slow, heavy step on the stairs below, where its climb will start.</summary>
+        void Tell()
+        {
+            if (stairs == null || stairs.path.Length == 0) return;
+            var cue = lureTell;
+            if (!cue.IsSet)
+            {
+                cue = stairs.footstep;
+                if (!cue.IsSet) return;
+                cue.pitch = (cue.pitch > 0f ? cue.pitch : 1f) * 0.7f;
+                cue.pitchJitter = 0f;
+                cue.volume = 1f;
+            }
+            var at = stairs.path[Mathf.Clamp(stairs.path.Length - stairs.climbFrom, 0, stairs.path.Length - 1)];
+            Sfx.Play(cue, at.position, 1f, 60f);
         }
 
         // ------------------------------------------------------------------ posing

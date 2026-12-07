@@ -9,7 +9,7 @@ namespace SomethingIsCalling
     /// and soon after the player falls for a fake's lure) and when the flashlight drives it off; this is the how.
     /// <list type="bullet">
     /// <item>It runs from the forest to the foot of the stairs and gallops up all twenty flights, loud enough to hear in
-    ///   the cab (<see cref="SkinwalkerSounds"/>). Now and then it freezes on a landing, silent, then comes on.</item>
+    ///   the cab (<see cref="SkinwalkerSounds"/>). Three or four times a climb it freezes on a landing, silent, then comes on.</item>
     /// <item>At a <b>locked</b> trapdoor it knocks and goes back down.</item>
     /// <item>At an <b>unlocked</b> one it bangs and scratches, then forces it open, peers up and climbs in. Standing on
     ///   the trapdoor holds it shut until it gives up; locking the bolt again sends it away; the flashlight on it drives it
@@ -46,10 +46,13 @@ namespace SomethingIsCalling
         [Tooltip("Ground speed running to the stairs, and up them (m/s), at no insanity.")]
         public float runSpeed = 4.2f;
         public float stairSpeed = 2.6f;
-        [Tooltip("Chance it freezes, silent, on each landing.")]
-        [Range(0f, 1f)] public float pauseChance = 0.12f;
+        [Tooltip("Landings it's sure to freeze on, silent, each climb (min/max), spread up the stairs: the steps stop, " +
+                 "and the player has time to wonder where it is and to look down for it.")]
+        public Vector2Int stops = new Vector2Int(3, 4);
+        [Tooltip("Chance it freezes on any other landing as well.")]
+        [Range(0f, 1f)] public float pauseChance = 0.05f;
         [Tooltip("How long a freeze on a landing lasts (seconds, min/max).")]
-        public Vector2 landingPause = new Vector2(1.5f, 4f);
+        public Vector2 landingPause = new Vector2(2f, 4.5f);
         [Tooltip("Seconds of flashlight on it before it runs (Echo counts them), at no insanity.")]
         public float repelSeconds = 1.5f;
         [Tooltip("Waypoints it runs back down when the light drives it off (there are two a flight).")]
@@ -105,6 +108,7 @@ namespace SomethingIsCalling
         int _target, _retreatTo, _bangs;
         float _pauseUntil, _knockUntil, _nextKnock, _nextStep, _lurkUntil, _peekUntil, _nextScratch, _held;
         bool _moved;
+        readonly System.Collections.Generic.HashSet<int> _stopAt = new System.Collections.Generic.HashSet<int>();
         RouteKind _kind;
         Bounds _hatch;
         Vector3[] _entry;
@@ -139,6 +143,7 @@ namespace SomethingIsCalling
                 transform.position = path[_target - 1].position;
                 State = Phase.Climbing;
             }
+            PlanStops();
             Face(path[_target].position);
             Debug.Log("[Echo] On the stairs.");
             return true;
@@ -184,7 +189,9 @@ namespace SomethingIsCalling
                 else if (Speed(_kind) > 1.5f) walker.Run();
                 else walker.Walk();
             }
-            Motion(_moved);
+            // only while it's on the stairs: away, the body may be climbing a leg (EchoCatwalk drives the sounds then,
+            // and a "standing still" from here every frame silenced its claws on the frame)
+            if (State != Phase.Away) Motion(_moved);
         }
 
         // ------------------------------------------------------------------ getting there
@@ -200,18 +207,42 @@ namespace SomethingIsCalling
         void Climb()
         {
             if (Time.time < _pauseUntil) return;   // frozen on a landing: no steps, no breath
+            // caught in the light it freezes, so a beam that finds it can hold it until it runs
+            if (InBeam()) return;
             if (!MoveTo(path[_target].position, Speed(RouteKind.Stairs), RouteKind.Stairs)) return;
             if (_target < path.Length - 1)
             {
                 _target++;
                 // waypoints come in pairs (a flight's foot, then its head): it can freeze on arriving at a landing
-                if (_target % 2 == 0 && UnityEngine.Random.value < pauseChance * Mathf.Lerp(1f, pausesAtFull, aggression))
+                if (_target % 2 == 0 && (_stopAt.Remove(_target) ||
+                                         UnityEngine.Random.value < pauseChance * Mathf.Lerp(1f, pausesAtFull, aggression)))
+                {
                     _pauseUntil = Time.time + UnityEngine.Random.Range(landingPause.x, landingPause.y);
+                    Debug.Log($"[Echo] Frozen on the stairs at {transform.position.y:0} m.");
+                }
                 return;
             }
             // under the trapdoor
             if (Locked) StartKnocking();
             else StartForcing();
+        }
+
+        /// <summary>Picks the landings it will freeze on this climb: one in each stretch of the stairs above it, so the
+        /// stops are spread out. Fewer as insanity rises.</summary>
+        void PlanStops()
+        {
+            _stopAt.Clear();
+            int first = Mathf.Max(2, _target + 1);
+            first += first % 2;                                   // landings are the even waypoints
+            int last = path.Length - 2;                           // not under the trapdoor itself
+            int landings = last >= first ? (last - first) / 2 + 1 : 0;
+            int n = Mathf.RoundToInt(UnityEngine.Random.Range(stops.x, stops.y + 1) * Mathf.Lerp(1f, pausesAtFull, aggression));
+            n = Mathf.Min(Mathf.Max(0, n), landings);
+            for (int i = 0; i < n; i++)
+            {
+                int from = i * landings / n, to = Mathf.Max(from, (i + 1) * landings / n - 1);
+                _stopAt.Add(first + 2 * UnityEngine.Random.Range(from, to + 1));
+            }
         }
 
         // ------------------------------------------------------------------ the hatch

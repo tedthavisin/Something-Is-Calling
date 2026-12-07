@@ -545,7 +545,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e959347282c66574f88d2c4bdca62e56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioController
-  replyWindow: 10
+  replyWindow: 20
   gap: 1.2
   afterReply: 0.4
 --- !u!114 &9149085505769449994

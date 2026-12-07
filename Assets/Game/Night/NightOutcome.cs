@@ -36,6 +36,8 @@ namespace SomethingIsCalling
         public Material curtainMaterial;
         [Tooltip("Material for the card's text (SomethingIsCalling/WorldText).")]
         public Material textMaterial;
+        [Tooltip("The Echo in the player's face before a lost night cuts to black. Empty: a plain fade.")]
+        public Jumpscare jumpscare;
 
         [Header("Timing")]
         public float knockGap = 1.8f;
@@ -120,6 +122,9 @@ namespace SomethingIsCalling
             if (Result != Ending.None || ending == Ending.None) return;
             Result = ending;
             Debug.Log($"[Night] The night is over: {ending}.");
+            // the meter stops where it ended, and the HUD stays off the ending card
+            if (InsanityMeter.Instance != null) InsanityMeter.Instance.Frozen = true;
+            PlayerHud.Hidden = true;
             // nothing else happens tonight
             if (director != null) director.enabled = false;
             if (pool != null) pool.enabled = false;
@@ -173,16 +178,32 @@ namespace SomethingIsCalling
                 }
                 yield return null;
             }
-            yield return Fade(1.2f);
+            if (jumpscare != null)
+            {
+                foreach (var s in _sources) if (s != null) s.volume *= 0.5f;
+                yield return jumpscare.Run();
+                Cut();
+            }
+            else yield return Fade(1.2f);
             foreach (var s in _sources) if (s != null) s.Stop();
             ShowCard("STATIC", "You stopped being able to tell\nwhich voices were real.", false);
         }
 
         IEnumerator CaughtRoutine()
         {
-            yield return new WaitForSeconds(0.8f);
-            yield return Fade(0.4f);
             var how = echo != null ? echo.How : Echo.CaughtBy.Trapdoor;
+            if (jumpscare != null)
+            {
+                // the one in the cab becomes the one in your face
+                if (echo != null) echo.gameObject.SetActive(false);
+                yield return jumpscare.Run();
+                Cut();
+            }
+            else
+            {
+                yield return new WaitForSeconds(0.8f);
+                yield return Fade(0.4f);
+            }
             if (how == Echo.CaughtBy.Catwalk) ShowCard("YOU STAYED OUT TOO LONG", "It came over the railing.", false);
             else if (how == Echo.CaughtBy.Door) ShowCard("THE DOOR WAS OPEN", "It came in off the catwalk.", false);
             else ShowCard("THE TRAPDOOR WAS OPEN", "It came up the stairs.", false);
@@ -216,6 +237,14 @@ namespace SomethingIsCalling
                 yield return null;
             }
             SetCurtain(1f);
+        }
+
+        /// <summary>Straight to black and near silence, no fade (after the jumpscare).</summary>
+        void Cut()
+        {
+            BuildCurtain();
+            SetCurtain(1f);
+            AudioListener.volume = 0.25f;
         }
 
         void BuildCurtain()
@@ -310,6 +339,7 @@ namespace SomethingIsCalling
 
         public void Restart()
         {
+            StartScreen.SkipNext = true;        // straight back into the night, not the title card
             AudioListener.volume = 1f;
             Time.timeScale = 1f;
             var scene = SceneManager.GetActiveScene();

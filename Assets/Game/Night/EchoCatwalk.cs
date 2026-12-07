@@ -44,6 +44,21 @@ namespace SomethingIsCalling
         public float stalkSpeed = 0.75f;
         [Tooltip("How far it leans into the leg as it climbs (degrees).")]
         public float climbLean = 25f;
+        [Tooltip("How far out from the leg it hangs as it climbs (metres): its claws on the leg and its body on the " +
+                 "outside, where a player leaning over the railing can see it coming. 0 = the body inside the tower.")]
+        public float climbStandOff = 1.4f;
+
+        [Header("Climbing up")]
+        [Tooltip("It climbs in surges (seconds moving), with a moment's stillness between (seconds): the claws come " +
+                 "in bursts with silence between, not one long rattle.")]
+        public Vector2 surgeSeconds = new Vector2(1.2f, 2f);
+        public Vector2 holdSeconds = new Vector2(0.6f, 1.3f);
+        [Tooltip("Times on the way up it stops dead, clinging to the leg and watching (a range: 2 to 3).")]
+        public Vector2Int pauses = new Vector2Int(2, 3);
+        [Tooltip("Seconds each of those stops lasts (no insanity; half as long at a full bar).")]
+        public Vector2 pauseSeconds = new Vector2(3f, 5f);
+        [Tooltip("Heights up the tower (metres) between which it stops.")]
+        public Vector2 pauseBetween = new Vector2(5f, 26f);
 
         [Header("On the catwalk")]
         [Tooltip("Seconds it creeps round staring in before it climbs down (no insanity / full bar).")]
@@ -80,6 +95,8 @@ namespace SomethingIsCalling
         float _stalkUntil, _waitUntil, _repathAt;
         bool _moved;
         RouteKind _kind;
+        float _holdUntil, _surgeUntil;
+        readonly List<float> _pauseAt = new List<float>();
         float _speed;
 
         void Awake()
@@ -109,6 +126,8 @@ namespace SomethingIsCalling
             Vector3 b = _routes.Pos(_legBase);
             Vector3 off = Flat(transform.position - b);
             if (off.magnitude > 40f) transform.position = Ground(b + off.normalized * 25f);
+            _climbOff = Vector3.zero;
+            PlanPauses();
             State = Phase.ToLeg;
             _atNode = -1;
             Debug.Log("[Echo] Climbing to the catwalk.");
@@ -136,12 +155,13 @@ namespace SomethingIsCalling
         // ------------------------------------------------------------------ the loop
         void Update()
         {
+            if (walker != null) walker.climbing = State != Phase.Away && State != Phase.Inside && _kind == RouteKind.Climb;
             if (_routes == null || State == Phase.Away || State == Phase.Inside) return;
             _moved = false;
             switch (State)
             {
                 case Phase.ToLeg: ToLeg(); break;
-                case Phase.Climbing: if (Step()) StartHunting(); break;
+                case Phase.Climbing: if (!Holding() && Step()) StartHunting(); break;
                 case Phase.Hunting: Hunt(); break;
                 case Phase.Stalking: Stalk(); break;
                 case Phase.Entering: Hunt(); break;
@@ -167,6 +187,49 @@ namespace SomethingIsCalling
                 if (!PathTo(corner, e => e.kind == RouteKind.Climb || e.kind == RouteKind.Catwalk)) { StartLeaving(); return; }
                 State = Phase.Climbing;
             }
+        }
+
+        // ------------------------------------------------------------------ the climb's rhythm
+        /// <summary>Where on the way up it will stop and cling: 2–3 heights spread up the leg.</summary>
+        void PlanPauses()
+        {
+            _pauseAt.Clear();
+            _holdUntil = _surgeUntil = 0f;
+            int n = UnityEngine.Random.Range(pauses.x, pauses.y + 1);
+            float span = (pauseBetween.y - pauseBetween.x) / Mathf.Max(1, n);
+            for (int i = 0; i < n; i++)
+                _pauseAt.Add(pauseBetween.x + span * (i + UnityEngine.Random.Range(0.2f, 0.8f)));
+        }
+
+        /// <summary>
+        /// On the leg going up: true while it holds still, between surges or at one of its stops (it doesn't move, so
+        /// the claws go quiet and the cling animation plays; its head turns to watch the player).
+        /// </summary>
+        bool Holding()
+        {
+            if (_kind != RouteKind.Climb || tower == null) return false;
+            float now = Time.time;
+            if (now < _holdUntil) return true;
+            float y = tower.InverseTransformPoint(transform.position).y;
+            if (_pauseAt.Count > 0 && y >= _pauseAt[0])
+            {
+                _pauseAt.RemoveAt(0);
+                _holdUntil = now + UnityEngine.Random.Range(pauseSeconds.x, pauseSeconds.y) * Mathf.Lerp(1f, 0.5f, aggression);
+                _surgeUntil = _holdUntil + UnityEngine.Random.Range(surgeSeconds.x, surgeSeconds.y);
+                Debug.Log($"[Echo] Clinging to the leg at {y:0} m.");
+                return true;
+            }
+            if (now >= _surgeUntil)
+            {
+                if (_surgeUntil > 0f)
+                {
+                    _holdUntil = now + UnityEngine.Random.Range(holdSeconds.x, holdSeconds.y) * Mathf.Lerp(1f, 0.6f, aggression);
+                    _surgeUntil = _holdUntil + UnityEngine.Random.Range(surgeSeconds.x, surgeSeconds.y);
+                    return true;
+                }
+                _surgeUntil = now + UnityEngine.Random.Range(surgeSeconds.x, surgeSeconds.y);
+            }
+            return false;
         }
 
         void StartHunting()
@@ -346,16 +409,28 @@ namespace SomethingIsCalling
             return false;
         }
 
+        // where it's held out from the route while climbing (see climbStandOff); the route itself is the leg
+        Vector3 _climbOff;
+
         bool MoveTowards(Vector3 target, float speed, RouteKind kind, bool onGround)
         {
-            Vector3 p = transform.position;
+            Vector3 p = transform.position - _climbOff;
             Vector3 d = target - p;
             if (onGround) d.y = 0f;
             float dist = d.magnitude;
             float step = speed * Time.deltaTime;
             Vector3 np = dist <= step ? (onGround ? new Vector3(target.x, p.y, target.z) : target) : p + d / Mathf.Max(dist, 1e-5f) * step;
             if (onGround) np.y = EchoProwl.Ground(np);
-            transform.position = np;
+            // out on the leg's outside face; easing in over the last stretch, as it comes up over the railing
+            Vector3 wantOff = Vector3.zero;
+            if (kind == RouteKind.Climb && tower != null)
+            {
+                Vector3 outward = Flat(np - tower.position);
+                float overRail = TowerRoutes.CabFloorY + 1.25f - tower.InverseTransformPoint(np).y;
+                if (outward.sqrMagnitude > 1e-4f) wantOff = outward.normalized * climbStandOff * Mathf.Clamp01(overRail / 1.5f);
+            }
+            _climbOff = Vector3.MoveTowards(_climbOff, wantOff, 2f * Time.deltaTime);
+            transform.position = np + _climbOff;
             _moved = dist > 1e-4f;
             _kind = kind;
             _speed = speed;

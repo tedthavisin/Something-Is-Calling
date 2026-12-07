@@ -6,7 +6,7 @@ using UnityEngine;
 namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
-    /// Generates the skinwalker's animation clips (Idle, Walk, Run, Eat) and its Animator Controller.
+    /// Generates the skinwalker's animation clips (Idle, Walk, Run, Eat, Climb, Cling) and its Animator Controller.
     /// Walk and run are in place: the legs are solved with two-bone IK so the feet stay planted while a mover
     /// carries the monster at <see cref="SkinwalkerController.WalkSpeed"/> / <see cref="SkinwalkerController.RunSpeed"/>.
     /// Called by <see cref="SkinwalkerBuilder"/>; every clip keys every joint so the Animator fully resets the pose
@@ -20,6 +20,8 @@ namespace SomethingIsCalling.EditorTools
         const float WalkPeriod = 1.3f, WalkStride = 0.55f, WalkLift = 0.10f, WalkStance = 0.6f;
         const float RunPeriod = 0.62f, RunStride = 1.0f, RunLift = 0.2f, RunStance = 0.38f;
         const float EatLength = 3.4f;
+        // Climbing a tower leg, facing it: hand over hand, the opposite foot stepping up with each reach.
+        const float ClimbPeriod = 1.1f, ClingLength = 3f;
 
         class Pose
         {
@@ -43,12 +45,15 @@ namespace SomethingIsCalling.EditorTools
             var walk = MakeClip("Skinwalker_Walk", folder, WalkPeriod, true, paths, hipsRest, Walk);
             var run = MakeClip("Skinwalker_Run", folder, RunPeriod, true, paths, hipsRest, Run);
             var eat = MakeClip("Skinwalker_Eat", folder, EatLength, false, paths, hipsRest, Eat);
+            var climb = MakeClip("Skinwalker_Climb", folder, ClimbPeriod, true, paths, hipsRest, Climb);
+            var cling = MakeClip("Skinwalker_Cling", folder, ClingLength, true, paths, hipsRest, Cling);
 
             string ctrlPath = folder + "/Skinwalker.controller";
             AssetDatabase.DeleteAsset(ctrlPath);
             var ctrl = AnimatorController.CreateAnimatorControllerAtPath(ctrlPath);
             ctrl.AddParameter("Speed", AnimatorControllerParameterType.Float);
             ctrl.AddParameter("Eat", AnimatorControllerParameterType.Trigger);
+            ctrl.AddParameter("Climb", AnimatorControllerParameterType.Bool);
             var sm = ctrl.layers[0].stateMachine;
 
             var loco = ctrl.CreateBlendTreeInController("Locomotion", out BlendTree tree, 0);
@@ -60,6 +65,24 @@ namespace SomethingIsCalling.EditorTools
             tree.AddChild(run, 2f);
             loco.writeDefaultValues = true;
             sm.defaultState = loco;
+
+            // on a tower leg: clinging still (Speed 0) or climbing (any gait)
+            var climbState = ctrl.CreateBlendTreeInController("Climbing", out BlendTree climbTree, 0);
+            climbTree.blendType = BlendTreeType.Simple1D;
+            climbTree.blendParameter = "Speed";
+            climbTree.useAutomaticThresholds = false;
+            climbTree.AddChild(cling, 0f);
+            climbTree.AddChild(climb, 1f);
+            climbTree.AddChild(climb, 2f);
+            climbState.writeDefaultValues = true;
+            var toClimb = loco.AddTransition(climbState);
+            toClimb.AddCondition(AnimatorConditionMode.If, 0f, "Climb");
+            toClimb.hasExitTime = false;
+            toClimb.duration = 0.3f;
+            var offLeg = climbState.AddTransition(loco);
+            offLeg.AddCondition(AnimatorConditionMode.IfNot, 0f, "Climb");
+            offLeg.hasExitTime = false;
+            offLeg.duration = 0.3f;
 
             var eatState = sm.AddState("Eat");
             eatState.motion = eat;
@@ -227,6 +250,56 @@ namespace SomethingIsCalling.EditorTools
             p.Set("Thigh" + side, thigh * Mathf.Rad2Deg);
             p.Set("Shin" + side, shin * Mathf.Rad2Deg);
             p.Set("Foot" + side, foot * Mathf.Rad2Deg);
+        }
+
+        // ---------------------------------------------------------------- climb
+
+        /// <summary>
+        /// Facing the leg (the mover leans it in): long arms reach overhead one after the other and haul down, the
+        /// opposite knee comes up to step, the back hunches with each pull and the head stays tipped up the leg.
+        /// </summary>
+        static void Climb(Pose p, float t)
+        {
+            float ph = t / ClimbPeriod * Mathf.PI * 2f;
+            float c = Mathf.Cos(ph);
+            p.hips = new Vector3(0f, -0.06f + 0.05f * Mathf.Cos(ph * 2f), 0.06f);
+            // the back straightened up against the leg (the rest pose hunches forward), arching with each pull
+            p.Set("Spine", -42f + 6f * Mathf.Cos(ph * 2f), 6f * c, 4f * Mathf.Sin(ph));
+            p.Set("Neck", 6f - 4f * Mathf.Cos(ph * 2f));
+            p.Set("Head", -6f, 6f * c);
+            p.Set("Jaw", 10f + 4f * Mathf.Sin(ph * 2f));
+            Webs(p, 10f + 4f * Mathf.Sin(ph * 2f));
+            // one arm high, reaching for the next hold, while the other hauls down
+            p.Set("Arm_L", -150f + 32f * c, 0f, 9f + 5f * c);      // +z draws the left arm in, towards the leg
+            p.Set("Arm_R", -150f - 32f * c, 0f, -9f + 5f * c);
+            // the foot opposite the reaching hand steps up
+            Vector2 ball0 = YZ(SkinwalkerBuilder.PBall);
+            for (int l = 0; l < 2; l++)
+            {
+                float up = 0.5f + 0.5f * (l == 0 ? -c : c);            // left foot high when the right arm reaches
+                // feet braced forward against the leg, the stepping one drawn right up under the body
+                var ball = ball0 + new Vector2(0.3f + 0.4f * up, 0.45f + 0.15f * up);
+                SolveLeg(p, l == 0 ? "_L" : "_R", ball, 35f - 25f * up, new Vector2(p.hips.y, p.hips.z));
+            }
+        }
+
+        /// <summary>Holding still on the leg: both hands up gripping, knees tucked, a slow shiver. The head (the idle
+        /// layer turns it) watches the player.</summary>
+        static void Cling(Pose p, float t)
+        {
+            float ph = t / ClingLength * Mathf.PI * 2f;
+            float shiver = Mathf.Sin(t * 23f) * 0.8f + Mathf.Sin(t * 37f) * 0.5f;
+            p.hips = new Vector3(0f, -0.1f + 0.015f * Mathf.Sin(ph), 0.08f);
+            p.Set("Spine", -38f + 2f * Mathf.Sin(ph) + shiver * 0.5f);
+            p.Set("Neck", 8f);
+            p.Set("Head", 0f);
+            p.Set("Jaw", 8f);
+            Webs(p, 8f);
+            p.Set("Arm_L", -158f + shiver, 0f, 10f);
+            p.Set("Arm_R", -154f - shiver, 0f, -10f);
+            Vector2 ball0 = YZ(SkinwalkerBuilder.PBall);
+            SolveLeg(p, "_L", ball0 + new Vector2(0.6f, 0.55f), 15f, new Vector2(p.hips.y, p.hips.z));
+            SolveLeg(p, "_R", ball0 + new Vector2(0.42f, 0.5f), 20f, new Vector2(p.hips.y, p.hips.z));
         }
 
         // ---------------------------------------------------------------- eat

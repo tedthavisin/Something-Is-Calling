@@ -64,6 +64,8 @@ namespace SomethingIsCalling
         public event Action<RadioLine> FakeHeard;
         /// <summary>The player answered a fake with this reply.</summary>
         public event Action<RadioLine, RadioLine> FakeAnswered;
+        /// <summary>The player let a fake play out without answering it.</summary>
+        public event Action<RadioLine> FakeIgnored;
         /// <summary>Ruth's call at dawn has played: the night is over.</summary>
         public event Action Dawn;
 
@@ -131,7 +133,9 @@ namespace SomethingIsCalling
                 if (sweep != null) sweep.Clear();
                 if (echo != null) echo.Clear();
             }
-            if (PendingReport != null && !_chased && now != int.MaxValue && now >= PendingReport.minute + reportChaseAfter)
+            // (not while the player is talking: a report begun before the half hour counts once it's said)
+            if (PendingReport != null && !_chased && now != int.MaxValue && now >= PendingReport.minute + reportChaseAfter
+                && (radio == null || radio.State != RadioState.Replying))
             {
                 _chased = true;
                 Report(PendingReport.line.id, TaskOutcome.Missed, "no report by the half hour", reportLate);
@@ -158,25 +162,33 @@ namespace SomethingIsCalling
                 _briefingPlaying = true;
                 var beat = _briefing[_briefingAt];
                 _sent.Add(beat);
-                Send(beat.line, beat.replies, true, 0f, (t, reply, how) =>
-                {
-                    Memory.Heard(beat.line.id);
-                    if (beat.ExpectsReply && reply == null)
-                    {
-                        // the night only starts once the player has answered: Ruth asks again
-                        Send(script.missed.FirstOrDefault(), null, true, 0f, null);
-                    }
-                    else
-                    {
-                        if (reply != null) Said(reply);
-                        _briefingAt++;
-                    }
-                    _briefingPlaying = false;
-                });
+                SendBriefing(beat, beat.line);
                 return;
             }
             if (radio.Busy) return;     // I07, if the player asked
             StartNight();
+        }
+
+        /// <summary>
+        /// One call of the briefing, and what follows it. The night only starts once the player has answered, but
+        /// Ruth doesn't read a whole briefing call again: she checks the radio (the first missed-call line), with the
+        /// same replies open, until they do.
+        /// </summary>
+        void SendBriefing(NightScript.Beat beat, RadioLine line)
+        {
+            Send(line, beat.replies, true, 0f, (t, reply, how) =>
+            {
+                Memory.Heard(line.id);
+                var nudge = script.missed.FirstOrDefault();
+                if (beat.ExpectsReply && reply == null && nudge != null)
+                {
+                    SendBriefing(beat, nudge);
+                    return;
+                }
+                if (reply != null) Said(reply);
+                _briefingAt++;
+                _briefingPlaying = false;
+            });
         }
 
         void StartNight()
@@ -355,6 +367,7 @@ namespace SomethingIsCalling
                 {
                     FakesResisted++;
                     Report(fake.id, TaskOutcome.Succeeded, "let it play out", ignoreFake);
+                    FakeIgnored?.Invoke(fake);
                 }
                 FakeHeard?.Invoke(fake);
                 if (story) PlayAfter(fake.id);
