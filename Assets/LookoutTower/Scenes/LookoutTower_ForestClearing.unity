@@ -9317,6 +9317,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7db2b8fddca7d426dafdc97e90012b5f, type: 3}
+--- !u!114 &335012278 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2484794217499364882, guid: 7db2b8fddca7d426dafdc97e90012b5f, type: 3}
+  m_PrefabInstance: {fileID: 335012277}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4a9a14c54b0d4a7892c9d5398ae191c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.InsanityMeter
 --- !u!1001 &335019354
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -53327,6 +53338,146 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7762527279938904317, guid: 0347df367561442b1b3faaac04e3e7b2, type: 3}
   m_PrefabInstance: {fileID: 1911980168}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1916163269
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1916163272}
+  - component: {fileID: 1916163271}
+  - component: {fileID: 1916163270}
+  m_Layer: 0
+  m_Name: ForestEvents
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1916163270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1916163269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e45cd93a524f4f139ebddf9aa4e112db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.DistantLights
+  clock: {fileID: 6358665055857458348}
+  insanity: {fileID: 335012278}
+  glowMaterial: {fileID: 2100000, guid: 3f43e2f86452a4b52a300031abb76daf, type: 2}
+  every: {x: 90, y: 200}
+  firstAfter: 60
+  lastHour: 5.2
+  distance: {x: 140, y: 235}
+  size: 2.6
+  fakeFromHour: 2
+  fakeFromInsanity: 34
+  fakeChance: 0.5
+  lookAngle: 4
+  stareFor: 1.2
+  fireColor: {r: 2, g: 0.9, b: 0.24, a: 2}
+  headlightColor: {r: 2.2, g: 2.0240002, b: 1.6500001, a: 2.2}
+  flashlightColor: {r: 1.53, g: 1.6199999, b: 1.8, a: 1.8}
+--- !u!114 &1916163271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1916163269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474f07cb3a634c0198304ac5d4ab39a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.Snowfall
+  clock: {fileID: 6358665055857458348}
+  snow: {fileID: 1169270543}
+  intensityByHour:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.25
+      inSlope: 0.16666667
+      outSlope: 0.16666667
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1.5
+      value: 0.5
+      inSlope: 0.5064103
+      outSlope: 0.5064103
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 2.8
+      value: 1.6
+      inSlope: 0.29807693
+      outSlope: 0.29807693
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 3.6
+      value: 1.4
+      inSlope: -0.62500006
+      outSlope: -0.62500006
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 4.6
+      value: 0.4
+      inSlope: -0.7222222
+      outSlope: -0.7222222
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 5.5
+      value: 0
+      inSlope: -0.44444442
+      outSlope: -0.44444442
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  scale: 1
+  maxFlakes: 7000
+  ease: 3
+  overrideTime: 0
+  previewHour: 3
+--- !u!4 &1916163272
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1916163269}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1926288330
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -63505,3 +63656,4 @@ SceneRoots:
   - {fileID: 828777949}
   - {fileID: 873014289}
   - {fileID: 1749646662}
+  - {fileID: 1916163272}
