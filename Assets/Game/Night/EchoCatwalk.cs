@@ -83,6 +83,9 @@ namespace SomethingIsCalling
         public Vector2 siegeStareSeconds = new Vector2(15f, 8f);
         [Tooltip("Metres a second it keeps pace round the catwalk with the player inside (no insanity).")]
         public float siegeStalkSpeed = 2.4f;
+        [Tooltip("How far out from the middle of the tower it walks round while it stalks (metres). The cab's walls are " +
+                 "3.62 out and the railing about 4.75: out here its head stays clear of the glass when it turns to stare in.")]
+        public float siegeStalkRadius = 4.4f;
         [Tooltip("Seconds it stays out of sight under the catwalk after the flashlight drives it off, before it comes " +
                  "back over the railing at another corner.")]
         public Vector2 siegeReturnSeconds = new Vector2(10f, 15f);
@@ -487,7 +490,7 @@ namespace SomethingIsCalling
         }
 
         // ---- moving round the catwalk as a square ring (it can't cut through the cab)
-        static float R => TowerRoutes.CatwalkR;
+        float R => siegeStalkRadius;
 
         /// <summary>Where round the catwalk a point is, 0 .. 8R: along the north side west to east, then down the east,
         /// back along the south, up the west.</summary>

@@ -292,7 +292,7 @@ spatializer), so it's heard below and behind, not only left or right.
 
 **At high insanity it comes anyway.** Once insanity reaches 75 (`Echo.siegeAt`), at any hour after the briefing, it
 climbs to the catwalk even with the player shut in the cab (`EchoCatwalk`, the siege). It keeps to the stretch of
-catwalk right outside whichever window the player is nearest, moving round as they move and staring in at them the
+catwalk outside whichever window the player is nearest (out by the railing, `siegeStalkRadius` 4.4 m, so it never clips the glass), moving round as they move and staring in at them the
 whole time, for 15 s (8 s at a full bar; `siegeStareSeconds`). Then it goes round the catwalk to the cab door (never
 through a wall), throws it open, waits for it to swing wide, stands in the doorway a moment (`doorwayPause`) and steps
 in, and that's the end (TOO FAR GONE). Holding the door shut doesn't help.
