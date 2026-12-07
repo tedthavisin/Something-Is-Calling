@@ -18,6 +18,7 @@ namespace SomethingIsCalling.EditorTools
     public static class SkyCycleSetup
     {
         const string RootName = "SkyCycle";
+        const string BirdFolder = "Assets/Game/Audio/Birds";
 
         [MenuItem("Tools/Something Is Calling/Set Up Sky Cycle")]
         public static void Run()
@@ -61,14 +62,14 @@ namespace SomethingIsCalling.EditorTools
             });
             var sunMat = SetupUtil.MakeMaterial("M_SunDisc", "SomethingIsCalling/SkyDisc", m =>
             {
-                m.SetFloat("_Radius", 0.22f);
-                m.SetFloat("_Glow", 0.45f);
-                m.SetFloat("_GlowFalloff", 3.5f);
+                m.SetFloat("_Radius", 0.2f);
+                m.SetFloat("_Glow", 0.7f);
+                m.SetFloat("_GlowFalloff", 2.6f);
                 m.SetFloat("_Mottle", 0f);
             });
             sky.moonDisc = Disc(root.transform, "MoonDisc", moonMat, 24f);
             sky.dawnDome = DawnDome(root.transform, SetupUtil.MakeMaterial("M_DawnSky", "SomethingIsCalling/SkyDawn", null));
-            sky.sunDisc = Disc(root.transform, "SunDisc", sunMat, 30f);
+            sky.sunDisc = Disc(root.transform, "SunDisc", sunMat, 48f);
 
             // clouds over the moon, the moon going wrong, and the meteors (one of them the Echo's)
             var clouds = root.AddComponent<MoonClouds>();
@@ -92,6 +93,10 @@ namespace SomethingIsCalling.EditorTools
             var dawn = root.AddComponent<DawnAmbience>();
             dawn.sky = sky;
             dawn.ambience = FindIn<AmbienceDirector>(scene);
+            dawn.birdCalls = AssetDatabase.FindAssets("t:AudioClip", new[] { BirdFolder })
+                .Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(c => c != null).OrderBy(c => c.name).ToArray();
+            if (dawn.birdCalls.Length == 0) Debug.LogWarning("[Sky] No bird recordings in " + BirdFolder + ": the dawn will have no birds.");
             if (dawn.ambience == null) Debug.LogWarning("[Sky] No AmbienceDirector in the scene: the owl and wind won't change at dawn.");
 
             EditorSceneManager.MarkSceneDirty(scene);

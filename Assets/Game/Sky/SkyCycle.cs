@@ -71,7 +71,10 @@ namespace SomethingIsCalling
         [Tooltip("Moon disc brightness relative to its light's colour (it needs to read against the night grade).")]
         [Min(0f)] public float moonDiscBrightness = 2.2f;
         [Tooltip("Sun disc brightness relative to its light's colour and intensity.")]
-        [Min(0f)] public float sunDiscBrightness = 1f;
+        [Min(0f)] public float sunDiscBrightness = 1.3f;
+        [Tooltip("How much bigger the discs look low on the horizon than high up (0 = no change). The real moon and sun " +
+                 "look larger near the horizon; this sells it in VR.")]
+        [Range(0f, 1f)] public float horizonSwell = 0.35f;
 
         [Header("Dawn colours (lerped from the scene's night look as the sky lightens)")]
         public Gradient ambientSkyDawn = Grad((0f, new Color(0.17f, 0.2f, 0.28f)), (0.5f, new Color(0.22f, 0.24f, 0.31f)), (1f, new Color(0.3f, 0.32f, 0.38f)));
@@ -140,8 +143,8 @@ namespace SomethingIsCalling
         Light _sceneSun;
         Material _sceneSkybox, _sky;
         Quaternion _moonRotation;
-        Vector3 _moonDiscScale;
-        bool _moonDiscScaleSet;
+        Vector3 _moonDiscScale, _sunDiscScale;
+        bool _moonDiscScaleSet, _sunDiscScaleSet;
         float _afterDawn, _shownTime, _timeVelocity;
         bool _timeShown;
         bool _captured;
@@ -306,11 +309,19 @@ namespace SomethingIsCalling
             if (moonDisc != null)
             {
                 if (!_moonDiscScaleSet) { _moonDiscScale = moonDisc.localScale; _moonDiscScaleSet = true; }
-                moonDisc.localScale = new Vector3(_moonDiscScale.x, _moonDiscScale.y * Mathf.Clamp01(moonOpen), _moonDiscScale.z);
+                float swell = Swell(moonElev);
+                moonDisc.localScale = new Vector3(_moonDiscScale.x * swell, _moonDiscScale.y * swell * Mathf.Clamp01(moonOpen), _moonDiscScale.z);
+            }
+            if (sunDisc != null)
+            {
+                if (!_sunDiscScaleSet) { _sunDiscScale = sunDisc.localScale; _sunDiscScaleSet = true; }
+                sunDisc.localScale = _sunDiscScale * Swell(sunElev);
             }
             PlaceDome();
             PlaceDisc(moonDisc, moon.transform, moonElev, moon.color * (moonGlow * moonDiscBrightness));
-            PlaceDisc(sunDisc, sun.transform, sunElev, sun.color * (sunI / Mathf.Max(0.01f, sunMaxIntensity) * sunDiscBrightness));
+            // the disc is fully there as soon as it clears the trees, even while its light is still weak
+            float sunShows = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-2.5f, 1.5f, sunElev));
+            PlaceDisc(sunDisc, sun.transform, sunElev, sun.color * (sunShows * sunDiscBrightness));
         }
 
         void PlaceDome()
@@ -395,6 +406,8 @@ namespace SomethingIsCalling
         static float Elevation(Vector3 dir) => Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg;
 
         /// <summary>0 well below the horizon, 1 a little above it.</summary>
+        float Swell(float elevation) => 1f + horizonSwell * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 25f, elevation)));
+
         static float AboveHorizon(float elevation) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-3f, 8f, elevation));
 
         Light MakeSun()

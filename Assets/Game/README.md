@@ -347,15 +347,19 @@ of it) and the morning is dim and grey; all of it is on the component (latitude,
 rise times, colours).
 
 You can see the moon and the sun: two quads (`MoonDisc`, `SunDisc`, shader `Shaders/SkyDisc`) kept 240 m out along their
-lights, inside the camera's 260 m far clip, so trees pass in front of them. They ignore fog, like the anomalies.
+lights, inside the camera's 260 m far clip, so trees pass in front of them. They ignore fog, like the anomalies. Both look
+a little larger low on the horizon than high up (`horizonSwell`), and the sun's disc shows in full as soon as it clears
+the trees, even while its light is still weak.
 
 **Blood moon.** As insanity climbs from 45 to 90 the moon, and its light, turn red (`bloodMoonRange`, `bloodMoonColor`).
 It eases over a few seconds, so it creeps up on the player rather than switching.
 
 **Dawn sounds.** `DawnAmbience` follows the sky: the owl stops calling once the sky starts to lighten, the wind calms to
-about half, and birds start in the trees below the tower, a few at first, then a chorus. The birdsong is made in code (six
-short whistled songs), so there's no clip to import; drop a recorded dawn chorus into `chorusLoop` to layer one under
-it. When the Echo hushes the forest the birds go quiet too.
+about half, and birds start in the trees below the tower, a few at first, then a chorus. The birds are real recordings
+in `Audio/Birds` (cardinal, robin and three songbird calls; sources and licenses in `Audio/Birds/CREDITS.md`, two of
+them CC BY, so keep that credit), each played from a random spot in the trees; Set Up Sky Cycle loads every clip in that
+folder into `birdCalls`, so adding a recording there adds a bird. Drop a recorded dawn chorus into `chorusLoop` to layer
+one under them. When the Echo hushes the forest the birds go quiet too.
 
 **Clouds.** Every one to three minutes a cloud covers the moon for 20-40 s (`MoonClouds`): the moonlight drops to a
 tenth or so and the ambient dims, so the forest goes properly dark and the flashlight matters. No meteors while it's
