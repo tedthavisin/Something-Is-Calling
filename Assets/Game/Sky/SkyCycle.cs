@@ -21,13 +21,22 @@ namespace SomethingIsCalling
         [Tooltip("The clock to follow. Falls back to NightClock.Instance.")]
         public NightClock clock;
 
+        [Header("Sky (real geometry: the sky turns 15° an hour round the pole star)")]
+        [Tooltip("Latitude of the tower, degrees north. Sets how steeply the moon and sun rise and set " +
+                 "(44: the northern US; a winter sun there rises slowly and stays low).")]
+        [Range(0f, 70f)] public float latitude = 44f;
+        [Tooltip("Which way north is, as a turn round the up axis in degrees. 0: north is +Z, as the cab's compass labels.")]
+        public float northYaw = 0f;
+
         [Header("Moon")]
         [Tooltip("The scene's moonlight. Falls back to the scene's sun light (Lighting settings).")]
         public Light moon;
-        [Tooltip("Moon height above the horizon in degrees, by hour of the day.")]
-        public AnimationCurve moonElevation = Curve((0f, 35f), (2f, 30f), (4f, 16f), (5.5f, 3f), (7f, -8f));
-        [Tooltip("How far the moon and sun travel across the sky each hour, in degrees. The real sky turns 15° an hour.")]
-        public float degreesPerHour = 15f;
+        [Tooltip("The moon's declination in degrees (how far north of the sky's equator it runs). Higher rides higher.")]
+        [Range(-28f, 28f)] public float moonDeclination = 12f;
+        [Tooltip("Hour of the day the moon sets (it sets in the west-northwest). Before dawn, so the last hour is dark.")]
+        public float moonSetHour = 4.8f;
+        [Tooltip("Moonlight relative to the scene's Moonlight as authored. Below 1 for a darker night.")]
+        [Range(0f, 1.5f)] public float moonLightScale = 0.7f;
         [Tooltip("How much the moon fades as the sky lightens (0 = not at all, 1 = gone by full daylight).")]
         [Range(0f, 1f)] public float moonFadeAtDawn = 0.85f;
         [Tooltip("Optional: a far-away quad showing the moon (SkyDisc shader). It's kept in the moonlight's direction.")]
@@ -46,34 +55,34 @@ namespace SomethingIsCalling
         [Range(0f, 1f)] public float cloudAmbientDim = 0.3f;
 
         [Header("Sun")]
-        [Tooltip("The dawn sun. Created at runtime if left empty. It rises opposite where the moon sets.")]
+        [Tooltip("The dawn sun. Created at runtime if left empty. It rises in the southeast.")]
         public Light sun;
-        [Tooltip("Sun height above the horizon in degrees, by hour of the day.")]
-        public AnimationCurve sunElevation = Curve((3.5f, -20f), (5f, -9f), (6f, 0f), (7f, 9f));
-        [Tooltip("Extra turn of the sun's direction, in degrees, relative to opposite the moon.")]
-        public float sunYawOffset = 0f;
+        [Tooltip("The sun's declination in degrees: about -22 in December, so it rises in the southeast and climbs slowly.")]
+        [Range(-24f, 24f)] public float sunDeclination = -22f;
+        [Tooltip("Hour of the day the sun's top clears the horizon.")]
+        public float sunriseHour = 6.2f;
         [Tooltip("Sun colour from just under the horizon (left) to well up (right).")]
         public Gradient sunColor = Grad((0f, new Color(0.85f, 0.32f, 0.18f)), (0.45f, new Color(1f, 0.6f, 0.36f)), (1f, new Color(1f, 0.84f, 0.68f)));
-        [Min(0f)] public float sunMaxIntensity = 0.9f;
+        [Min(0f)] public float sunMaxIntensity = 0.55f;
         [Tooltip("Optional: a far-away quad showing the sun (SkyDisc shader).")]
         public Transform sunDisc;
         [Tooltip("How far out the discs sit. Keep it inside the camera's far clip plane (260 m in the tower scene).")]
         [Min(1f)] public float discDistance = 240f;
         [Tooltip("Moon disc brightness relative to its light's colour (it needs to read against the night grade).")]
-        [Min(0f)] public float moonDiscBrightness = 3.5f;
+        [Min(0f)] public float moonDiscBrightness = 2.2f;
         [Tooltip("Sun disc brightness relative to its light's colour and intensity.")]
-        [Min(0f)] public float sunDiscBrightness = 1.3f;
+        [Min(0f)] public float sunDiscBrightness = 1f;
 
         [Header("Dawn colours (lerped from the scene's night look as the sky lightens)")]
-        public Gradient ambientSkyDawn = Grad((0f, new Color(0.2f, 0.23f, 0.34f)), (0.5f, new Color(0.34f, 0.32f, 0.42f)), (1f, new Color(0.45f, 0.48f, 0.56f)));
-        public Gradient ambientEquatorDawn = Grad((0f, new Color(0.15f, 0.16f, 0.23f)), (0.5f, new Color(0.38f, 0.28f, 0.28f)), (1f, new Color(0.46f, 0.4f, 0.38f)));
-        public Color ambientGroundDawn = new Color(0.16f, 0.15f, 0.16f);
+        public Gradient ambientSkyDawn = Grad((0f, new Color(0.17f, 0.2f, 0.28f)), (0.5f, new Color(0.22f, 0.24f, 0.31f)), (1f, new Color(0.3f, 0.32f, 0.38f)));
+        public Gradient ambientEquatorDawn = Grad((0f, new Color(0.13f, 0.14f, 0.2f)), (0.5f, new Color(0.21f, 0.19f, 0.22f)), (1f, new Color(0.29f, 0.27f, 0.28f)));
+        public Color ambientGroundDawn = new Color(0.11f, 0.1f, 0.11f);
         [Tooltip("Fog colour as the sky lightens. Keep it well short of white: the fog is thick, so a pale colour washes " +
                  "the whole view out.")]
-        public Gradient fogDawn = Grad((0f, new Color(0.11f, 0.12f, 0.2f)), (0.5f, new Color(0.34f, 0.26f, 0.31f)), (1f, new Color(0.42f, 0.42f, 0.49f)));
+        public Gradient fogDawn = Grad((0f, new Color(0.1f, 0.11f, 0.17f)), (0.5f, new Color(0.17f, 0.18f, 0.23f)), (1f, new Color(0.26f, 0.27f, 0.31f)));
         [Tooltip("Skybox exposure at full daylight.")]
-        public float skyExposureDawn = 1.05f;
-        public Color skyTintDawn = new Color(0.58f, 0.52f, 0.5f, 0.5f);
+        public float skyExposureDawn = 0.95f;
+        public Color skyTintDawn = new Color(0.5f, 0.49f, 0.52f, 0.5f);
         [Tooltip("The night sky panorama has a moon painted in, where the Moonlight starts. Once this moon moves there " +
                  "would be two, so the painted one is covered over with the sky beside it, out to this many degrees " +
                  "(skybox shader NightSkyClouds, _HideMoonSize). 0 leaves it.")]
@@ -87,15 +96,15 @@ namespace SomethingIsCalling
         [Min(1f)] public float dawnDomeRadius = 230f;
         public Color dawnZenith = new Color(0.2f, 0.3f, 0.48f);
         [Tooltip("How bright the dawn dome gets at full daylight.")]
-        [Range(0f, 2f)] public float dawnDomeStrength = 0.7f;
+        [Range(0f, 2f)] public float dawnDomeStrength = 0.45f;
         [Tooltip("Sun elevation (degrees) where the sky starts lightening and where it's fully light.")]
-        public Vector2 daylightRange = new Vector2(-12f, 8f);
+        public Vector2 daylightRange = new Vector2(-12f, 10f);
 
         [Header("After dawn")]
         [Tooltip("In-game hours the sky keeps moving after the clock stops at dawn.")]
         [Min(0f)] public float afterDawnHours = 0.75f;
-        [Tooltip("Speed of the sky after dawn, relative to the night's pace.")]
-        [Min(0f)] public float afterDawnSpeed = 1f;
+        [Tooltip("Speed of the sky after dawn, relative to the night's pace. Below 1 so the sun lingers low on the horizon.")]
+        [Min(0f)] public float afterDawnSpeed = 0.5f;
 
         [Tooltip("Seconds for the sky to glide to a new time when the time jumps (a skip, the preview slider), so the " +
                  "moon and sun never snap. Normal running is already smooth. 0 to follow exactly.")]
@@ -126,7 +135,7 @@ namespace SomethingIsCalling
         [System.NonSerialized] public float moonOpen = 1f;
 
         // the scene's night look, captured on enable and put back on disable
-        float _moonIntensity, _moonYaw, _skyExposure, _skyRotation;
+        float _moonIntensity, _skyExposure, _skyRotation;
         Color _moonColor, _ambientSky, _ambientEquator, _ambientGround, _fogColor, _skyTint;
         Light _sceneSun;
         Material _sceneSkybox, _sky;
@@ -166,7 +175,6 @@ namespace SomethingIsCalling
             _moonIntensity = moon.intensity;
             _moonColor = moon.color;
             _moonRotation = moon.transform.rotation;
-            _moonYaw = moon.transform.eulerAngles.y;
             _sceneSun = RenderSettings.sun;
             _ambientSky = RenderSettings.ambientSkyColor;
             _ambientEquator = RenderSettings.ambientEquatorColor;
@@ -246,19 +254,21 @@ namespace SomethingIsCalling
             else _shownTime = Mathf.SmoothDamp(_shownTime, target, ref _timeVelocity, timeEase);
             TimeOfDay = _shownTime;
             float t = TimeOfDay;
-            float travel = (t - StartHour) * degreesPerHour;
 
             // sun first: how light the sky is decides the rest
-            float sunElev = sunElevation.Evaluate(t);
+            Vector3 sunDir = SunDirectionAt(t);
+            float sunElev = Elevation(sunDir);
             Daylight = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(daylightRange.x, daylightRange.y, sunElev));
 
-            // moon: starts where the scene put it, turns with the sky, sinks toward the horizon
-            float pathElev = moonElevation.Evaluate(t);
-            float moonYaw = _moonYaw + travel;
-            float moonElev = pathElev + moonShift.x;
-            moon.transform.rotation = Quaternion.Euler(moonElev, moonYaw + moonShift.y, 0f);
+            // moon: on its own arc, then moved off it by the omens if the player is losing it
+            Vector3 moonDir = MoonDirectionAt(t);
+            if (moonShift != Vector2.zero)
+                moonDir = Quaternion.AngleAxis(moonShift.y, Vector3.up) *
+                          Quaternion.AngleAxis(-moonShift.x, Vector3.Cross(Vector3.up, moonDir).normalized) * moonDir;
+            float moonElev = Elevation(moonDir);
+            moon.transform.rotation = Quaternion.LookRotation(-moonDir);
             float clear = 1f - Mathf.Clamp01(moonCover);
-            float moonI = _moonIntensity * AboveHorizon(moonElev) * (1f - Daylight * moonFadeAtDawn) * clear;
+            float moonI = _moonIntensity * moonLightScale * AboveHorizon(moonElev) * (1f - Daylight * moonFadeAtDawn) * clear;
             MoonShowing = moonElev > 0f && clear > 0.5f;
             moon.intensity = moonI;
             if (insanity == null) insanity = InsanityMeter.Instance; // it may wake after us
@@ -267,8 +277,7 @@ namespace SomethingIsCalling
             BloodMoon = Mathf.MoveTowards(BloodMoon, bloodTarget, Time.deltaTime / bloodMoonEase);
             moon.color = Color.Lerp(_moonColor, bloodMoonColor, BloodMoon);
 
-            // sun: opposite where the moon is
-            sun.transform.rotation = Quaternion.Euler(sunElev, moonYaw + 180f + sunYawOffset, 0f);
+            sun.transform.rotation = Quaternion.LookRotation(-sunDir);
             sun.color = sunColor.Evaluate(Mathf.InverseLerp(-2f, 14f, sunElev));
             float sunI = sunMaxIntensity * AboveHorizon(sunElev);
             sun.intensity = sunI;
@@ -344,6 +353,46 @@ namespace SomethingIsCalling
             disc.position = eye - light.forward * discDistance;
             disc.rotation = Quaternion.LookRotation(light.forward); // faces back toward the player
         }
+
+        // ------------------------------------------------------------------ sky geometry
+
+        /// <summary>
+        /// Direction to a body of declination <paramref name="declination"/> at hour angle <paramref name="hourAngle"/>
+        /// (degrees west of the meridian), for this <see cref="latitude"/>. Local frame: x east, y up, z north, then turned
+        /// by <see cref="northYaw"/>.
+        /// </summary>
+        Vector3 SkyDirection(float declination, float hourAngle)
+        {
+            float phi = latitude * Mathf.Deg2Rad, dec = declination * Mathf.Deg2Rad, h = hourAngle * Mathf.Deg2Rad;
+            var pole = new Vector3(0f, Mathf.Sin(phi), Mathf.Cos(phi));       // the pole star
+            var meridian = new Vector3(0f, Mathf.Cos(phi), -Mathf.Sin(phi));  // the sky's equator, due south
+            var west = new Vector3(-1f, 0f, 0f);
+            Vector3 d = Mathf.Cos(dec) * (Mathf.Cos(h) * meridian + Mathf.Sin(h) * west) + Mathf.Sin(dec) * pole;
+            return Quaternion.Euler(0f, northYaw, 0f) * d.normalized;
+        }
+
+        /// <summary>Hour angle (degrees) at which a body of this declination sits on the horizon.</summary>
+        float HorizonHourAngle(float declination)
+        {
+            float c = -Mathf.Tan(latitude * Mathf.Deg2Rad) * Mathf.Tan(declination * Mathf.Deg2Rad);
+            return Mathf.Acos(Mathf.Clamp(c, -1f, 1f)) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>Direction to the moon at hour <paramref name="hour"/> of the day (it sets at <see cref="moonSetHour"/>).</summary>
+        public Vector3 MoonDirectionAt(float hour)
+        {
+            float transit = moonSetHour - HorizonHourAngle(moonDeclination) / 15f;
+            return SkyDirection(moonDeclination, (hour - transit) * 15f);
+        }
+
+        /// <summary>Direction to the sun at hour <paramref name="hour"/> of the day (it rises at <see cref="sunriseHour"/>).</summary>
+        public Vector3 SunDirectionAt(float hour)
+        {
+            float transit = sunriseHour + HorizonHourAngle(sunDeclination) / 15f;
+            return SkyDirection(sunDeclination, (hour - transit) * 15f);
+        }
+
+        static float Elevation(Vector3 dir) => Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg;
 
         /// <summary>0 well below the horizon, 1 a little above it.</summary>
         static float AboveHorizon(float elevation) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-3f, 8f, elevation));

@@ -55,15 +55,15 @@ namespace SomethingIsCalling.EditorTools
             var moonMat = SetupUtil.MakeMaterial("M_MoonDisc", "SomethingIsCalling/SkyDisc", m =>
             {
                 m.SetFloat("_Radius", 0.3f);
-                m.SetFloat("_Glow", 0.3f);
-                m.SetFloat("_GlowFalloff", 5f);
+                m.SetFloat("_Glow", 0.15f);
+                m.SetFloat("_GlowFalloff", 7f);
                 m.SetFloat("_Mottle", 0.3f);
             });
             var sunMat = SetupUtil.MakeMaterial("M_SunDisc", "SomethingIsCalling/SkyDisc", m =>
             {
                 m.SetFloat("_Radius", 0.22f);
-                m.SetFloat("_Glow", 0.9f);
-                m.SetFloat("_GlowFalloff", 2.5f);
+                m.SetFloat("_Glow", 0.45f);
+                m.SetFloat("_GlowFalloff", 3.5f);
                 m.SetFloat("_Mottle", 0f);
             });
             sky.moonDisc = Disc(root.transform, "MoonDisc", moonMat, 24f);

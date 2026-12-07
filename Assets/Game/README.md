@@ -303,13 +303,14 @@ fakes are cut from it), rerun the script, then import again. It needs numpy, sci
 
 ## The sky
 
-`SkyCycle` (`Sky/SkyCycle.cs`) follows the `NightClock`. The `Moonlight` turns 15° an in-game hour and sinks toward
-the horizon, setting around 5:30. The sky starts to lighten about 4:30 and the sun comes up opposite the moon at 6, with
-the ambient light, fog colour and skybox moving from the scene's night look to dawn. At 12 AM everything matches the
-scene as authored. After the clock stops at dawn, the sky keeps going for 45 in-game minutes, through the ending.
-Fog density is left to the binoculars; only the fog colour moves. The curves, colours and speeds are all on the
-component. To check a time in play mode, use its context menu (Preview 12 AM, 4:30, 5:30, 6:30) or tick
-**Override Time** and drag **Preview Hour**.
+`SkyCycle` (`Sky/SkyCycle.cs`) follows the `NightClock` and moves the moon and sun the way the real sky does: round
+the pole star, 15° an hour, for a northern latitude (44°N) in December. The moon is 49° up in the southwest at midnight,
+sinks through the west and sets west-northwest at 4:48, so the last hour of the night is dark; it's only low enough to
+see from the cab windows after about 2:30. The sky starts to lighten about 5, and the sun rises east-southeast at 6:12,
+low and slow, angling south. After the clock stops at dawn the sky keeps going at half pace for 45 in-game minutes,
+so the sun lingers on the horizon through the ending. The night is darker than the scene as authored (moonlight at 0.7
+of it) and the morning is dim and grey; all of it is on the component (latitude, moon and sun declination, set and
+rise times, colours).
 
 You can see the moon and the sun: two quads (`MoonDisc`, `SunDisc`, shader `Shaders/SkyDisc`) kept 240 m out along their
 lights, inside the camera's 260 m far clip, so trees pass in front of them. They ignore fog, like the anomalies.
