@@ -228,9 +228,9 @@ Once it's back down it returns to the forest.
 
 It runs in from the trees and gallops up all twenty flights, freezing now and then on a landing. Its own sounds
 (`SkinwalkerSounds`, clips in `Assets/Monster/Skinwalker/Audio`, made by `Tools/MonsterAudio/generate_skinwalker_audio.py`)
-are a fast, uneven four-limbed gallop with claws on the treads, a wet breath and a shriek when the light hits it.
+are a fast, uneven four-limbed gallop with claws on the treads, a wet breath, and a hiss and a sinking growl when the light hits it.
 
-- **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it shrieks and runs back
+- **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it hisses and runs back
   down a few flights, lurks, then comes up again.
 - **At a locked trapdoor** it knocks for a few seconds (+5) and leaves. If the bolt lets go while it's there, it
   starts forcing.

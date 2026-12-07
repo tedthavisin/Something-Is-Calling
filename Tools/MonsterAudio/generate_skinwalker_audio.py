@@ -8,7 +8,7 @@ Every sound is generated from noise and oscillators with a fixed seed, so re-run
   sw_step_1..4     heavy, four-limbed footfalls on the wooden stairs
   sw_claw_1..3     claws clicking and catching on wood and metal
   sw_breath_loop   ragged, wet panting with a growl under it and a thin whine on the in-breaths (loops)
-  sw_shriek        the hiss-shriek it makes when a flashlight catches it
+  sw_shriek        the hiss and sinking growl it makes when a flashlight catches it
   sw_bang_1..2     a fist slamming the underside of the trapdoor, with the lid rattling in its frame
   sw_scratch       long claw drags on the underside of the trapdoor
   sw_bite          the jaws snapping shut
@@ -198,34 +198,34 @@ def breath_loop():
     return normalise(soft_clip(out, 1.3), 0.85)
 
 
-def shriek():
-    """A hiss that tears up into an inharmonic, ring-modulated shriek and falls away: what the light does to it."""
-    rng = random.Random(11)
-    dur = 1.9
-    n = int(dur * SR)
-    out = [0.0] * n
-    ratios = [1.0, 1.47, 2.13, 2.9, 3.71, 5.3]
-    phases = [rng.random() * 6.28 for _ in ratios]
+def falling_growl(n, rng, f_start, f_end, lp=320):
+    """A jittery sawtooth with vocal-fry flutter that sinks from f_start to f_end."""
+    ph, out = 0.0, [0.0] * n
     for i in range(n):
-        s = i / SR
-        if s < 0.18:
-            f0 = 700 + 900 * (s / 0.18)
-        else:
-            f0 = 1600 * math.exp(-(s - 0.18) * 0.65)
-        f0 *= 1 + 0.03 * math.sin(2 * math.pi * 7.3 * s) + 0.02 * math.sin(2 * math.pi * 13.1 * s)
-        v = 0.0
-        for k, r in enumerate(ratios):
-            phases[k] += 2 * math.pi * f0 * r * (1 + 0.004 * k) / SR
-            v += math.sin(phases[k]) / (1 + k * 0.6)
-        ring = 0.6 + 0.4 * math.sin(2 * math.pi * 37 * s)
-        out[i] = v * ring
-    attack = int(0.12 * SR)
-    env = [(min(1.0, i / attack)) * (1.0 if i < n * 0.45 else math.exp(-(i - n * 0.45) / (0.28 * SR))) for i in range(n)]
-    out = mul(out, env)
-    hiss = biquad(biquad(noise(n, rng), "hp", 2500, 0.7), "bp", 4200, 0.8)
-    hiss_env = [math.exp(-i / (0.5 * SR)) * min(1.0, i / (0.01 * SR)) for i in range(n)]
-    mix_into(out, mul(hiss, hiss_env), 0, 1.6)
-    return fade_ends(normalise(soft_clip(out, 2.2), 0.95), 0.003, 0.1)
+        f = (f_end + (f_start - f_end) * (1 - i / n) ** 1.5) * (1 + 0.1 * (rng.random() - 0.5))
+        ph = (ph + f / SR) % 1.0
+        out[i] = (2 * ph - 1) * (0.55 + 0.45 * math.sin(2 * math.pi * 19 * i / SR))
+    return biquad(biquad(out, "lp", lp, 0.8), "hp", 35, 0.7)
+
+
+def shriek():
+    """What the light does to it: it flinches with a sharp, breathy hiss (a cornered cat, but bigger) over a low
+    growl that sinks as it backs away. Was a ring-modulated shriek; that read as too harsh (and a bit mechanical)."""
+    rng = random.Random(21)
+    n = int(1.8 * SR)
+    out = [0.0] * n
+    hiss = biquad(biquad(noise(n, rng), "bp", 2300, 0.6), "lp", 6000, 0.7)
+    env = [min(1.0, i / (0.025 * SR)) * (1.0 if i < 0.25 * SR else math.exp(-(i - 0.25 * SR) / (0.35 * SR)))
+           for i in range(n)]
+    mix_into(out, mul(hiss, env), 0, 1.0)
+    m = int(1.6 * SR)
+    growl = falling_growl(m, rng, 75, 42)
+    growl_env = [min(1.0, i / (0.15 * SR)) * math.exp(-i / (0.6 * SR)) for i in range(m)]
+    mix_into(out, mul(growl, growl_env), int(0.08 * SR), 0.9)
+    # wet crackle in the hiss
+    crackle = biquad([rng.uniform(-1, 1) if rng.random() < 0.003 else 0.0 for _ in range(n)], "bp", 2600, 3.0)
+    mix_into(out, mul(crackle, env), 0, 2.0)
+    return fade_ends(normalise(soft_clip(out, 1.2), 0.85), 0.003, 0.15)
 
 
 def bang(seed):

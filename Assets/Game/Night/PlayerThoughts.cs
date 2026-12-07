@@ -21,6 +21,10 @@ namespace SomethingIsCalling
     public class PlayerThoughts : MonoBehaviour
     {
         public NightDirector director;
+        [Tooltip("He waits for the radio to stop talking before he says anything.")]
+        public RadioController radio;
+        [Tooltip("Most seconds he waits for the radio before talking anyway.")]
+        [Min(0f)] public float radioWait = 25f;
         [Tooltip("The first time the generator quits (voice: You).")]
         public RadioLine blackout;
         [Tooltip("A little after the briefing (voice: You).")]
@@ -56,7 +60,7 @@ namespace SomethingIsCalling
 
         TextMesh _caption;
         float _briefedAt = -1f;
-        Coroutine _speaking;
+        bool _talking;      // one thought at a time: the next waits rather than cutting this one off
 
         void Update()
         {
@@ -66,6 +70,9 @@ namespace SomethingIsCalling
             SaidPatrol = true;
             Speak(patrol, 0f);
         }
+
+        bool RadioTalking => radio != null && Power.On &&
+                             (radio.State == RadioState.Transmitting || radio.State == RadioState.Replying);
 
         static bool Ended => NightOutcome.Instance != null && NightOutcome.Instance.Result != NightOutcome.Ending.None;
 
@@ -81,6 +88,7 @@ namespace SomethingIsCalling
             Power.Changed -= OnPower;
             if (director != null) director.FakeHeard -= OnFake;
             if (monster != null) monster.StartedClimbing -= OnClimbing;
+            _talking = false;       // its coroutines stop with it
         }
 
         void OnClimbing(RouteKind kind)
@@ -112,13 +120,18 @@ namespace SomethingIsCalling
 
         void Speak(RadioLine what, float after)
         {
-            if (_speaking != null) StopCoroutine(_speaking);
-            _speaking = StartCoroutine(Say(what, after));
+            StartCoroutine(Say(what, after));
         }
 
         IEnumerator Say(RadioLine line, float after)
         {
             yield return new WaitForSeconds(after);
+            // not over Ruth (or the Echo): wait for a gap on the channel
+            float until = Time.time + radioWait;
+            while ((_talking || RadioTalking) && Time.time < until) yield return null;
+            while (_talking) yield return null;
+            if (Ended) yield break;
+            _talking = true;
             var cam = Camera.main;
             if (line.clip != null && cam != null)
                 Sfx.Play(SoundCue.Of(line.clip, volume: volume), cam.transform.position, 0f, 5f);
@@ -126,6 +139,7 @@ namespace SomethingIsCalling
             ShowCaption(line.caption);
             yield return new WaitForSeconds(line.Length + captionHold);
             if (_caption != null) _caption.gameObject.SetActive(false);
+            _talking = false;
         }
 
         void ShowCaption(string text)

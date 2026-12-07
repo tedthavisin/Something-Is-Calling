@@ -33,7 +33,15 @@ namespace SomethingIsCalling
         [Tooltip("Material using SomethingIsCalling/BinocularLens.")]
         public Material lensMaterial;
         [Tooltip("Height of the lens picture in pixels; it's 3:2, the shape of the two circles.")]
-        public int lensResolution = 720;
+        public int lensResolution = 1440;
+        [Header("Detail through the lenses")]
+        [Tooltip("Terrain trees stay full models out to this far in the lens view (they're flat billboards past the " +
+                 "terrain's own distance). Only what's in the narrow view is drawn, so it stays cheap.")]
+        public float lensTreeDistance = 300f;
+        [Tooltip("Terrain grass and details drawn out to this far in the lens view.")]
+        public float lensDetailDistance = 200f;
+        [Tooltip("Terrain mesh error in the lens view, pixels: lower is a finer ground.")]
+        [Range(1f, 20f)] public float lensPixelError = 1f;
         [Tooltip("How far in front of the eyes the view is drawn. Far, so the eyes don't converge on a near picture.")]
         public float viewDistance = 20f;
         [Tooltip("Steadiness: the filter's cut-off at rest, Hz. Lower is steadier but lags more.")]
@@ -116,13 +124,41 @@ namespace SomethingIsCalling
             _fogChanged = true;
             _fogBefore = RenderSettings.fogDensity;
             RenderSettings.fogDensity = _fogBefore * fogInView;
+            // magnified, the terrain's distance cut-offs show: flat trees, bare ground, a coarse mesh
+            _terrains = Terrain.activeTerrains;
+            if (_terrainBefore == null || _terrainBefore.Length != _terrains.Length) _terrainBefore = new Vector4[_terrains.Length];
+            for (int i = 0; i < _terrains.Length; i++)
+            {
+                var t = _terrains[i];
+                if (t == null) continue;
+                _terrainBefore[i] = new Vector4(t.treeBillboardDistance, t.detailObjectDistance, t.heightmapPixelError, t.basemapDistance);
+                t.treeBillboardDistance = Mathf.Max(t.treeBillboardDistance, lensTreeDistance);
+                t.detailObjectDistance = Mathf.Max(t.detailObjectDistance, lensDetailDistance);
+                t.heightmapPixelError = Mathf.Min(t.heightmapPixelError, lensPixelError);
+                t.basemapDistance = Mathf.Max(t.basemapDistance, lensTreeDistance);
+            }
         }
+
+        Terrain[] _terrains;
+        Vector4[] _terrainBefore;
 
         void AfterLens(ScriptableRenderContext context, Camera camera)
         {
             if (camera != _lensCam || !_fogChanged) return;
             _fogChanged = false;
             RenderSettings.fogDensity = _fogBefore;
+            if (_terrains == null) return;
+            for (int i = 0; i < _terrains.Length; i++)
+            {
+                var t = _terrains[i];
+                if (t == null) continue;
+                var b = _terrainBefore[i];
+                t.treeBillboardDistance = b.x;
+                t.detailObjectDistance = b.y;
+                t.heightmapPixelError = b.z;
+                t.basemapDistance = b.w;
+            }
+            _terrains = null;
         }
 
         public void Interact()

@@ -45,6 +45,33 @@ namespace SomethingIsCalling.EditorTools
             "PUT THE LIGHT ON IT.\n" +
             "They hate the light.   - R.";
 
+        const string RulesTitle = "TOWER FOUR\nNIGHT RULES";
+
+        const string Rules =
+            "1.  Ruth calls ON THE HOUR. Never in between.\n" +
+            "2.  She opens \"Tower Four, Dispatch.\"\n" +
+            "      Your sign first, then hers.\n" +
+            "3.  She calls you \"Four\". Never \"kid\".\n" +
+            "4.  Reports are looked at FROM THE CAB,\n" +
+            "      with the binoculars. Nobody sends\n" +
+            "      you out on the catwalk for one.\n" +
+            "5.  If it sounds wrong, DON'T ANSWER.\n" +
+            "      Don't even key up.\n" +
+            "6.  Your own voice on the radio\n" +
+            "      is NOT YOU.\n" +
+            "7.  KEEP THE TRAPDOOR LOCKED.\n" +
+            "      No power, no lock: restart the\n" +
+            "      generator, then lock it again.\n" +
+            "8.  Keep the stove fed. Cold glass fogs\n" +
+            "      over and you're blind up here.\n" +
+            "9.  Something on the stairs or catwalk?\n" +
+            "      PUT THE LIGHT ON IT.\n" +
+            "      (It only charges while the generator runs.)\n" +
+            "10. Your relief comes at first light.\n" +
+            "      Nobody else comes up this tower.";
+
+        const string RulesFooter = "Cold Creek District Fire Lookout Program";
+
         [MenuItem("Tools/Something Is Calling/Set Up Cab Extras")]
         public static void Run()
         {
@@ -89,6 +116,15 @@ namespace SomethingIsCalling.EditorTools
                 }
             }
 
+            // the rules poster, taped to the inside of the window left of the door, at eye height
+            Physics.SyncTransforms();
+            var glass = Physics.RaycastAll(new Vector3(-1.4f, 31.95f, 0f), Vector3.back, 6f, ~0, QueryTriggerInteraction.Ignore)
+                .OrderBy(h => h.distance).FirstOrDefault();
+            var posterAt = glass.collider != null ? glass.point : new Vector3(-1.4f, 31.95f, -3.52f);
+            posterAt.y = 32.15f;      // big: from just over the sill to near the top of the glass, between the posts
+            var posterNormal = glass.collider != null ? glass.normal : Vector3.forward;
+            Poster("Rules Poster", posterAt, posterNormal, 0.9f, 1.2f, textMaterial).SetParent(extras.transform, true);
+
             // the thermometer, on the strip of wall right of the door
             var stove = Find<WoodStove>(scene);
             var wall = WallFace(new Vector3(0.605f, 31.75f, 0f), Vector3.back);
@@ -114,6 +150,7 @@ namespace SomethingIsCalling.EditorTools
 
             var thoughts = SetupUtil.Get<PlayerThoughts>(root);
             thoughts.director = director;
+            thoughts.radio = Find<RadioController>(scene);
             thoughts.blackout = night != null ? night.blackoutThought : null;
             thoughts.patrol = night != null ? night.patrolThought : null;
             thoughts.ownVoiceReaction = night != null ? night.ownVoiceThought : null;
@@ -167,6 +204,76 @@ namespace SomethingIsCalling.EditorTools
                 .OrderBy(h => h.distance).ToArray();
             if (hits.Length > 0) return hits[0];
             return new RaycastHit { point = from + direction * 3.52f, normal = -direction };
+        }
+
+        // ------------------------------------------------------------------ the rules poster
+
+        /// <summary>A paper poster on the wall: a red title, the rules in dark ink, a small footer.</summary>
+        static Transform Poster(string name, Vector3 onWall, Vector3 normal, float width, float height, Material textMaterial)
+        {
+            var paper = SetupUtil.MakeMaterial("M_Poster", "Universal Render Pipeline/Lit", m =>
+            {
+                m.SetColor("_BaseColor", new Color(0.94f, 0.91f, 0.82f));
+                m.SetFloat("_Smoothness", 0.1f);
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", new Color(0.16f, 0.15f, 0.12f));   // reads in a dark cab
+            });
+            var edge = SetupUtil.MakeMaterial("M_PosterEdge", "Universal Render Pipeline/Lit", m =>
+            {
+                m.SetColor("_BaseColor", new Color(0.45f, 0.08f, 0.06f));
+                m.SetFloat("_Smoothness", 0.1f);
+            });
+
+            var root = new GameObject(name).transform;
+            root.SetPositionAndRotation(onWall + normal * 0.004f, Quaternion.LookRotation(-normal, Vector3.up));
+
+            Quad(root, "Border", edge, new Vector3(0f, 0f, 0.001f), new Vector2(width + 0.025f, height + 0.025f));
+            Quad(root, "Paper", paper, Vector3.zero, new Vector2(width, height));
+
+            // linear values: a dark red and the dark blue ink
+            var red = new Color(0.25f, 0.012f, 0.008f);
+            var title = Label(root, "Title", RulesTitle, TextAnchor.UpperCenter, TextAlignment.Center, red, textMaterial, FontStyle.Bold);
+            title.transform.localPosition = new Vector3(0f, height * 0.5f - 0.03f, -0.002f);
+            FitText(title, width * 0.66f, height * 0.09f);
+
+            var rules = Label(root, "Rules", Rules, TextAnchor.UpperLeft, TextAlignment.Left, Ink, textMaterial, FontStyle.Normal);
+            rules.transform.localPosition = new Vector3(-width * 0.44f, height * 0.5f - height * 0.215f, -0.002f);
+            FitText(rules, width * 0.88f, height * 0.66f);
+
+            var footer = Label(root, "Footer", RulesFooter, TextAnchor.LowerCenter, TextAlignment.Center, red, textMaterial, FontStyle.Italic);
+            footer.transform.localPosition = new Vector3(0f, -height * 0.5f + 0.02f, -0.002f);
+            FitText(footer, width * 0.75f, height * 0.03f);
+            return root;
+        }
+
+        static void Quad(Transform parent, string name, Material material, Vector3 at, Vector2 size)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            go.name = name;
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = material;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = at;
+            go.transform.localScale = new Vector3(size.x, size.y, 1f);
+        }
+
+        static TextMesh Label(Transform parent, string name, string text, TextAnchor anchor, TextAlignment align, Color color,
+                              Material textMaterial, FontStyle style)
+        {
+            var label = new GameObject(name).AddComponent<TextMesh>();
+            label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 64;
+            label.fontStyle = style;
+            label.anchor = anchor;
+            label.alignment = align;
+            label.color = color;
+            label.text = text;
+            label.GetComponent<MeshRenderer>().sharedMaterial = textMaterial;
+            label.gameObject.AddComponent<WorldLabel>();
+            label.transform.SetParent(parent, false);
+            return label;
         }
 
         // ------------------------------------------------------------------ sticky notes

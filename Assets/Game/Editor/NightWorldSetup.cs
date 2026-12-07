@@ -393,7 +393,7 @@ namespace SomethingIsCalling.EditorTools
             bino.holdPosition = new Vector3(0.12f, -0.16f, 0.32f);
             bino.eyeDistance = 0.18f;
             bino.letGoDistance = 0.26f;
-            bino.lensResolution = 720;
+            bino.lensResolution = 1440;
             bino.viewDistance = 20f;
             EditorUtility.SetDirty(bino);
         }
