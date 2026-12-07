@@ -335,6 +335,46 @@ into radio clips by `Tools/RadioPlaceholders/build_radio_audio_v2.py`, which als
 source lines and makes N04. To replace a take, overwrite `takes_v2/<ID>.mp3` (and its `takes_v2/words/<ID>.json` if
 fakes are cut from it), rerun the script, then import again. It needs numpy, scipy and ffmpeg.
 
+## The sky
+
+`SkyCycle` (`Sky/SkyCycle.cs`) follows the `NightClock` and moves the moon and sun the way the real sky does: round
+the pole star, 15° an hour, for a northern latitude (44°N) in December. The moon is 49° up in the southwest at midnight,
+sinks through the west and sets west-northwest at 4:48, so the last hour of the night is dark; it's only low enough to
+see from the cab windows after about 2:30. The sky starts to lighten about 5, and the sun rises east-southeast at 6:12,
+low and slow, angling south. After the clock stops at dawn the sky keeps going at half pace for 45 in-game minutes,
+so the sun lingers on the horizon through the ending. The night is darker than the scene as authored (moonlight at 0.7
+of it) and the morning is dim and grey; all of it is on the component (latitude, moon and sun declination, set and
+rise times, colours).
+
+You can see the moon and the sun: two quads (`MoonDisc`, `SunDisc`, shader `Shaders/SkyDisc`) kept 240 m out along their
+lights, inside the camera's 260 m far clip, so trees pass in front of them. They ignore fog, like the anomalies. Both look
+a little larger low on the horizon than high up (`horizonSwell`), and the sun's disc shows in full as soon as it clears
+the trees, even while its light is still weak.
+
+**Blood moon.** As insanity climbs from 45 to 90 the moon, and its light, turn red (`bloodMoonRange`, `bloodMoonColor`).
+It eases over a few seconds, so it creeps up on the player rather than switching.
+
+**Dawn sounds.** `DawnAmbience` follows the sky: the owl stops calling once the sky starts to lighten, the wind calms to
+about half, and birds start in the trees below the tower, a few at first, then a chorus. The birds are real recordings
+in `Audio/Birds` (cardinal, robin and three songbird calls; sources and licenses in `Audio/Birds/CREDITS.md`, two of
+them CC BY, so keep that credit), each played from a random spot in the trees; Set Up Sky Cycle loads every clip in that
+folder into `birdCalls`, so adding a recording there adds a bird. Drop a recorded dawn chorus into `chorusLoop` to layer
+one under them. When the Echo hushes the forest the birds go quiet too.
+
+**Clouds.** Every one to three minutes a cloud covers the moon for 20-40 s (`MoonClouds`): the moonlight drops to a
+tenth or so and the ambient dims, so the forest goes properly dark and the flashlight matters. No meteors while it's
+overcast.
+
+**The moon going wrong** (`MoonOmens`, High insanity, 67+). While the player isn't looking, the moon jumps 45-110° to
+another part of the sky, light and shadows with it, and later goes back the same way. Stare at it and it may blink once,
+like an eye (+1.5 insanity).
+
+**Meteors** (`Meteors`). Real ones from about 12:24, every few minutes: a quick streak that burns out. Once a night,
+between 2:30 and about 3:40 and only at Mid insanity or above with the Echo prowling, a fake one falls: slower,
+reddening, curving down into the trees 90-160 m out, where it keeps glowing for 25 s. It's a lure (`Lure.Out`, through
+`Echo.Lured`, as the cries from the trees use): go out on the catwalk to look while it's up and the Echo comes up the stairs. To test, use
+**Drop the fake meteor now** on the component's context menu.
+
 ## The forest at night
 
 `ForestEvents` holds two things that make the night outside feel alive (and give the Echo more places to hide).
@@ -368,6 +408,10 @@ anomalies.
   usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
   their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it
   after the briefing.
+- **Set Up Sky Cycle**: rebuilds the scene's `SkyCycle` object (`SkyCycle`, `MoonClouds`, `MoonOmens`, `Meteors`,
+  `DawnAmbience`, a `Sunlight`, and the moon and sun discs; materials `M_MoonDisc`, `M_SunDisc`, `M_MeteorStreak` and
+  `M_FallenStar`), which moves the sky with the night clock (see
+  **The sky**). Run it any time.
 - **Set Up Forest Events**: rebuilds the scene's `ForestEvents` object (`Snowfall`, `DistantLights`; material
   `M_DistantGlow`). Run it any time.
 - **Set Up VR**: puts the tool belt on the rig and gives the mallet its upright grip (`ToolBeltSetup`); makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,

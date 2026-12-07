@@ -19,6 +19,10 @@ Shader "LookoutTower/NightSkyClouds"
         _CloudScale ("Scale", Float) = 0.16
         _CloudSpeed ("Drift (uv/s), xy = big, zw = detail", Vector) = (0.0035, 0.0018, 0.006, 0.003)
         _HorizonFade ("Horizon Fade", Range(0.01, 0.6)) = 0.22
+
+        [Header(Painted moon)]
+        _HideMoonDir ("Hide painted moon: direction to it", Vector) = (0, 1, 0, 0)
+        _HideMoonSize ("Hide painted moon: radius in degrees (0 = show it)", Range(0, 20)) = 0
     }
 
     SubShader
@@ -44,6 +48,8 @@ Shader "LookoutTower/NightSkyClouds"
             half _CloudCoverage, _CloudSoftness, _CloudOpacity, _HorizonFade;
             float _CloudScale;
             float4 _CloudSpeed;
+            float4 _HideMoonDir;
+            float _HideMoonSize;
 
             struct appdata_t
             {
@@ -83,6 +89,20 @@ Shader "LookoutTower/NightSkyClouds"
                 float2 tc = ToRadialCoords(i.texcoord);
                 half4 tex = tex2D(_MainTex, tc);
                 half3 c = DecodeHDR(tex, _MainTex_HDR);
+                if (_HideMoonSize > 0.0)
+                {
+                    // paint the panorama's moon out with the sky a little round to the side (SkyCycle moves its own)
+                    float3 d0 = normalize(i.texcoord);
+                    float ang = degrees(acos(saturate(dot(d0, normalize(_HideMoonDir.xyz)))));
+                    if (ang < _HideMoonSize * 1.6)
+                    {
+                        float s, cs;
+                        sincos(radians(_HideMoonSize * 3.5), s, cs);
+                        float3 d1 = float3(d0.x * cs - d0.z * s, d0.y, d0.x * s + d0.z * cs);
+                        half3 patch = DecodeHDR(tex2D(_MainTex, ToRadialCoords(d1)), _MainTex_HDR);
+                        c = lerp(patch, c, smoothstep(_HideMoonSize, _HideMoonSize * 1.6, ang));
+                    }
+                }
                 c = c * _Tint.rgb * unity_ColorSpaceDouble.rgb;
                 c *= _Exposure;
 
