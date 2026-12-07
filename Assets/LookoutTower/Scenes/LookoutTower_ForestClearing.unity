@@ -29336,6 +29336,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8778960077688198467, guid: f38b27b6ad1cb4482b56e8a363990bdc, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1172319419}
+    - targetCorrespondingSourceObject: {fileID: 8778960077688198467, guid: f38b27b6ad1cb4482b56e8a363990bdc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1172319420}
+    - targetCorrespondingSourceObject: {fileID: 8778960077688198467, guid: f38b27b6ad1cb4482b56e8a363990bdc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1172319421}
   m_SourcePrefab: {fileID: 100100000, guid: f38b27b6ad1cb4482b56e8a363990bdc, type: 3}
 --- !u!114 &1172319414 stripped
 MonoBehaviour:
@@ -29361,6 +29367,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.StairStalker
   walker: {fileID: 1172319414}
+  sounds: {fileID: 1172319420}
   path:
   - {fileID: 971214212}
   - {fileID: 1803983237}
@@ -29407,9 +29414,14 @@ MonoBehaviour:
   trapdoorLock: {fileID: 797447712}
   trapdoor: {fileID: 1904469825}
   flashlight: {fileID: 1267969965}
-  climbFrom: 13
-  landingPause: {x: 0.5, y: 2.5}
+  climbFrom: 0
+  runSpeed: 4.2
+  stairSpeed: 2.6
+  pauseChance: 0.12
+  landingPause: {x: 1.5, y: 4}
   repelSeconds: 1.5
+  repelWaypoints: 12
+  lurkSeconds: {x: 5, y: 9}
   knockSeconds: 5
   knockInsanity: 5
   knock:
@@ -29426,11 +29438,24 @@ MonoBehaviour:
     volume: 0.5
     pitch: 0.9
     pitchJitter: 0.15
+  bangsBeforeForcing: 3
+  bangGap: {x: 0.9, y: 2}
+  peekSeconds: {x: 1.2, y: 2.5}
+  holdGiveUpSeconds: 9
   cabCentre: {fileID: 1112893981}
   seeThrough:
     m_Center: {x: -0.76, y: 15.125, z: -0.05}
     m_Extent: {x: 1.26, y: 15.125, z: 2.07}
   cabHalfWidth: 3.6
+  aggression: 0
+  speedAtFull: 1.4
+  repelAtFull: 2
+  repelWaypointsAtFull: 4
+  lurkAtFull: 0.3
+  bangsAtFull: 1
+  peekAtFull: 0.3
+  holdAtFull: 2
+  pausesAtFull: 0.25
 --- !u!4 &1172319416 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5815935307811964396, guid: f38b27b6ad1cb4482b56e8a363990bdc, type: 3}
@@ -29468,17 +29493,97 @@ MonoBehaviour:
   pool: {fileID: 1708785006}
   prowl: {fileID: 124072280}
   stairs: {fileID: 1172319415}
+  catwalk: {fileID: 1172319421}
+  sounds: {fileID: 1172319420}
   sightings: {fileID: 1599555610}
   aim: {fileID: 2106857007}
   fromMinute: 120
   visitEvery: {x: 80, y: 60, z: 40}
   afterLure: 12
   lureWindow: 20
+  insanityInfluence: 1
   insanityPerSecond: 1.5
   maxPerSighting: 6
   paleMaterial: {fileID: 2100000, guid: 05e42b376f985804ab0cbdc65cb30258, type: 2}
   eyeMaterial: {fileID: 2100000, guid: c6848ab52a29bad4e81a22cbaa68ce96, type: 2}
   bloodMaterial: {fileID: 2100000, guid: 0a108813c87455c449f4cd1787aaeb94, type: 2}
+--- !u!114 &1172319420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 124072273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8ab25f760e084220816e12913266ade, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.SkinwalkerSounds
+  steps:
+  - {fileID: 8300000, guid: 5357e091d9b664732ad141153c8d6e09, type: 3}
+  - {fileID: 8300000, guid: 4587db83425c94f079b60e28b4394bfb, type: 3}
+  - {fileID: 8300000, guid: 54a3100fe2f994ac8b6620f64d247350, type: 3}
+  - {fileID: 8300000, guid: 7d2a54e2aa11641c7b1e69208d523969, type: 3}
+  claws:
+  - {fileID: 8300000, guid: c35da12a5ac4c40be99d5356bddfb12e, type: 3}
+  - {fileID: 8300000, guid: 7aeb60b5982114304a5ca2dd4fb982a6, type: 3}
+  - {fileID: 8300000, guid: 35dd128cb50224670985c499b9808e5f, type: 3}
+  breathLoop: {fileID: 8300000, guid: 22312189e94934384a5531c2cb750f06, type: 3}
+  shriek: {fileID: 8300000, guid: a76c4af66b0654ab787612ac3ad626a5, type: 3}
+  bangs:
+  - {fileID: 8300000, guid: 3e65f0c3d6c414a228fac636b66f9fa3, type: 3}
+  - {fileID: 8300000, guid: d845d47af6b6d4337ae08735e9092ced, type: 3}
+  scratch: {fileID: 8300000, guid: 6c24ddd3e47c14fd4afd29a54211f498, type: 3}
+  bite: {fileID: 8300000, guid: acda12718ec1b4bec892cb6830b3b873, type: 3}
+  stairVolume: 1
+  stairMinDistance: 8
+  stairGallop:
+  - 0.07
+  - 0.09
+  - 0.12
+  - 0.2
+  clawChance: 0.35
+  stumbleChance: 0.07
+  stairReferenceSpeed: 2.6
+  groundVolume: 0.2
+  climbVolume: 0.65
+  catwalkVolume: 0.8
+  maxDistance: 75
+  breathVolume: 0.9
+  breathMinDistance: 3
+  breathAnchor: {fileID: 999785588}
+  shriekVolume: 1
+  bangVolume: 1
+  scratchVolume: 0.7
+--- !u!114 &1172319421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 124072273}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5abfcb77ca3ad498baf9f6eab95ed5dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.EchoCatwalk
+  walker: {fileID: 1172319414}
+  sounds: {fileID: 1172319420}
+  tower: {fileID: 1586244407}
+  cabDoor: {fileID: 1586244408}
+  patience: {x: 30, y: 10}
+  cooldown: 45
+  runSpeed: 4.2
+  climbSpeed: 2.2
+  catwalkSpeed: 3.4
+  stalkSpeed: 0.75
+  climbLean: 25
+  stalkSeconds: {x: 20, y: 35}
+  approachRange: 3
+  eatDistance: 1.15
+  repelSeconds: {x: 1, y: 3}
+  aggression: 0
+  speedAtFull: 1.4
 --- !u!1001 &1179155254
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -38125,6 +38230,22 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6794895030289854057, guid: e20bde2459cf7ab4cac62648df760e74, type: 3}
   m_PrefabInstance: {fileID: 1586181708}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &1586244407 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7936337101892859111, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+  m_PrefabInstance: {fileID: 1904469815}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1586244408 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 144058063501250318, guid: bec32bdcb45d4437ca58605c43ef1d0f, type: 3}
+  m_PrefabInstance: {fileID: 1904469815}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64146b042882344c98f47ea3cd0d0a84, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.HingedOpenable
 --- !u!1001 &1590286521
 PrefabInstance:
   m_ObjectHideFlags: 0
