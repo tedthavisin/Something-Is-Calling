@@ -1,6 +1,7 @@
 using LookoutTower;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 namespace SomethingIsCalling
 {
@@ -41,7 +42,10 @@ namespace SomethingIsCalling
 
         public bool IsHeld => _grabs > 0 || _holder != null;
         public bool HeldOnDesktop => _holder != null;
-        public bool HeldInHand => _grabs > 0;
+        /// <summary>In a VR hand (not hanging in a holster on the tool belt).</summary>
+        public bool HeldInHand => _grabs > 0 && !InHolster;
+        /// <summary>VR: hanging in a socket (a holster on the tool belt) rather than held.</summary>
+        public bool InHolster => _grab != null && _grab.isSelected && _grab.firstInteractorSelecting is XRSocketInteractor;
 
         /// <summary>True when playing in VR, where things are picked up by grabbing rather than with E.</summary>
         protected static bool InVr => PlayerModeSwitch.VrActive;
