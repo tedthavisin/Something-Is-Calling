@@ -10,8 +10,11 @@ This uses the radio sound and the fake cutter from build_radio_audio.py, so the 
 
 - Ruth's lines: radio filter, mic click, hiss, squelch tail.
 - Player lines: dry (he's in the cab).
-- XY1, the player's voice played back by the Echo: performed whole, then sent over the radio like Ruth's lines.
-- XD1 to XD6: cut from the takes named in their Pieced-from column, at the Scribe word times in takes_v2/words/<ID>.json.
+- XY1, XD7 to XD11, XS1 and XC1 to XC4, the Echo's own words in a borrowed voice (Ruth's or the player's): performed whole, put through the Echo's voice, then sent over the radio like Ruth's lines.
+- T01, T02 and T05, the player talking to himself: dry, like his replies.
+- XD1 to XD6: cut from the takes named in their Pieced-from column, at the Scribe word times in takes_v2/words/<ID>.json,
+  then put through the Echo's voice (build_radio_audio.echo_voice): each word at its own wrong pitch and speed, some
+  catching on themselves, ring-modulated, doubled far below and bit-crushed.
 - N04: Ruth's "Tower Four, Dispatch" from D01, very quiet, off the hour.
 
     python Tools/RadioPlaceholders/build_radio_audio_v2.py [ID ...]
@@ -45,6 +48,20 @@ def build_n04():
     return body + bed * ramp
 
 
+def build_whole(cid):
+    """A fake the Echo says in its own words, not cut from anything: performed whole (XY1, XD7 to XD11, XS1, XC1 to
+    XC4, in Ruth's voice or the player's), put through the Echo's voice (every word at its own wrong pitch), then sent over the radio."""
+    rng = bra.rng_for(cid)
+    voice = bra.take(cid)
+    if os.path.exists(os.path.join(bra.TAKES, "words", cid + ".json")):
+        w = bra.spoken_words(cid)
+        bounds = [int((w[i][3] + w[i + 1][2]) / 2 * SR) for i in range(len(w) - 1)]
+    else:                                # no word times for XY1: split at the dips between words
+        voice = mp.trim(voice)
+        bounds = bra.quiet_bounds(voice)
+    return bra.transmit(mp.trim(bra.echo_voice(voice, bounds, rng)), rng)[0]
+
+
 def main():
     ap = argparse.ArgumentParser(description="Build the v2 radio clips from the ElevenLabs takes.")
     ap.add_argument("ids", nargs="*", help="only build these (default: every take, fake and N04)")
@@ -70,7 +87,9 @@ def main():
             clip = build_n04()
         elif cid in fakes:
             clip = bra.build_fake(cid, bra.fake_pieces(rows[cid]), report)
-        elif takes[cid]["voice"] == "You" and cid != "XY1":
+        elif cid.startswith("X"):        # a fake with its own take: performed whole
+            clip = build_whole(cid)
+        elif takes[cid]["voice"] == "You":
             clip = bra.dry(bra.take(cid))
         else:
             clip = bra.transmit(mp.trim(bra.take(cid)), bra.rng_for(cid))[0]

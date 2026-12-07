@@ -45,6 +45,10 @@ namespace SomethingIsCalling.EditorTools
             night.acknowledgements.Clear();
             night.sightings.Clear();
             night.reportRight = night.reportNothing = night.reportWrong = night.reportChase = null;
+            night.blackoutThought = night.patrolThought = null;
+            night.ownVoiceThought = null;
+            night.stoveTaunt = null;
+            night.ignoredChain.Clear();
             _lastReport = "";
             var lines = new Dictionary<string, RadioLine>();
             var problems = new List<string>();
@@ -104,6 +108,28 @@ namespace SomethingIsCalling.EditorTools
                                 else if (notes.Contains("nothing")) night.reportNothing = line;
                                 else night.reportRight = line;
                             }
+                        }
+                        break;
+                    case "The player, to himself":
+                        foreach (var row in table.Rows)
+                        {
+                            var line = Line(lines, row["ID"], Voice.You, LineKind.Reply, row["Line"]);
+                            if (row["ID"] == "T01") night.blackoutThought = line;
+                            else if (row["ID"] == "T02") night.patrolThought = line;
+                            else if (row["ID"] == "T05") night.ownVoiceThought = line;
+                        }
+                        break;
+                    case "The Echo's taunts":
+                        foreach (var row in table.Rows)
+                        {
+                            var line = Line(lines, row["ID"], ParseVoice(row["Voice"]), LineKind.Fake, row["Line"]);
+                            line.piecedFrom = new string[0];
+                            line.wants = ParseLure(row["Wants"]);
+                            line.look = EchoLook.None;
+                            line.tier = 0;
+                            line.unlockedBy = "";
+                            if (line.id.StartsWith("XS")) night.stoveTaunt = line;
+                            else night.ignoredChain.Add(line);
                         }
                         break;
                     case "Radio hallucinations":
@@ -268,7 +294,7 @@ namespace SomethingIsCalling.EditorTools
 
         static Lure ParseLure(string s) => s.Trim() == "Out" ? Lure.Out : s.Trim() == "Open" ? Lure.Open : Lure.None;
 
-        static string[] Pieces(string s) => s.Split('/').Select(p => p.Trim()).Where(p => p.Length > 0).ToArray();
+        static string[] Pieces(string s) => s.Split('/').Select(p => p.Trim()).Where(p => p.Length > 0 && p != "—" && p != "-").ToArray();
 
         static NightTask ParseTask(string notes)
         {

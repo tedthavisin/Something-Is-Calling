@@ -7,9 +7,11 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Attachment;
 using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Climbing;
 using UnityEngine.XR.Interaction.Toolkit.Locomotion.Gravity;
@@ -68,14 +70,23 @@ namespace SomethingIsCalling.EditorTools
             comfort.textMaterial = worldText;
             EditorUtility.SetDirty(comfort);
 
-            MakeGrabbable(Find<RadioHandset>(scene));
+            // a far grab (pointing from across the cab) pulls the thing into the hand instead of holding it out at the
+            // end of the ray
+            foreach (var hand in mode.xrRig.GetComponentsInChildren<NearFarInteractor>(true))
+            {
+                hand.farAttachMode = InteractorFarAttachMode.Near;
+                EditorUtility.SetDirty(hand);
+            }
+
+            // the microphone hangs on its cord: grabbed from afar it stays where it is rather than flying to the hand
+            Tethered(MakeGrabbable(Find<RadioHandset>(scene)));
             MakeLogGrabbable();
             // generator task (if it's been set up): the ice mallet, and the starter handle, which follows the hand itself
             MakeGrabbable(Find<IceMallet>(scene));
             // night: the binoculars (raised to the eyes to look through them)
             MakeGrabbable(Find<Binoculars>(scene));
             var starter = Find<StarterCord>(scene);
-            if (starter != null) MakeGrabbable(starter.gameObject, starter.GrabStarted, starter.GrabEnded, false, followHand: false);
+            if (starter != null) Tethered(MakeGrabbable(starter.gameObject, starter.GrabStarted, starter.GrabEnded, false, followHand: false));
             // the reply rows stand upright, facing the player: the finger pushes into them
             foreach (var row in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<ReplyButton>(true)))
                 MakePokeable(row.gameObject, row.Press, PokeAxis.Z);
@@ -192,11 +203,56 @@ namespace SomethingIsCalling.EditorTools
             area.upNormalToleranceDegrees = 30f;
             area.matchOrientation = MatchOrientation.WorldSpaceUp;
             EditorUtility.SetDirty(area);
+
+            MakeRoofBlocker(scene);
         }
 
-        static void MakeGrabbable(HeldItem item)
+        const string RoofBlockerName = "VR Roof Blocker";
+
+        /// <summary>
+        /// The tower's collision mesh has no roof: a teleport arc thrown upward went through it and came down on the top
+        /// of the cab walls, or on the ledges above the windows. A solid slab from just over the window tops to the roof's
+        /// skin stops the arc there (it isn't a teleport floor, so the arc shows no target). It's 2.35 m over the floor,
+        /// above anyone's head.
+        /// </summary>
+        static void MakeRoofBlocker(Scene scene)
         {
-            if (item != null) MakeGrabbable(item.gameObject, item.GrabStarted, item.GrabEnded, false);
+            var roof = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(true))
+                .FirstOrDefault(r => r.name == "Cab_Roof");
+            var shell = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Renderer>(true))
+                .FirstOrDefault(r => r.name == "Cab_Shell");
+            if (roof == null || shell == null) { Debug.LogWarning("[Radio] No cab roof to block teleports on."); return; }
+
+            var go = scene.GetRootGameObjects().FirstOrDefault(g => g.name == RoofBlockerName);
+            if (go == null)
+            {
+                go = new GameObject(RoofBlockerName);
+                SceneManager.MoveGameObjectToScene(go, scene);
+            }
+            go.isStatic = true;
+            go.layer = 0;
+            // from just over the window tops (0.45 m under the top of the walls) to 0.3 m over the walls, as wide as the eaves
+            var wallTop = shell.bounds.max.y;
+            float bottom = wallTop - 0.5f, top = wallTop + 0.3f;
+            var r = roof.bounds;
+            go.transform.SetPositionAndRotation(new Vector3(r.center.x, (bottom + top) * 0.5f, r.center.z), Quaternion.identity);
+            go.transform.localScale = Vector3.one;
+            var box = go.GetComponent<BoxCollider>();
+            if (box == null) box = go.AddComponent<BoxCollider>();
+            box.center = Vector3.zero;
+            box.size = new Vector3(r.size.x, top - bottom, r.size.z);
+            EditorUtility.SetDirty(go);
+        }
+
+        static XRGrabInteractable MakeGrabbable(HeldItem item)
+            => item != null ? MakeGrabbable(item.gameObject, item.GrabStarted, item.GrabEnded, false) : null;
+
+        /// <summary>On a cord or a pull rope: a far grab holds it where the ray met it instead of pulling it to the hand.</summary>
+        static void Tethered(XRGrabInteractable grab)
+        {
+            if (grab == null) return;
+            grab.farAttachMode = InteractableFarAttachMode.Far;
+            EditorUtility.SetDirty(grab);
         }
 
         /// <summary>The firewood log prefab gets the same grab.</summary>
@@ -236,6 +292,8 @@ namespace SomethingIsCalling.EditorTools
             grab.useDynamicAttach = true;      // held where the hand closed on it
             grab.trackPosition = followHand;
             grab.trackRotation = followHand;
+            grab.farAttachMode = InteractableFarAttachMode.DeferToInteractor;   // comes to the hand (see Run)
+            grab.snapToColliderVolume = true;  // held by its nearest edge, not at arm's length
             Wire(grab.selectEntered, started);
             Wire(grab.selectExited, ended);
             EditorUtility.SetDirty(grab);

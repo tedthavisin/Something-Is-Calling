@@ -71,6 +71,9 @@ namespace SomethingIsCalling.EditorTools
             start.textMaterial = textMaterial;
             start.modeSwitch = Find<PlayerModeSwitch>(scene);
 
+            // the player's own lines, the hallucinations and the jumpscare (Set Up Cab Extras does the rest)
+            CabExtrasSetup.WireNight(scene, root, outcome, textMaterial);
+
             // the night starts after Ruth's briefing, not with the scene
             clock.runOnStart = false;
             EditorUtility.SetDirty(clock);

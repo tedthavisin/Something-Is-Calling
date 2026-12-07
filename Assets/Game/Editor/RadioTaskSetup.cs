@@ -350,10 +350,25 @@ namespace SomethingIsCalling.EditorTools
                 // a re-run of the radio setup makes a fresh caption on the radio: drop the one moved here last time
                 var stale = panelRoot.Find(caption.name);
                 if (stale != null && stale != caption.transform) Object.DestroyImmediate(stale.gameObject);
-                caption.transform.SetParent(panelRoot, false);
-                caption.transform.localPosition = new Vector3(-MonitorScreen.x * 0.5f + 0.04f, halfHeight - 0.03f, -0.014f);
-                caption.transform.localRotation = Quaternion.identity;
-                caption.transform.localScale = Vector3.one;
+                var captionAt = new Vector3(-MonitorScreen.x * 0.5f + 0.04f, halfHeight - 0.03f, -0.014f);
+                if (PrefabUtility.IsPartOfPrefabInstance(caption))
+                {
+                    // the caption belongs to the tower's prefab and can't leave it: put it in the same place on the
+                    // screen without moving it out (moving it failed silently, which left the monitor's numbers on the
+                    // radio: beside it, facing the wrong way)
+                    var t = caption.transform;
+                    t.SetPositionAndRotation(panelRoot.TransformPoint(captionAt), panelRoot.rotation);
+                    var parentScale = t.parent != null ? t.parent.lossyScale : Vector3.one;
+                    var want = panelRoot.lossyScale;
+                    t.localScale = new Vector3(want.x / parentScale.x, want.y / parentScale.y, want.z / parentScale.z);
+                }
+                else
+                {
+                    caption.transform.SetParent(panelRoot, false);
+                    caption.transform.localPosition = captionAt;
+                    caption.transform.localRotation = Quaternion.identity;
+                    caption.transform.localScale = Vector3.one;
+                }
                 caption.anchor = TextAnchor.UpperLeft;
                 caption.alignment = TextAlignment.Left;
                 caption.characterSize = MonitorCaptionSize;

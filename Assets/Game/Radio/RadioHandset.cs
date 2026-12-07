@@ -37,11 +37,14 @@ namespace SomethingIsCalling
 
         [Tooltip("Caption lines shown at once; a longer line scrolls with the voice.")]
         [Min(1)] public int captionRows = 3;
+        [Tooltip("Seconds a caption stays up after its line has finished, so it can be read to the end. The next line "
+                 + "or reply replaces it sooner.")]
+        [Min(0f)] public float captionHoldSeconds = 30f;
 
         Vector3 _restPosition;
         Quaternion _restRotation;
         string[] _captionLines;
-        float _captionStart, _captionLength;
+        float _captionStart, _captionLength, _captionClearAt = -1f;
         int _captionShown = -1;
 
         protected override bool FillsHands => false;
@@ -149,7 +152,7 @@ namespace SomethingIsCalling
             if (staticSource != null) staticSource.Stop();
             if (voiceSource != null) voiceSource.Stop();
             if (t.dry && replySource != null) replySource.Stop();
-            ShowCaption(null);
+            HoldCaption();
         }
 
         void OnReplied(RadioLine reply)
@@ -168,7 +171,15 @@ namespace SomethingIsCalling
             // the power going mid-reply cuts the player's voice too: the radio's dead, so is the mic
             if (how == TransmissionEnd.Lost) OnStopped(t);
             if (reply != null && replySource != null && how != TransmissionEnd.Replied) replySource.Stop();
-            ShowCaption(null);
+            if (how == TransmissionEnd.Lost) ShowCaption(null);    // the radio died: so did its screen's text
+            else HoldCaption();
+        }
+
+        /// <summary>The line is over: its caption stays up for <see cref="captionHoldSeconds"/>, then clears.</summary>
+        void HoldCaption()
+        {
+            if (_captionLines == null) return;
+            _captionClearAt = Time.time + captionHoldSeconds;
         }
 
         static string Speaker(Voice v) => v == Voice.None ? "Radio" : v == Voice.Dispatch ? "Dispatch" : v.ToString();
@@ -180,6 +191,7 @@ namespace SomethingIsCalling
             _captionStart = Time.time;
             _captionLength = seconds;
             _captionShown = -1;
+            _captionClearAt = -1f;
             if (captionText != null && _captionLines == null) captionText.text = "";
             ScrollCaption();
         }
@@ -187,6 +199,11 @@ namespace SomethingIsCalling
         void ScrollCaption()
         {
             if (captionText == null || _captionLines == null) return;
+            if (_captionClearAt >= 0f && Time.time >= _captionClearAt)
+            {
+                ShowCaption(null);
+                return;
+            }
             int extra = Mathf.Max(0, _captionLines.Length - captionRows);
             float f = _captionLength > 0f ? Mathf.Clamp01((Time.time - _captionStart) / _captionLength) : 0f;
             int first = Mathf.Min(extra, Mathf.FloorToInt(f * (extra + 1)));
