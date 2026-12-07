@@ -82,7 +82,9 @@ namespace SomethingIsCalling.EditorTools
             Tethered(MakeGrabbable(Find<RadioHandset>(scene)));
             MakeLogGrabbable();
             // generator task (if it's been set up): the ice mallet, and the starter handle, which follows the hand itself
-            MakeGrabbable(Find<IceMallet>(scene));
+            var mallet = Find<IceMallet>(scene);
+            MakeGrabbable(mallet);
+            ToolBeltSetup.SetUpMalletGrip(mallet);      // held upright by its handle
             // night: the binoculars (raised to the eyes to look through them)
             MakeGrabbable(Find<Binoculars>(scene));
             var starter = Find<StarterCord>(scene);
@@ -92,6 +94,8 @@ namespace SomethingIsCalling.EditorTools
                 MakePokeable(row.gameObject, row.Press, PokeAxis.Z);
 
             MakeTeleportFloors(scene);
+            // a belt with a holster on each hip: the flashlight's and the mallet's
+            ToolBeltSetup.SetUpToolBelt(mode.xrRig, Find<Flashlight>(scene), mallet);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
@@ -176,8 +180,10 @@ namespace SomethingIsCalling.EditorTools
 
         /// <summary>
         /// The rig's teleport rays (thumbstick forward) land on the tower's floors and the forest ground: its level,
-        /// upward-facing surfaces only, so not on walls. Props, doors and the trapdoor are separate colliders and
-        /// aren't listed, so the ray stops at them without a target.
+        /// upward-facing surfaces only, so not on walls, and only where there's floor under the whole of the player's
+        /// feet and room for their body (<see cref="StandableTeleportArea"/>), so not on the railing tops or the window
+        /// sills. Props, doors and the trapdoor are separate colliders and aren't listed, so the ray stops at them
+        /// without a target.
         /// </summary>
         static void MakeTeleportFloors(Scene scene)
         {
@@ -194,8 +200,11 @@ namespace SomethingIsCalling.EditorTools
                 go = new GameObject(TeleportFloorsName);
                 SceneManager.MoveGameObjectToScene(go, scene);
             }
-            var area = go.GetComponent<TeleportationArea>();
-            if (area == null) area = go.AddComponent<TeleportationArea>();
+            // only where someone could stand: not the railing tops, the window sills or other narrow ledges
+            var plain = go.GetComponent<TeleportationArea>();
+            if (plain != null && !(plain is StandableTeleportArea)) Object.DestroyImmediate(plain);
+            var area = go.GetComponent<StandableTeleportArea>();
+            if (area == null) area = go.AddComponent<StandableTeleportArea>();
             area.colliders.Clear();
             area.colliders.AddRange(floors);
             area.interactionLayers = InteractionLayerMask.GetMask("Teleport");

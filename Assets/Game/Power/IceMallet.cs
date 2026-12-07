@@ -9,7 +9,8 @@ namespace SomethingIsCalling
     /// The rubber mallet for knocking ice off the generator. It lives on a <see cref="MalletHook"/> by the trapdoor ("the hammer", on the radio).
     /// Desktop: carried in front of the camera; <b>E</b> on the generator swings it, <b>G</b> hangs it back up. VR:
     /// grabbed and hit against the generator: each time the head touches the iced generator, a layer of ice comes off. Let go of anywhere but the hook, it falls and returns to the hook a few
-    /// seconds later (or at once if it drops off the catwalk).
+    /// seconds later (or at once if it drops off the catwalk). It's held upright by its handle, and hangs head-up in its
+    /// holster on the tool belt (<see cref="ToolBelt"/>), where it stays.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public class IceMallet : HeldItem
@@ -63,7 +64,7 @@ namespace SomethingIsCalling
             _dropPending = false;
             _swingT = -1f;
             holdRotation = _baseHold;
-            if (hook != null) hook.PlayTake();
+            if (hook != null && !InHolster) hook.PlayTake();   // not when it's slipped into the belt
         }
 
         protected override void OnReleased()

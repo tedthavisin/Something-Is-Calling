@@ -202,7 +202,17 @@ So the generator needs a visit every 3 to 4 minutes. From frozen solid it takes 
 | Pull the starter cord | **E** on the stalled generator, once per pull | Grab the T-handle and yank it out at least 35 cm |
 
 The player carries one thing at a time on the desktop: a log or the mallet (`HeldItem.DesktopHeld`). A mallet dropped
-in VR returns to its hook after 5 seconds, or at once if it falls off the catwalk.
+in VR returns to its hook after 5 seconds, or at once if it falls off the catwalk. In VR it's held upright by the bottom
+of its handle, a face of the head forward, however the hand closes on it (its `Grip`), and it can hang on the tool belt.
+
+### The tool belt (VR)
+
+A belt at the player's waist (`ToolBelt`, on the rig) with a holster on each hip (`ToolHolster`): the flashlight's
+sleeve on the left, the mallet's loop on the right. Let go of a tool by its holster and it slips in and hangs there
+(the flashlight lens down, the mallet head up), leaving both hands free; grab it to take it out. Each holster takes
+only its own tool. The belt follows the body, not the head: below the eyes at 60% of their height (lower when
+crouching), and turning only once the head has looked more than 40° away. A holstered tool stays put: the mallet doesn't
+go back to its hook, and the flashlight isn't taken for lost.
 
 The engine sound is made in code (`EngineHum`) because there's no engine recording yet; the ice knocks and the pull
 use trimmed door and ratchet sounds as stand-ins. `Power` (`Power.On`, `Power.Changed`) is what the lights
@@ -222,6 +232,9 @@ What Ruth tells the player about the tower is true:
   (`Generated/Catwalk`). They're too narrow to fall through.
 - **The flashlight battery (I04).** About 3 minutes of light from full, dimming in the last fifth. A flat one won't
   switch on. It charges on its charger (a minute from flat), only while the generator runs (`FlashlightBattery`).
+- **The flashlight's beam.** A strong spot (intensity 6.5, a 30° hot spot in its 55° cone, reaching 28 m) with a beam
+  you can see in the air (`FlashlightBeamVisual`, shader `SomethingIsCalling/LightBeam`): a soft cone up to 10 m long
+  that stops where the light lands on something and dims with the battery.
 - **Comfort.** Within 2 m of the lit stove or a powered lamp, insanity falls by 0.2 a second (`Comfort`).
 
 ### The thing on the stairs
@@ -335,13 +348,18 @@ fakes are cut from it), rerun the script, then import again. It needs numpy, sci
   `GeneratorTask` object (`Blackout`).
 - **Set Up Night**: imports the radio script; in the `LookoutTower` prefab, moves the firewood pile by the door and
   cuts the missing planks; and rebuilds the scene's `NightTask` object (`NightDirector`, `EchoPool`, `NightOutcome`, the
-  trapdoor bolt, the stalker's path up the stairs). It also puts the battery on the flashlight, makes the binoculars
+  trapdoor bolt, the stalker's path up the stairs). It also puts the battery and the visible beam on the flashlight, makes the binoculars
   usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
   their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it
   after the briefing.
-- **Set Up VR**: makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
-  and the reply rows pokeable, for the scene's `Player (VR Rig)`. Run it last, and again after
-  **Set Up Radio Task**, which rebuilds the buttons.
+- **Set Up VR**: puts the tool belt on the rig and gives the mallet its upright grip (`ToolBeltSetup`); makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
+  and the reply rows pokeable, for the scene's `Player (VR Rig)`. It also sets where the teleport arc can land
+  (`VR Teleport Floors`, a `StandableTeleportArea`): the tower's floors, stairs and the forest ground, but only where
+  the body fits (floor on both sides of the spot, room above it, a body's width from any wall or window). Aimed too
+  close to a wall, the glass, the railing or furniture, it lands up to 40 cm away where it fits, on the same side; the
+  railing tops, the window sills, the slab over the ceiling and the roof show the blocked arc. A slab under the cab
+  roof (`VR Roof Blocker`) stops arcs thrown up at it.
+  Run it last, and again after **Set Up Radio Task**, which rebuilds the buttons.
 
 Run them in this order: Radio, Stove, Generator, Night, VR.
 

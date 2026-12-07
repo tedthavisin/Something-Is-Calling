@@ -273,6 +273,7 @@ namespace SomethingIsCalling.EditorTools
             var flashlight = all.Select(t => t.GetComponent<Flashlight>()).FirstOrDefault(f => f != null);
             if (flashlight != null)
             {
+                ToolBeltSetup.SetUpFlashlightBeam(flashlight);     // brighter, with a beam you can see
                 var battery = Get<FlashlightBattery>(flashlight.gameObject);
                 battery.charger = all.Select(t => t.GetComponent<FlashlightCharger>()).FirstOrDefault(c => c != null);
                 EditorUtility.SetDirty(battery);
