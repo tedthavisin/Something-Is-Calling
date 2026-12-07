@@ -15,6 +15,10 @@ Calls play from the radio's speaker, with a caption above it. After a call that 
 appear on the panel above the radio for 10 seconds. To say one, lift the microphone and pick it: the player says it
 in their own voice. Picking nothing is staying silent.
 
+One voice at a time (`VoiceChannel`): a call waits for the player to finish a thought or a whisper to fade, the player
+only thinks aloud when the radio is quiet (a thought that waits more than a minute goes unsaid), and a whisper never
+starts over the radio or a thought.
+
 | Call | Player does | Result (insanity) |
 |---|---|---|
 | Real, expects an answer | Answers | Succeeded (-3) |
@@ -212,9 +216,10 @@ What Ruth tells the player about the tower is true:
   has power. **E** on it (VR: point and pull the trigger) locks or unlocks the trapdoor. It starts locked. When the
   generator stops, the bolt lets go, and it stays unlocked until the power is back and the player locks it again
   (`TrapdoorLock`).
-- **The missing plank (I04).** One plank is gone from the east catwalk, in line with the top of the stairs, so the
-  player can look (and shine the flashlight) down at the stairs. The cut is made in the tower's own meshes
-  (`Generated/Catwalk`). It's too narrow to fall through.
+- **The missing planks (I04).** One plank is gone from the east catwalk, in line with the top of the stairs, so the
+  player can look (and shine the flashlight) down at the stairs. Four more are gone around the catwalk (one west, one
+  north, one south, a second east) to look down through. The cuts are made in the tower's own meshes
+  (`Generated/Catwalk`). They're too narrow to fall through.
 - **The flashlight battery (I04).** About 3 minutes of light from full, dimming in the last fifth. A flat one won't
   switch on. It charges on its charger (a minute from flat), only while the generator runs (`FlashlightBattery`).
 - **Comfort.** Within 2 m of the lit stove or a powered lamp, insanity falls by 0.2 a second (`Comfort`).
@@ -313,7 +318,7 @@ fakes are cut from it), rerun the script, then import again. It needs numpy, sci
   adds the ceiling light and the railing floodlight, puts the radio's dials on the power, and rebuilds the scene's
   `GeneratorTask` object (`Blackout`).
 - **Set Up Night**: imports the radio script; in the `LookoutTower` prefab, moves the firewood pile by the door and
-  cuts the missing plank; and rebuilds the scene's `NightTask` object (`NightDirector`, `EchoPool`, `NightOutcome`, the
+  cuts the missing planks; and rebuilds the scene's `NightTask` object (`NightDirector`, `EchoPool`, `NightOutcome`, the
   trapdoor bolt, the stalker's path up the stairs). It also puts the battery on the flashlight, makes the binoculars
   usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
   their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it

@@ -15561,6 +15561,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LookoutTower.VrBodyGuard
   leanReach: 0.45
+  overReach: 0.8
   recenterSpeed: 0.6
   bodyRadius: 0.18
   bodyHeight: 1.4
@@ -32926,6 +32927,7 @@ MonoBehaviour:
   catwalkSpeed: 3.4
   stalkSpeed: 0.75
   climbLean: 25
+  climbStandOff: 1.4
   stalkSeconds: {x: 20, y: 35}
   approachRange: 3
   eatDistance: 1.15
@@ -40614,6 +40616,7 @@ MonoBehaviour:
   header: {fileID: 1683834337}
   timerBar: {fileID: 1700863748}
   body: {fileID: 1486117463}
+  divider: {fileID: 0}
   haptics: {fileID: 1599555607}
   picked:
     clip: {fileID: 8300000, guid: ca5d99a9364e94c3bb3458e08bcc0c24, type: 3}
@@ -46337,7 +46340,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.PlayerThoughts
   director: {fileID: 1708785007}
   radio: {fileID: 1904469817}
-  radioWait: 25
+  radioWait: 60
   blackout: {fileID: 11400000, guid: bbd604cf125864915a40b4e4ca39b256, type: 2}
   patrol: {fileID: 11400000, guid: c82041f47ad63481db73b2e2fcdb72b0, type: 2}
   ownVoiceReaction: {fileID: 11400000, guid: df27d9735dced4bdcb2999bba32803e4, type: 2}

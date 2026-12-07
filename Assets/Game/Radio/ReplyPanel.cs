@@ -20,6 +20,9 @@ namespace SomethingIsCalling
         public Transform timerBar;
         [Tooltip("Everything shown only while replies are up.")]
         public GameObject body;
+        [Tooltip("The rule between the captions and the replies on the monitor: only there while replies are up, so " +
+                 "the captions can use the whole screen the rest of the time. Empty = the monitor's Divider.")]
+        public GameObject divider;
         public RadioHaptics haptics;
         public SoundCue picked;
         public SoundCue refused;
@@ -31,6 +34,7 @@ namespace SomethingIsCalling
         void Awake()
         {
             if (timerBar != null) _barWidth = timerBar.localScale.x;
+            if (divider == null) divider = transform.Find("Monitor/Divider")?.gameObject;
             Show(false);
         }
 
@@ -97,9 +101,13 @@ namespace SomethingIsCalling
             if (radio.State != RadioState.AwaitingReply) Show(up);
         }
 
+        /// <summary>Whether the replies are on the screen (the captions keep to the top of it while they are).</summary>
+        public bool Showing => body != null && body.activeSelf;
+
         void Show(bool shown)
         {
             if (body != null) body.SetActive(shown);
+            if (divider != null) divider.SetActive(shown);
         }
 
         /// <summary>Says the reply on this row, if the microphone is lifted. Returns whether it was said.</summary>

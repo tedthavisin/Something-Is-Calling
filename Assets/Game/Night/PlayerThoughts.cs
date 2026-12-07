@@ -23,8 +23,8 @@ namespace SomethingIsCalling
         public NightDirector director;
         [Tooltip("He waits for the radio to stop talking before he says anything.")]
         public RadioController radio;
-        [Tooltip("Most seconds he waits for the radio before talking anyway.")]
-        [Min(0f)] public float radioWait = 25f;
+        [Tooltip("Most seconds he waits for a quiet moment; a thought that waits longer goes unsaid.")]
+        [Min(0f)] public float radioWait = 60f;
         [Tooltip("The first time the generator quits (voice: You).")]
         public RadioLine blackout;
         [Tooltip("A little after the briefing (voice: You).")]
@@ -71,8 +71,8 @@ namespace SomethingIsCalling
             Speak(patrol, 0f);
         }
 
-        bool RadioTalking => radio != null && Power.On &&
-                             (radio.State == RadioState.Transmitting || radio.State == RadioState.Replying);
+        // the radio busy (talking, or waiting on his answer), or another voice in the air
+        bool ChannelBusy => _talking || VoiceChannel.Busy || VoiceChannel.RadioTalking(radio);
 
         static bool Ended => NightOutcome.Instance != null && NightOutcome.Instance.Result != NightOutcome.Ending.None;
 
@@ -126,12 +126,12 @@ namespace SomethingIsCalling
         IEnumerator Say(RadioLine line, float after)
         {
             yield return new WaitForSeconds(after);
-            // not over Ruth (or the Echo): wait for a gap on the channel
+            // not over Ruth (or the Echo), his own answer or a whisper: wait for a quiet moment
             float until = Time.time + radioWait;
-            while ((_talking || RadioTalking) && Time.time < until) yield return null;
-            while (_talking) yield return null;
-            if (Ended) yield break;
+            while (ChannelBusy && Time.time < until) yield return null;
+            if (Ended || ChannelBusy) yield break;     // the moment passed: he keeps it to himself
             _talking = true;
+            VoiceChannel.Hold(line.Length + 0.4f);       // the radio holds its next call until he is done
             var cam = Camera.main;
             if (line.clip != null && cam != null)
                 Sfx.Play(SoundCue.Of(line.clip, volume: volume), cam.transform.position, 0f, 5f);

@@ -174,6 +174,8 @@ namespace SomethingIsCalling
         {
             var reply = Offered(index);
             if (reply == null || !CanTalk || !Powered) return false;
+            // a standing report can be keyed any time: not over the player's own thought (or a whisper)
+            if (State == RadioState.Idle && VoiceChannel.Busy) return false;
             if (State == RadioState.AwaitingReply) RepliesClosed?.Invoke();
             else
             {
@@ -254,7 +256,8 @@ namespace SomethingIsCalling
 
         void TryStartNext()
         {
-            if (!Powered || _gap > 0f) return;
+            // and not over a voice outside the radio (the player thinking aloud, a whisper): it waits for the end
+            if (!Powered || _gap > 0f || VoiceChannel.Busy) return;
             while (_queue.Count > 0)
             {
                 var t = _queue[0];

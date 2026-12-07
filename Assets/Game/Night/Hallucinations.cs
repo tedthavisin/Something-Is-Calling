@@ -224,6 +224,8 @@ namespace SomethingIsCalling
         {
             var cam = Camera.main;
             if (director == null || director.script == null || cam == null) return false;
+            // never over a voice that is really there: the radio, or the player thinking aloud
+            if (VoiceChannel.Busy || VoiceChannel.RadioTalking(director.radio)) return false;
             var script = director.script;
             var heard = script.beats.Select(b => b.line).Concat(script.missed)
                 .Where(l => l != null && l.clip != null && l.clip.length > 2f && director.Memory.HasHeard(l.id)).Distinct().ToList();
@@ -235,6 +237,7 @@ namespace SomethingIsCalling
             var behind = head.position - Vector3.ProjectOnPlane(head.forward, Vector3.up).normalized * 0.5f
                          + head.right * Random.Range(-0.3f, 0.3f);
             Sfx.Play(SoundCue.Of(clip, start, length, 0.45f, 0.72f), behind, 1f, 4f, 1f, 0.3f);
+            VoiceChannel.Hold(length / 0.72f + 0.3f);   // pitched down, so it plays longer
             return true;
         }
 
