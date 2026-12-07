@@ -66,7 +66,7 @@ namespace SomethingIsCalling.EditorTools
                 m.SetFloat("_GlowFalloff", 2.5f);
                 m.SetFloat("_Mottle", 0f);
             });
-            sky.moonDisc = Disc(root.transform, "MoonDisc", moonMat, 16f);
+            sky.moonDisc = Disc(root.transform, "MoonDisc", moonMat, 24f);
             sky.dawnDome = DawnDome(root.transform, SetupUtil.MakeMaterial("M_DawnSky", "SomethingIsCalling/SkyDawn", null));
             sky.sunDisc = Disc(root.transform, "SunDisc", sunMat, 30f);
 
