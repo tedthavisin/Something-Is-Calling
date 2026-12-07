@@ -30,9 +30,9 @@ confirmed.)
 
 ## How the Echo talks
 
-- **It can only say what it has heard** on this channel. Every fake but the last is cut together from Ruth's lines
-  heard earlier in the night. The *Pieced from* column lists where each piece comes from, so attentive players will
-  recognize them.
+- **It starts with what it has heard** on this channel. The story fakes and XD3 to XD6 are cut together from Ruth's
+  lines heard earlier in the night. The *Pieced from* column lists where each piece comes from, so attentive players
+  will recognize them. Later pool fakes (XD7 to XD10) are its own words in Ruth's voice, and sound even less like her.
 - **It can only use what you give it.** Answer a fake and it plays your reply straight back at you, cut up.
 - **It sounds obviously wrong, and equally wrong all night:** you can hear the cuts between pieces, and the rhythm
   is off. Spotting it is easy; not answering is the hard part.
@@ -122,7 +122,7 @@ One call from Ruth in three parts. The player answers after each.
 
 | ID | Time | Voice | Type | Line | Notes |
 |---|---|---|---|---|---|
-| I01 | 23:56 | Dispatch | Real | [clears throat] Tower Four, Dispatch. [dry] Evening, and welcome to the Cold Creek district. You're the night lookout. Six towers on this ridge, and yours is the only one staffed this time of year. You stay put till your relief comes up at first light. Three things keep that tower running. One: keep the stove fed. Wood's by the door. Let it die and your windows fog over, and you're blind up there. Two: your generator ices up on nights like this. Hammer's by the hatch. Knock the ice off. If it quits, the trapdoor lock goes with it, and the trapdoor unlocks. How copy? | The stove and the generator. |
+| I01 | 23:56 | Dispatch | Real | [clears throat] Tower Four, Dispatch. [dry] Evening, and welcome to the Cold Creek district. You're the night lookout. Six towers on this ridge, and yours is the only one staffed this time of year. You stay put till your relief comes up at first light. Three things keep that tower running. One: keep the stove fed. Wood's by the door. Let it die and your windows fog over, and you're blind up there. Two: your generator ices up on nights like this. Hammer's on the wall by the generator. Knock the ice off. If it quits, the trapdoor lock goes with it, and the trapdoor unlocks. How copy? | The stove and the generator. |
 | I02 | after I01 | You | Reply | [nervous] Dispatch, Tower Four. Copy. | |
 | I03 | after I01 | You | Reply | Copy. Stove's lit, trapdoor's locked. | |
 | I04 | 23:57 | Dispatch | Real | [dry] Three: animals. Mountain lions and the odd bear come up those stairs on cold nights, looking for somewhere warm. East side of your catwalk's missing a plank. You can see the top of your stairs through the gap. Go out on the catwalk now and then and take a look. Anything on those stairs, you put your flashlight on it. They hate the light. They'll run. Flashlight's on the charger by the radio. It only charges while the generator runs. Copy? | The flashlight. Ruth means animals. |
@@ -247,10 +247,35 @@ heard.
 | XD4 | Dispatch | Mid | 02:40 | Tower / Six / Dispatch / west of you / the trapdoor unlocks. | D01 / I01 / D01 / D10 / I01 | Open | West |
 | XD5 | Dispatch | Mid | 02:40 | Tower Four, Dispatch / smoke / north of you / Look west / Go out on the catwalk. | D01 / D01 / D03 / D10 / I04 | Out | West |
 | XD6 | Dispatch | High | 02:40 | Four / Four / Old stories, Four / the top of your stairs / Go out on the catwalk. | D06 / D06 / D06 / I04 / I04 | Out | Stairs |
+| XD7 | Dispatch | Low | 02:40 | [flat, every word the same] Tower Four, Dispatch. ... I need eyes north. ... You'll have to step out on the catwalk for this one. ... Go on. ... I'll wait. | — | Out | North |
+| XD8 | Dispatch | Mid | 02:40 | [too bright, almost singing] Four! Good news, Four. ... Your relief came up early. ... He's at the bottom of your stairs. ... Open the trapdoor and let him in. ... [flat] He's cold, Four. | — | Open | Stairs |
+| XD9 | Dispatch | High | 02:40 | [whispering, very close to the mic] Four. ... Four. ... It's me. It's Ruth. ... I'm right under your trapdoor. ... [pleading] Let me in. ... It's so cold out here. | — | Open | Stairs |
+| XD10 | Dispatch | High | 02:40 | [slow, smiling] Why'd you stop answering me, Four? ... [softly] Come out on the catwalk. ... I only want to see your face. | — | Out | Stairs |
+| XD11 | Dispatch | Mid | 02:40 | [whispering, very close to the mic] I'm not at the station, Four. ... I haven't been at the station all night. ... [softly] So who've you been talking to? | — | | |
 
 What gives each one away: XD3 has no "Dispatch" in its sign, XD4 calls him Tower Six, XD5 reports something north and
-asks him to look west, XD6 says "Four" three times and isn't how Ruth talks. All four come off the hour and send him
+asks him to look west, XD6 says "Four" three times and isn't how Ruth talks. All of them come off the hour and send him
 outside or open the trapdoor.
+
+XD7 to XD10 aren't pieced together. By then the Echo has heard enough of Ruth to make up its own sentences: each is
+performed whole in Ruth's voice, then put through the Echo's voice (every word at its own wrong pitch, stuttering,
+ring-modulated, doubled far below, bit-crushed), so it is never mistaken for her. What they say is wrong too: the
+relief only comes at first light, Ruth never comes up the tower, and she never asks him outside. XD11 makes him doubt the real Ruth. Every one of these goes through the Echo's voice, so the voice itself is
+plainly wrong.
+
+## The Echo's taunts
+
+Fakes the Echo plays when something happens, not from the pool. Performed whole and put through the Echo's voice like
+XD7 to XD10. Each plays once a night, only when the channel is clear and no call is due within 20 seconds.
+
+| ID | Voice | When | Line | Wants | Notes |
+|---|---|---|---|---|---|
+| XS1 | Dispatch | He looks at the stove from close by while it's burning low, at Mid insanity or higher. | [whispering, pleased] You just looked at the stove, Four. ... It's getting low. ... [softly] I like it when it's low. | | It can see him. |
+| XC1 | Dispatch | The second fake he lets play out. | [hurt, quiet] You stopped answering me, Four. ... [flat] That's alright. | | The start of the ignored chain: each fake he ignores after this brings the next one, a little closer. |
+| XC2 | Dispatch | The next fake he lets play out. | [too calm] It's alright, Four. ... You don't have to answer. ... I'll come up. | Open | Ruth never comes up the tower. |
+| XC3 | Dispatch | The next fake he lets play out. | [breathless whisper] Four. ... I'm on the stairs. ... [giggles softly] I'm on the stairs. | Open | Footsteps on the stairs follow. |
+| XC4 | You | The next fake he lets play out. | [whispering, very close, almost loving] I'm under the floor now. ... Right under your feet. ... Open it. | Open | The last one drops Ruth's voice for the player's own, like XY1. Knocking on the trapdoor follows. |
+
 
 ## Replies to a fake
 
@@ -274,6 +299,18 @@ Real Ruth.
 | M01 | [dry] Four, Dispatch. Radio check. | No answer to a call in about 10 seconds. |
 | M02 | [annoyed] Four, pick up the damn radio. | Second miss. |
 | M03 | [dry] Four, Dispatch. Still waiting on that report. | A report call got no report by the half hour. |
+
+## The player, to himself
+
+Said in the cab, not over the radio (the radio is dead in a blackout, and Ruth only calls on the hour). Recorded
+clean, like the replies.
+
+| ID | Line | Notes |
+|---|---|---|
+| T02 | [to himself, quietly] Okay. Walk the catwalk. Check every side, not just the stairs. ... Anything out there, I put the light on it. She said they hate the light. | About twenty seconds after the briefing. |
+| T01 | [under his breath] Lights are out. ... [worried] That bolt's electric. The trapdoor's unlocked. [firm] Get the generator going, then lock it again. | The first time the generator quits. |
+| T05 | [barely a breath] That's... that's my voice. ... Don't answer it. Don't answer it. | After the first taunt in his own voice (not XY1, which Ruth answers). |
+| T06 | [startled, whispering] What was that sound? ... [scared, holding his breath] Is something... climbing the tower? | The first time he hears the Echo climbing (its gallop on the stairs, or its claws on the tower). |
 
 ## Radio hallucinations
 

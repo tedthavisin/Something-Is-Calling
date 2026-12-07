@@ -9,7 +9,7 @@ namespace SomethingIsCalling
     /// Desktop: <b>E</b> opens or shuts the door, or puts in the log being carried. VR: the trigger works the door, and a
     /// log pushed or dropped into the firebox goes in.
     /// </summary>
-    public class WoodStove : MonoBehaviour, IInteractable
+    public class WoodStove : MonoBehaviour, IInteractable, IAimTarget
     {
         [Header("Fuel (0 = out, 1 = full)")]
         [Range(0f, 1f)] public float fuel = 0.5f;
@@ -69,6 +69,11 @@ namespace SomethingIsCalling
             }
         }
 
+        AimGlow _aimGlow;
+        /// <summary>VR: a controller points at the stove (its door brightens, or the stove if it has none).</summary>
+        public void SetAimed(bool aimed) => (_aimGlow ??= door != null ? AimGlow.On(door) : AimGlow.On(this)).Set(aimed);
+        public bool ShowsPrompt => true;
+
         void Awake()
         {
             _seed = Random.value * 100f;
@@ -118,7 +123,8 @@ namespace SomethingIsCalling
 
         void Update()
         {
-            if (fuel > 0f)
+            // it holds through the briefing: the night's chores start with the clock
+            if (fuel > 0f && !NightClock.Holding)
             {
                 fuel -= Time.deltaTime / burnSeconds;
                 if (fuel <= 0f)

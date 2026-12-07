@@ -53,6 +53,8 @@ namespace SomethingIsCalling
 
         void Start() => ReturnToHook(false);
 
+        public override string DesktopHint => "[E] Knock off ice at the generator    [G] Put the mallet down";
+
         protected override void OnTaken()
         {
             OnHook = false;
@@ -157,7 +159,7 @@ namespace SomethingIsCalling
             }
             base.LateUpdate();
 #if ENABLE_INPUT_SYSTEM
-            if (HeldOnDesktop && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame) ReleaseDesktop();
+            if (DesktopKeys && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame) ReleaseDesktop();
 #endif
         }
     }

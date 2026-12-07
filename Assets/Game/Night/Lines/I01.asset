@@ -21,17 +21,17 @@ MonoBehaviour:
     yours is the only one staffed this time of year. You stay put till your relief
     comes up at first light. Three things keep that tower running. One: keep the
     stove fed. Wood''s by the door. Let it die and your windows fog over, and you''re
-    blind up there. Two: your generator ices up on nights like this. Hammer''s by
-    the hatch. Knock the ice off. If it quits, the trapdoor lock goes with it, and
-    the trapdoor unlocks. How copy?'
+    blind up there. Two: your generator ices up on nights like this. Hammer''s on
+    the wall by the generator. Knock the ice off. If it quits, the trapdoor lock
+    goes with it, and the trapdoor unlocks. How copy?'
   caption: 'Tower Four, Dispatch. Evening, and welcome to the Cold Creek district.
     You''re the night lookout. Six towers on this ridge, and yours is the only one
     staffed this time of year. You stay put till your relief comes up at first light.
     Three things keep that tower running. One: keep the stove fed. Wood''s by the
     door. Let it die and your windows fog over, and you''re blind up there. Two:
-    your generator ices up on nights like this. Hammer''s by the hatch. Knock the
-    ice off. If it quits, the trapdoor lock goes with it, and the trapdoor unlocks.
-    How copy?'
+    your generator ices up on nights like this. Hammer''s on the wall by the generator.
+    Knock the ice off. If it quits, the trapdoor lock goes with it, and the trapdoor
+    unlocks. How copy?'
   piecedFrom: []
   wants: 0
   look: 0

@@ -6,9 +6,9 @@ namespace SomethingIsCalling
     public class Blackout : MonoBehaviour
     {
         [Tooltip("Seconds of darkness before insanity starts to rise.")]
-        public float graceSeconds = 5f;
+        public float graceSeconds = 15f;
         [Tooltip("Insanity per second in the dark (0-100 meter).")]
-        public float insanityPerSecond = 0.3f;
+        public float insanityPerSecond = 0.15f;
 
         public const string Source = "Blackout";
 

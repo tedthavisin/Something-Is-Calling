@@ -25,9 +25,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
+    - _BeadScale: 34
     - _Brightness: 0.28
-    - _MaxAlpha: 0.96
+    - _DropletScale: 260
+    - _LightGain: 0.9
+    - _MaxAlpha: 0.9
     - _NoiseScale: 6
+    - _RunScale: 40
+    - _RunShare: 0.14
     m_Colors:
     - _Color: {r: 0.55, g: 0.6, b: 0.68, a: 1}
   m_BuildTextureStacks: []

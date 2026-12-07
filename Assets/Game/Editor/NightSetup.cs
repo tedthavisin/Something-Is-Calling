@@ -64,6 +64,16 @@ namespace SomethingIsCalling.EditorTools
             outcome.curtainMaterial = SetupUtil.MakeMaterial("M_Curtain", "SomethingIsCalling/Curtain", null);
             outcome.textMaterial = textMaterial;
 
+            // the title card the game opens on (time stands still until the player begins)
+            var start = root.GetComponent<StartScreen>();
+            if (start == null) start = root.AddComponent<StartScreen>();
+            start.curtainMaterial = outcome.curtainMaterial;
+            start.textMaterial = textMaterial;
+            start.modeSwitch = Find<PlayerModeSwitch>(scene);
+
+            // the player's own lines, the hallucinations and the jumpscare (Set Up Cab Extras does the rest)
+            CabExtrasSetup.WireNight(scene, root, outcome, textMaterial);
+
             // the night starts after Ruth's briefing, not with the scene
             clock.runOnStart = false;
             EditorUtility.SetDirty(clock);

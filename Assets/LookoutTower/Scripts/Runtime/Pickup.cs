@@ -41,10 +41,12 @@ namespace LookoutTower
         Collider[] _colliders;
         XRGrabInteractable _grab;
         Transform _homeParent;
+        RigidbodyInterpolation _interpolation;
 
         void Awake()
         {
             _rb = GetComponent<Rigidbody>();
+            _interpolation = _rb.interpolation;
             _colliders = GetComponentsInChildren<Collider>();
             _grab = GetComponent<XRGrabInteractable>();
             if (_grab != null)
@@ -74,6 +76,9 @@ namespace LookoutTower
                 _rb.angularVelocity = Vector3.zero;
             }
             _rb.isKinematic = true;
+            // interpolation would keep drawing it where the body last was (metres behind after a teleport)
+            if (_rb.interpolation != RigidbodyInterpolation.None) _interpolation = _rb.interpolation;
+            _rb.interpolation = RigidbodyInterpolation.None;
             // no colliders while carried: they'd block the player's own capsule and catch on doorways
             foreach (var c in _colliders) c.enabled = false;
             _homeParent = transform.parent;
@@ -90,6 +95,7 @@ namespace LookoutTower
             transform.SetPositionAndRotation(position, rotation);
             foreach (var c in _colliders) c.enabled = true;
             _rb.isKinematic = false;
+            _rb.interpolation = _interpolation;
             _rb.linearVelocity = velocity;
             SetHeld(false);
         }

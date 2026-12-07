@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: XD9
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: XD9
+  voice: 1
+  kind: 2
+  clip: {fileID: 8300000, guid: 0710d796f59f3488d882bcfdcb457529, type: 3}
+  text: '[whispering, very close to the mic] Four. ... Four. ... It''s me. It''s
+    Ruth. ... I''m right under your trapdoor. ... [pleading] Let me in. ... It''s
+    so cold out here.'
+  caption: Four. ... Four. ... It's me. It's Ruth. ... I'm right under your trapdoor.
+    ... Let me in. ... It's so cold out here.
+  piecedFrom: []
+  wants: 2
+  look: 5
+  tier: 2
+  unlockedBy: XD1
+  offeredFor: 0

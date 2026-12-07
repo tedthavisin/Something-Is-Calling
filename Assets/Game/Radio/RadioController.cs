@@ -50,19 +50,23 @@ namespace SomethingIsCalling
     }
 
     /// <summary>
-    /// The radio's rules: one transmission at a time from a queue, then a reply window. A reply can only be picked
-    /// while the microphone is lifted (keyed up). Between calls, replies can stand offered with no time limit (what the
+    /// The radio's rules: one transmission at a time from a queue, then a reply window. On the desktop a reply can only
+    /// be picked while the microphone is lifted (keyed up); in VR it's picked straight off the panel (see
+    /// <see cref="vrNeedsMicrophone"/>). Between calls, replies can stand offered with no time limit (what the
     /// player saw, for a report Ruth is waiting on): see <see cref="SetStanding"/>. Has no audio code: <see cref="RadioHandset"/> plays what the events
     /// say, and timing comes from the clips' lengths, so the radio runs the same with the sound off.
     /// </summary>
     public class RadioController : MonoBehaviour
     {
         [Tooltip("Seconds the replies stay up once a line has played.")]
-        [Min(1f)] public float replyWindow = 10f;
+        [Min(1f)] public float replyWindow = 20f;
         [Tooltip("Pause between one transmission and the next.")]
         [Min(0f)] public float gap = 1.2f;
         [Tooltip("Dead air after a reply before the channel is free.")]
         [Min(0f)] public float afterReply = 0.4f;
+        [Tooltip("VR players pick a reply by pointing at it and pulling the trigger, without lifting the microphone. "
+                 + "Tick to make them lift it first, like desktop players.")]
+        public bool vrNeedsMicrophone;
 
         public RadioState State { get; private set; }
         public Transmission Current { get; private set; }
@@ -70,6 +74,8 @@ namespace SomethingIsCalling
         public RadioLine Reply { get; private set; }
         /// <summary>The microphone is lifted.</summary>
         public bool OffHook { get; private set; }
+        /// <summary>A reply can be said now: the microphone is lifted, or the player is in VR (unless <see cref="vrNeedsMicrophone"/>).</summary>
+        public bool CanTalk => OffHook || !vrNeedsMicrophone && LookoutTower.PlayerModeSwitch.VrActive;
         /// <summary>Seconds left of the current line, reply window or reply.</summary>
         public float TimeLeft { get; private set; }
         public int Queued => _queue.Count;
@@ -163,11 +169,13 @@ namespace SomethingIsCalling
             return list != null && index >= 0 && index < list.Count ? list[index] : null;
         }
 
-        /// <summary>Says the reply at this index. Only while replies are up, the microphone is lifted and there's power.</summary>
+        /// <summary>Says the reply at this index. Only while replies are up, the player <see cref="CanTalk"/> and there's power.</summary>
         public bool Pick(int index)
         {
             var reply = Offered(index);
-            if (reply == null || !OffHook || !Powered) return false;
+            if (reply == null || !CanTalk || !Powered) return false;
+            // a standing report can be keyed any time: not over the player's own thought (or a whisper)
+            if (State == RadioState.Idle && VoiceChannel.Busy) return false;
             if (State == RadioState.AwaitingReply) RepliesClosed?.Invoke();
             else
             {
@@ -248,7 +256,8 @@ namespace SomethingIsCalling
 
         void TryStartNext()
         {
-            if (!Powered || _gap > 0f) return;
+            // and not over a voice outside the radio (the player thinking aloud, a whisper): it waits for the end
+            if (!Powered || _gap > 0f || VoiceChannel.Busy) return;
             while (_queue.Count > 0)
             {
                 var t = _queue[0];

@@ -29,6 +29,10 @@ namespace SomethingIsCalling
         [Min(1f)] public float nightLength = 600f;
         [Tooltip("Start the clock as soon as the scene starts. Turn off to start it yourself with StartNight().")]
         public bool runOnStart = true;
+        [Tooltip("Before the night starts (during the briefing) the clock shows the last minutes before startHour, " +
+                 "from this many minutes before it, one minute per preNightMinuteSeconds, stopping a minute short.")]
+        [Range(0, 30)] public int preNightMinutes = 4;
+        [Min(1f)] public float preNightMinuteSeconds = 30f;
 
         [Tooltip("Raised when the clock reaches a new hour, with the hour of the day (0-23).")]
         public UnityEvent<int> onHour = new UnityEvent<int>();
@@ -39,15 +43,25 @@ namespace SomethingIsCalling
         public float Elapsed { get; private set; }
         public bool Running { get; private set; }
         public bool IsDawn => Elapsed >= nightLength;
+        /// <summary>The night hasn't started yet (e.g. Ruth's briefing): time-based chores wait for it.</summary>
+        public bool BeforeNight => !_started && Elapsed <= 0f;
+        /// <summary>True when there is a clock and it hasn't started: stove, generator and the like hold still.</summary>
+        public static bool Holding => Instance != null && Instance.BeforeNight;
         /// <summary>In-game minutes since the start of the night.</summary>
         public int MinutesIntoNight => Mathf.FloorToInt(Mathf.Clamp01(Elapsed / nightLength) * nightHours * 60f);
         /// <summary>Hour of the day, 0-23.</summary>
         public int Hour => (startHour + MinutesIntoNight / 60) % 24;
         public int Minute => MinutesIntoNight % 60;
 
-        int _shownMinutes = -1;
+        int _shownMinutes = int.MinValue;
+        bool _started;
 
-        public void StartNight() => Running = !IsDawn;
+        public void StartNight()
+        {
+            Running = !IsDawn;
+            _started = true;
+            Refresh();
+        }
         public void Pause() => Running = false;
 
         /// <summary>Moves the clock to this many real seconds into the night (for testing). Skipped hours don't raise onHour.</summary>
@@ -61,6 +75,7 @@ namespace SomethingIsCalling
         {
             Elapsed = 0f;
             Running = false;
+            _started = false;
             Refresh();
         }
 
@@ -86,7 +101,11 @@ namespace SomethingIsCalling
 
         void Update()
         {
-            if (!Running) return;
+            if (!Running)
+            {
+                if (BeforeNight) Refresh();
+                return;
+            }
             int before = MinutesIntoNight / 60;
             Elapsed = Mathf.Min(Elapsed + Time.deltaTime, nightLength);
             Refresh();
@@ -100,9 +119,16 @@ namespace SomethingIsCalling
 
         void Refresh()
         {
-            if (display == null || MinutesIntoNight == _shownMinutes) return;
-            _shownMinutes = MinutesIntoNight;
-            display.text = Format(Hour, Minute);
+            if (display == null) return;
+            // before the night: a few minutes to midnight, counting up (shown as negative minutes)
+            int shown = BeforeNight && preNightMinutes > 0
+                ? -preNightMinutes + Mathf.Min(preNightMinutes - 1,
+                      Mathf.FloorToInt(Time.timeSinceLevelLoad / Mathf.Max(1f, preNightMinuteSeconds)))
+                : MinutesIntoNight;
+            if (shown == _shownMinutes) return;
+            _shownMinutes = shown;
+            int total = ((startHour * 60 + shown) % (24 * 60) + 24 * 60) % (24 * 60);
+            display.text = Format(total / 60, total % 60);
         }
 
         void OnDestroy()

@@ -123,7 +123,7 @@ namespace SomethingIsCalling.EditorTools
                 crackle.playOnAwake = true;
                 crackle.pitch = 0.45f;
                 crackle.spatialBlend = 1f;
-                crackle.minDistance = 0.8f;
+                crackle.minDistance = 1.6f;
                 crackle.maxDistance = 9f;
                 crackle.dopplerLevel = 0f;
 

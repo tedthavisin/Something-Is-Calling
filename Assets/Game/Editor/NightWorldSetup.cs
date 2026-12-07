@@ -9,7 +9,7 @@ using static SomethingIsCalling.EditorTools.SetupUtil;
 namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
-    /// The changes that make the tower match Ruth's calls: the wood by the door (D01), a missing plank in the east
+    /// The changes that make the tower match Ruth's calls: the wood by the door (D01), missing planks in the catwalk, one in the east
     /// catwalk with the top of the stairs below it (D06), the trapdoor's electric bolt (D03, rule five), the flashlight's
     /// battery (D09), the comfort of the stove and lamps, and the thing on the stairs. Called by <see cref="NightSetup"/>.
     /// </summary>
@@ -24,6 +24,17 @@ namespace SomethingIsCalling.EditorTools
         static readonly Vector3 PilePos = new Vector3(1.6f, Floor, -3.15f);
         // D06: one plank missing from the east catwalk (x 3.65..4.65), in line with the top of the stairs
         const float GapZ = -1.3f, GapWidth = 0.26f;
+        // Every missing plank, the stairs one first. Each is given as if on the east catwalk (a strip across it at z), and
+        // turned about the tower's centre by yaw to its own side: 180 west, -90 north, 90 south. All sit between the
+        // railing posts (at 0.92, 1.84 and 2.76 either side of each side's middle) and away from the door.
+        static readonly (float yaw, float z)[] Gaps =
+        {
+            (0f, GapZ),       // east, over the top of the stairs
+            (180f, GapZ),     // west, z 1.3: the other side
+            (-90f, -2.27f),   // north, x 2.27: one whole plank (north and south the planks run across the catwalk)
+            (90f, -2.33f),    // south, x -2.33 (the door is at x 0)
+            (0f, 2.3f),       // east, z 2.3
+        };
         const float DeckBottom = 30.4f, DeckTop = 30.515f, CatwalkInner = 3.64f;
 
         // The stairs (Tower_Stairs) are a switchback in the tower's core: landings every 1.4 m, alternately at the south
@@ -51,6 +62,25 @@ namespace SomethingIsCalling.EditorTools
             }
         }
 
+        // ------------------------------------------------------------------ kneeling at the missing plank
+        /// <summary>
+        /// The stairs only show through the missing plank from low down (eyes about 0.7 m up): a <see cref="KneelSpot"/>
+        /// there lets a crouch (C, or a stick click in VR) go that low, with a hint until the player first crouches.
+        /// </summary>
+        public static void SetUpKneelSpot(Transform root, Transform tower, Material textMaterial)
+        {
+            var spot = Child(root, "Kneel Spot (Missing Plank)");
+            spot.SetPositionAndRotation(tower.TransformPoint(new Vector3((CatwalkInner + 4.55f) * 0.5f, Floor, GapZ)), tower.rotation);
+            var kneel = Get<KneelSpot>(spot.gameObject);
+            kneel.eyeHeight = 0.7f;
+            kneel.radius = 1.3f;
+            var hint = Label(spot, "Hint", textMaterial, 0.0035f, new Color(0.95f, 0.85f, 0.6f));
+            hint.text = kneel.vrHint;
+            hint.gameObject.SetActive(false);
+            kneel.hint = hint;
+            EditorUtility.SetDirty(kneel);
+        }
+
         // ------------------------------------------------------------------ the missing plank
         // The deck is part of the one Cab_Shell mesh, and the tower's collision is a separate mesh on "Colliders": both get
         // the same strip cut out of the east catwalk.
@@ -71,7 +101,7 @@ namespace SomethingIsCalling.EditorTools
         }
 
         /// <summary>
-        /// What's left of the missing plank: a broken stub still nailed down at each end of the gap, at the cab wall and at
+        /// What's left of each missing plank: a broken stub still nailed down at each end of the gap, at the cab wall and at
         /// the catwalk's edge. The long sides of the gap are the neighbouring planks' edges, which the cut already closes.
         /// </summary>
         static void PlankStubs(GameObject root)
@@ -80,83 +110,99 @@ namespace SomethingIsCalling.EditorTools
             var group = Child(root.transform, "Missing Plank Stubs");
             group.localPosition = Vector3.zero;
             group.localRotation = Quaternion.identity;
-            // pivots at the nailed end, mid-thickness (the stubs are 4 cm thick, flush with the deck top)
-            NightPart(group, "Stub Wall", "PlankStub_A", new Vector3(CatwalkInner + 0.01f, Floor - 0.02f, GapZ));
-            var outer = NightPart(group, "Stub Edge", "PlankStub_B", new Vector3(4.65f, Floor - 0.02f, GapZ));
-            outer.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            for (int i = group.childCount - 1; i >= 0; i--) Object.DestroyImmediate(group.GetChild(i).gameObject);
+            for (int i = 0; i < Gaps.Length; i++)
+            {
+                var gap = Child(group, $"Gap {i + 1}");
+                gap.localPosition = Vector3.zero;
+                gap.localRotation = Quaternion.Euler(0f, Gaps[i].yaw, 0f);
+                // pivots at the nailed end, mid-thickness (the stubs are 4 cm thick, flush with the deck top)
+                NightPart(gap, "Stub Wall", "PlankStub_A", new Vector3(CatwalkInner + 0.01f, Floor - 0.02f, Gaps[i].z));
+                var outer = NightPart(gap, "Stub Edge", "PlankStub_B", new Vector3(4.65f, Floor - 0.02f, Gaps[i].z));
+                outer.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            }
         }
 
         /// <summary>
-        /// <paramref name="source"/> with the plank strip cut out of the east catwalk deck, saved in the Generated folder.
-        /// A mesh that is already cut comes back as it is. <paramref name="caps"/>: close the cut plank ends.
+        /// <paramref name="source"/> with the plank strips (<see cref="Gaps"/>) cut out of the catwalk deck, saved in the
+        /// Generated folder. A strip already cut is left as it is, so a new one can be added to a cut mesh.
+        /// <paramref name="caps"/>: close the cut plank ends.
         /// </summary>
         static Mesh CutGap(Mesh source, Transform meshT, Transform root, string name, bool caps)
         {
             string path = $"{GeneratedDir}/{name}.asset";
-            if (AssetDatabase.GetAssetPath(source) == path)
-            {
-                // already cut (to cut it again, put the tower's own mesh back first)
-                Debug.Log($"[Night] {name} already cut.");
-                return source;
-            }
-
-            var toLocal = meshT.worldToLocalMatrix * root.localToWorldMatrix;
-            var toTower = toLocal.inverse;
+            var towerToLocal = meshT.worldToLocalMatrix * root.localToWorldMatrix;
             var mesh = Object.Instantiate(source);
             mesh.name = name;
-            var cutter = new MeshCutter(mesh);
-            float g0 = GapZ - GapWidth / 2, g1 = GapZ + GapWidth / 2;
-            var westOfDeck = new Plane(Vector3.left, CatwalkInner);           // x <= inner
-            var onDeck = new Plane(Vector3.right, -CatwalkInner);             // x >= inner
-            var south = new Plane(Vector3.back, g0);                          // z <= g0
-            var north = new Plane(Vector3.forward, -g1);                      // z >= g1
-            int removed = 0;
-            for (int s = 0; s < mesh.subMeshCount; s++)
+            int cut = 0;
+            foreach (var gap in Gaps)
             {
-                var tris = mesh.GetTriangles(s);
-                var keep = new List<int>();
-                for (int i = 0; i < tris.Length; i += 3)
+                // in this gap's frame the gap is on the east catwalk: "tower space" for the cutter below
+                var toLocal = towerToLocal * Matrix4x4.Rotate(Quaternion.Euler(0f, gap.yaw, 0f));
+                var toTower = toLocal.inverse;
+                var cutter = new MeshCutter(mesh);
+                float g0 = gap.z - GapWidth / 2, g1 = gap.z + GapWidth / 2;
+                var westOfDeck = new Plane(Vector3.left, CatwalkInner);           // x <= inner
+                var onDeck = new Plane(Vector3.right, -CatwalkInner);             // x >= inner
+                var south = new Plane(Vector3.back, g0);                          // z <= g0
+                var north = new Plane(Vector3.forward, -g1);                      // z >= g1
+                const float e = 0.002f;     // a triangle that only touches the strip's edge (an earlier cut) stays
+                int removed = 0;
+                for (int s = 0; s < mesh.subMeshCount; s++)
                 {
-                    var tri = new[] { tris[i], tris[i + 1], tris[i + 2] };
-                    var p = tri.Select(v => toTower.MultiplyPoint3x4(cutter.Pos[v])).ToArray();
-                    // the deck slab: anything between its underside and its top that reaches into the strip
-                    bool deck = p.All(v => v.y >= DeckBottom - 0.02f && v.y <= DeckTop)
-                                && p.Max(v => v.x) > CatwalkInner && p.Max(v => v.z) > g0 && p.Min(v => v.z) < g1;
-                    if (!deck)
+                    var tris = mesh.GetTriangles(s);
+                    var keep = new List<int>();
+                    for (int i = 0; i < tris.Length; i += 3)
                     {
-                        keep.AddRange(tri);
-                        continue;
+                        var tri = new[] { tris[i], tris[i + 1], tris[i + 2] };
+                        var p = tri.Select(v => toTower.MultiplyPoint3x4(cutter.Pos[v])).ToArray();
+                        // the deck slab: anything between its underside and its top that reaches into the strip
+                        bool deck = p.All(v => v.y >= DeckBottom - 0.02f && v.y <= DeckTop)
+                                    && p.Max(v => v.x) > CatwalkInner + e && p.Max(v => v.z) > g0 + e && p.Min(v => v.z) < g1 - e;
+                        if (!deck)
+                        {
+                            keep.AddRange(tri);
+                            continue;
+                        }
+                        removed++;
+                        keep.AddRange(cutter.Clip(tri, toLocal, westOfDeck));
+                        foreach (var part in Triangles(cutter.Clip(tri, toLocal, onDeck)))
+                        {
+                            keep.AddRange(cutter.Clip(part, toLocal, south));
+                            keep.AddRange(cutter.Clip(part, toLocal, north));
+                        }
                     }
-                    removed++;
-                    keep.AddRange(cutter.Clip(tri, toLocal, westOfDeck));
-                    foreach (var part in Triangles(cutter.Clip(tri, toLocal, onDeck)))
+                    cutter.Sub[s] = keep;
+                }
+                if (removed == 0) continue;     // already cut
+                if (caps)
+                {
+                    // the cut ends of the planks
+                    int deckSub = Enumerable.Range(0, mesh.subMeshCount).OrderByDescending(s => cutter.Sub[s].Count).First();
+                    foreach (float z in new[] { g0, g1 })
                     {
-                        keep.AddRange(cutter.Clip(part, toLocal, south));
-                        keep.AddRange(cutter.Clip(part, toLocal, north));
+                        var n = z < gap.z ? Vector3.forward : Vector3.back;
+                        cutter.Quad(deckSub, toLocal,
+                            new Vector3(CatwalkInner + 0.01f, DeckBottom, z), new Vector3(4.65f, DeckBottom, z),
+                            new Vector3(4.65f, Floor, z), new Vector3(CatwalkInner + 0.01f, Floor, z), n);
                     }
                 }
-                cutter.Sub[s] = keep;
+                cutter.Apply();
+                cut++;
+                Debug.Log($"[Night] Catwalk plank gap cut in {source.name}: {removed} deck triangles split (yaw {gap.yaw}, z {gap.z:0.00}).");
             }
-            if (removed == 0) { Debug.LogWarning($"[Night] Found no catwalk deck to cut in {source.name}."); return source; }
-            if (caps)
+            if (cut == 0)
             {
-                // the cut ends of the planks
-                int deckSub = Enumerable.Range(0, mesh.subMeshCount).OrderByDescending(s => cutter.Sub[s].Count).First();
-                foreach (float z in new[] { g0, g1 })
-                {
-                    var n = z < GapZ ? Vector3.forward : Vector3.back;
-                    cutter.Quad(deckSub, toLocal,
-                        new Vector3(CatwalkInner + 0.01f, DeckBottom, z), new Vector3(4.65f, DeckBottom, z),
-                        new Vector3(4.65f, Floor, z), new Vector3(CatwalkInner + 0.01f, Floor, z), n);
-                }
+                Object.DestroyImmediate(mesh);
+                if (AssetDatabase.GetAssetPath(source) == path) Debug.Log($"[Night] {name} already cut.");
+                else Debug.LogWarning($"[Night] Found no catwalk deck to cut in {source.name}.");
+                return source;
             }
-            cutter.Apply();
             Folder("Assets/Game/Generated");
             Folder(GeneratedDir);
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (existing != null) { EditorUtility.CopySerialized(mesh, existing); mesh = existing; }
+            if (existing != null) { EditorUtility.CopySerialized(mesh, existing); existing.MarkModified(); mesh = existing; }
             else AssetDatabase.CreateAsset(mesh, path);
-            Debug.Log($"[Night] Catwalk plank gap cut in {source.name}: {removed} deck triangles split at z {GapZ:0.00}.");
             return mesh;
         }
 
@@ -230,10 +276,17 @@ namespace SomethingIsCalling.EditorTools
                 var battery = Get<FlashlightBattery>(flashlight.gameObject);
                 battery.charger = all.Select(t => t.GetComponent<FlashlightCharger>()).FirstOrDefault(c => c != null);
                 EditorUtility.SetDirty(battery);
+                // LEDs on the flashlight showing the charge
+                var meter = Get<FlashlightBatteryMeter>(flashlight.gameObject);
+                meter.ledOn = AssetDatabase.LoadAssetAtPath<Material>("Assets/Flashlight/M_ChargerLedOn.mat");
+                meter.ledOff = AssetDatabase.LoadAssetAtPath<Material>("Assets/Flashlight/M_ChargerLedOff.mat");
+                meter.ledLow = AssetDatabase.LoadAssetAtPath<Material>("Assets/Flashlight/M_BatteryLedLow.mat");
+                EditorUtility.SetDirty(meter);
             }
 
             SetUpBinoculars(all, root);
             SetUpPhoto(all, root, tower, textMaterial);
+            SetUpKneelSpot(root, tower, textMaterial);
 
             // the Echo: the one skinwalker (the forest atmosphere's prowler), which also comes up the stairs
             var walker = all.Select(t => t.GetComponent<SkinwalkerController>()).FirstOrDefault(w => w != null);
@@ -295,6 +348,17 @@ namespace SomethingIsCalling.EditorTools
             if (shine != null) { shine.echo = echo; EditorUtility.SetDirty(shine); }
             if (echo.prowl == null) Debug.LogWarning("[Night] The skinwalker has no EchoProwl: it waits out of sight between visits.");
             EditorUtility.SetDirty(echo);
+
+            // now and then, a cry for help from deep in the trees (Tools/MonsterAudio/build_lure_audio.py)
+            var cries = Get<EchoLureCries>(walker.gameObject);
+            cries.director = director;
+            cries.echo = echo;
+            cries.towerCentre = new Vector3(tower.position.x, 0f, tower.position.z);
+            cries.cries = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Monster/Skinwalker/Audio/Lure" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(c => c != null).OrderBy(c => c.name).ToArray();
+            if (cries.cries.Length == 0) Debug.LogWarning("[Night] No lure cries in Monster/Skinwalker/Audio/Lure.");
+            EditorUtility.SetDirty(cries);
         }
 
         /// <summary>The skinwalker's generated noises (Tools/MonsterAudio/generate_skinwalker_audio.py).</summary>
@@ -309,6 +373,11 @@ namespace SomethingIsCalling.EditorTools
             sounds.bangs = new[] { A("sw_bang_1"), A("sw_bang_2") };
             sounds.scratch = A("sw_scratch");
             sounds.bite = A("sw_bite");
+            sounds.frameCreak = A("sw_frame_groan");
+            sounds.frameHits = new[] { A("sw_frame_1"), A("sw_frame_2"), A("sw_frame_3") };
+            sounds.woodCreak = Clip("creak_floor");
+            sounds.thuds = new[] { A("sw_thud_1"), A("sw_thud_2"), A("sw_thud_3") };
+            sounds.legBooms = new[] { A("sw_leg_boom_1"), A("sw_leg_boom_2"), A("sw_leg_boom_3") };
             var idle = walker.GetComponentInChildren<SkinwalkerIdle>();
             if (idle != null && idle.head != null) sounds.breathAnchor = idle.head;
             EditorUtility.SetDirty(sounds);
@@ -367,7 +436,7 @@ namespace SomethingIsCalling.EditorTools
             bino.holdPosition = new Vector3(0.12f, -0.16f, 0.32f);
             bino.eyeDistance = 0.18f;
             bino.letGoDistance = 0.26f;
-            bino.lensResolution = 720;
+            bino.lensResolution = 1440;
             bino.viewDistance = 20f;
             EditorUtility.SetDirty(bino);
         }

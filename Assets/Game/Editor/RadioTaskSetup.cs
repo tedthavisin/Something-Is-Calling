@@ -29,6 +29,7 @@ namespace SomethingIsCalling.EditorTools
         static readonly Vector3 Cradle = FromBlender(-0.045f, -0.208f, 0.11f);
         static readonly Vector3 CordJack = FromBlender(-0.134f, -0.052f, 0.04f);
         static readonly Vector3 SpeakerAt = FromBlender(-0.132f, 0.112f, 0.118f);
+        const float SpeakerFullVolumeWithin = 4.5f;
 
         static Vector3 FromBlender(float x, float y, float z) => Quaternion.Euler(0f, BaseYaw, 0f) * new Vector3(x, z, y);
 
@@ -94,8 +95,11 @@ namespace SomethingIsCalling.EditorTools
                 {
                     s.playOnAwake = false;
                     s.spatialBlend = 1f;
-                    s.minDistance = 0.8f;
-                    s.maxDistance = 14f;
+                    // Full volume anywhere in the cab (the far wall is about 4.5 m away), fading out down the stairs. With a
+                    // 0.8 m logarithmic falloff Ruth was 14 dB down across the cab, too quiet on the Quest's speakers.
+                    s.rolloffMode = AudioRolloffMode.Linear;
+                    s.minDistance = SpeakerFullVolumeWithin;
+                    s.maxDistance = 16f;
                     s.dopplerLevel = 0f;
                 }
                 sources[0].loop = false;
@@ -216,7 +220,7 @@ namespace SomethingIsCalling.EditorTools
         }
 
         // ------------------------------------------------------------------ reply panel
-        /// <summary>Above the radio, facing the chair: a line saying how to answer, the time left, and three rows.</summary>
+        /// <summary>A line saying how to answer, the time left, and three rows: built above the radio, then moved onto a monitor beside it (<see cref="PlaceOnMonitor"/>).</summary>
         static void BuildReplyPanel(Transform root, RadioController controller, RadioHaptics haptics, Material textMaterial)
         {
             var radio = controller.transform;
@@ -229,8 +233,7 @@ namespace SomethingIsCalling.EditorTools
             panel.haptics = haptics;
             panel.picked = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.06f, 0.4f, 1.5f);
             panel.refused = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.1f, 0.35f, 0.6f);
-            // the console stays up between calls; the header, timer and rows only show while replies are offered
-            NightPart(panelRoot, "Console", "ReplyConsole", Vector3.zero);
+            // the header, timer and rows only show while replies are offered (on the monitor, under the captions)
             var body = Child(panelRoot, "Body");
             panel.body = body.gameObject;
 
@@ -265,6 +268,165 @@ namespace SomethingIsCalling.EditorTools
                 panel.rows[i] = button;
             }
             body.gameObject.SetActive(false);
+            PlaceOnMonitor(panel);
+        }
+
+        const string MonitorCasePath = "Assets/Game/Radio/M_ReplyMonitorCase.mat";
+        const string MonitorScreenPath = "Assets/Game/Radio/M_ReplyMonitorScreen.mat";
+        /// <summary>The monitor's screen, in metres (width, height).</summary>
+        static readonly Vector2 MonitorScreen = new Vector2(1.0f, 0.78f);
+        /// <summary>How much bigger the replies are on the monitor than on the old panel above the radio.</summary>
+        const float MonitorTextScale = 2.2f;
+        /// <summary>Character size of the captions on the monitor: 40 characters fill a line.</summary>
+        const float MonitorCaptionSize = 0.0082f;
+        /// <summary>Most the monitor turns from square-on to the wall towards the room, in degrees (more and its end hits the wall).</summary>
+        const float MonitorMaxTurn = 10f;
+
+        /// <summary>
+        /// Moves the replies onto a monitor standing on the radio table, beside the radio (past the clock), facing
+        /// the room: the radio's captions across the top, the replies below. The table is lengthened that way to make
+        /// room, and the old console above the radio goes. Safe to run again.
+        /// </summary>
+        internal static void PlaceOnMonitor(ReplyPanel panel)
+        {
+            var panelRoot = panel.transform;
+            var root = panelRoot.parent;
+            var radio = panel.radio != null ? panel.radio.transform : null;
+            var table = GameObject.Find("Prop_RadioTable");
+            if (radio == null || table == null)
+            {
+                Debug.LogWarning("[Radio] No radio or radio table; the replies stay above the radio.");
+                return;
+            }
+
+            // the old console above the radio goes: its caption moves to the monitor
+            foreach (var old in new[] { panelRoot.Find("Console"), root.Find("Caption Screen") })
+                if (old != null) Object.DestroyImmediate(old.gameObject);
+
+            // facing: the panel was read looking along its forward, from the room
+            Vector3 readDir = Vector3.ProjectOnPlane(radio.rotation * Quaternion.Euler(0f, 90f, 0f) * Vector3.forward, Vector3.up).normalized;
+            Vector3 roomSpot = radio.position - readDir * 3f;   // roughly the middle of the cab
+
+            // lengthen the table past the clock (the end away from the flashlight charger), so the monitor fits
+            var box = table.GetComponent<BoxCollider>();
+            var tableT = table.transform;
+            Vector3 side = -Vector3.Cross(Vector3.up, readDir).normalized;    // the reader's left: towards the clock
+            const float extra = 1.05f;   // room for the monitor beside the radio
+            float length = box != null ? box.size.z : 1.4f;
+            float scale = (length + extra) / length;
+            if (Mathf.Abs(tableT.localScale.z - scale) > 0.001f)
+            {
+                Vector3 axis = tableT.forward;   // the table's length runs along its z
+                float grow = (scale - tableT.localScale.z) * length;
+                tableT.localScale = new Vector3(tableT.localScale.x, tableT.localScale.y, scale);
+                tableT.position += axis * (Mathf.Sign(Vector3.Dot(axis, side)) * grow * 0.5f);
+            }
+            Physics.SyncTransforms();   // the collider's bounds follow the new scale
+            var top = table.GetComponent<Collider>().bounds;
+            float topY = top.max.y;
+
+            // the monitor: on its foot near the back of the table, in the new length, turned a little towards the room
+            float alongEnd = Vector3.Dot(top.center - radio.position, side) + Vector3.Dot(top.extents, Abs(side));
+            // (the screen may overhang the end of the table a little; the foot stands on it)
+            Vector3 spot = radio.position + side * (alongEnd - MonitorScreen.x * 0.5f - 0.03f);
+            spot += readDir * (Vector3.Dot(top.center - spot, readDir) + Vector3.Dot(top.extents, Abs(readDir)) - 0.17f);
+            spot.y = topY;
+            Vector3 face = Vector3.ProjectOnPlane(spot - roomSpot, Vector3.up);
+            float turn = Mathf.Clamp(Vector3.SignedAngle(readDir, face, Vector3.up), -MonitorMaxTurn, MonitorMaxTurn);
+            face = Quaternion.Euler(0f, turn, 0f) * readDir;
+            float screenY = 0.12f + MonitorScreen.y * 0.5f + 0.03f;   // foot and neck, then the bezel
+            panelRoot.SetPositionAndRotation(spot + Vector3.up * screenY, Quaternion.LookRotation(face));
+            panelRoot.localScale = Vector3.one;
+
+            BuildMonitor(panelRoot, screenY);
+
+            float halfHeight = MonitorScreen.y * 0.5f;
+
+            // the radio's captions across the top of the screen
+            var handset = Object.FindAnyObjectByType<RadioHandset>(FindObjectsInactive.Include);
+            var caption = handset != null ? handset.captionText : null;
+            if (caption != null)
+            {
+                // a re-run of the radio setup makes a fresh caption on the radio: drop the one moved here last time
+                var stale = panelRoot.Find(caption.name);
+                if (stale != null && stale != caption.transform) Object.DestroyImmediate(stale.gameObject);
+                var captionAt = new Vector3(-MonitorScreen.x * 0.5f + 0.04f, halfHeight - 0.03f, -0.014f);
+                if (PrefabUtility.IsPartOfPrefabInstance(caption))
+                {
+                    // the caption belongs to the tower's prefab and can't leave it: put it in the same place on the
+                    // screen without moving it out (moving it failed silently, which left the monitor's numbers on the
+                    // radio: beside it, facing the wrong way)
+                    var t = caption.transform;
+                    t.SetPositionAndRotation(panelRoot.TransformPoint(captionAt), panelRoot.rotation);
+                    var parentScale = t.parent != null ? t.parent.lossyScale : Vector3.one;
+                    var want = panelRoot.lossyScale;
+                    t.localScale = new Vector3(want.x / parentScale.x, want.y / parentScale.y, want.z / parentScale.z);
+                }
+                else
+                {
+                    caption.transform.SetParent(panelRoot, false);
+                    caption.transform.localPosition = captionAt;
+                    caption.transform.localRotation = Quaternion.identity;
+                    caption.transform.localScale = Vector3.one;
+                }
+                caption.anchor = TextAnchor.UpperLeft;
+                caption.alignment = TextAlignment.Left;
+                caption.characterSize = MonitorCaptionSize;
+                EditorUtility.SetDirty(caption);
+            }
+
+            // the header, timer and rows below them, filling the rest of the screen
+            var body = panel.body.transform;
+            body.localScale = Vector3.one * MonitorTextScale;
+            body.localPosition = new Vector3(0f, -halfHeight + 0.02f + 0.022f * MonitorTextScale, -0.012f);
+            body.localRotation = Quaternion.identity;
+            EditorUtility.SetDirty(panel);
+        }
+
+        static Vector3 Abs(Vector3 v) => new Vector3(Mathf.Abs(v.x), Mathf.Abs(v.y), Mathf.Abs(v.z));
+
+        /// <summary>A plain monitor (case, dark screen, neck and foot) around the panel's origin, the screen's centre.</summary>
+        static void BuildMonitor(Transform panelRoot, float screenY)
+        {
+            var monitorCase = LoadOrMakeMaterial(MonitorCasePath, "Universal Render Pipeline/Lit", new Color(0.09f, 0.09f, 0.08f), 0.35f);
+            var screen = LoadOrMakeMaterial(MonitorScreenPath, "Universal Render Pipeline/Unlit", new Color(0.015f, 0.03f, 0.025f), 0f);
+
+            var old = panelRoot.Find("Monitor");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var monitor = Child(panelRoot, "Monitor");
+            const float depth = 0.05f, bezel = 0.03f;
+            // the panel's forward points away from the reader, so the case sits behind the screen (+z)
+            Block(monitor, "Case", monitorCase, new Vector3(0f, 0f, depth * 0.5f),
+                new Vector3(MonitorScreen.x + bezel * 2f, MonitorScreen.y + bezel * 2f, depth), true);
+            Block(monitor, "Screen", screen, new Vector3(0f, 0f, -0.001f), new Vector3(MonitorScreen.x, MonitorScreen.y, 0.002f), false);
+            // a rule between the captions (top) and the replies
+            Block(monitor, "Divider", monitorCase, new Vector3(0f, MonitorScreen.y * 0.5f - 0.235f, -0.003f), new Vector3(MonitorScreen.x - 0.08f, 0.004f, 0.002f), false);
+            float neckHeight = screenY - MonitorScreen.y * 0.5f - bezel;
+            Block(monitor, "Neck", monitorCase, new Vector3(0f, -screenY + neckHeight * 0.5f + 0.015f, depth + 0.02f), new Vector3(0.06f, neckHeight, 0.03f), false);
+            Block(monitor, "Foot", monitorCase, new Vector3(0f, -screenY + 0.0075f, depth), new Vector3(0.3f, 0.015f, 0.2f), true);
+        }
+
+        static void Block(Transform parent, string name, Material material, Vector3 position, Vector3 size, bool collider)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = size;
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
+            if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic);
+        }
+
+        static Material LoadOrMakeMaterial(string path, string shader, Color color, float smoothness)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find(shader));
+            m.SetColor("_BaseColor", color);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smoothness);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
         }
 
         // ------------------------------------------------------------------ targets
@@ -293,6 +455,8 @@ namespace SomethingIsCalling.EditorTools
         // Half the cab's width (SightingDetector.cabHalfWidth): hits on the tower further in than this are the cab's own
         // things standing on its floor (the stove, the table), which a player leans past.
         const float CabHalf = 3.7f;
+        // sight lines from the railing that may be blocked (a post or a branch) for a spot to still count as easy to see
+        const int RailSlack = 4;
 
         /// <summary>
         /// Tries spots around the bearing, farthest first, and keeps the one most easily seen through the binoculars:
@@ -310,8 +474,9 @@ namespace SomethingIsCalling.EditorTools
             const int Lines = 15;
             try
             {
-                foreach (float distance in new[] { 70f, 62f, 55f, 48f, 40f, 36f, 32f })
-                foreach (float offset in offsets ?? new[] { 0f, 5f, -5f, 10f, -10f, 15f, -15f, 20f, -20f })
+                // farthest first: far off is flatter to look at (close in, a target is 40 degrees down, under the rail)
+                foreach (float distance in new[] { 120f, 110f, 100f, 90f, 80f, 70f, 62f, 55f, 48f, 40f, 36f, 32f })
+                foreach (float offset in offsets ?? new[] { 0f, 4f, -4f, 8f, -8f, 12f, -12f, 16f, -16f, 20f, -20f, 24f, -24f, 28f, -28f })
                 {
                     var spot = cab + Quaternion.Euler(0f, bearing + offset, 0f) * Vector3.forward * distance;
                     if (avoid != null && avoid.Any(a => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(spot.x, spot.z)) < avoidRadius)) continue;
@@ -334,7 +499,8 @@ namespace SomethingIsCalling.EditorTools
                     }
                     int score = rail * 2 + window;
                     if (score > bestScore) { bestScore = score; best = spot; bestRail = rail; bestWindow = window; }
-                    if (rail == Lines && window >= windowNeed) goto done;
+                    // the first (farthest) spot that's easy enough to see wins
+                    if (rail >= Lines - RailSlack && window >= windowNeed) goto done;
                 }
                 done:;
             }
@@ -342,7 +508,7 @@ namespace SomethingIsCalling.EditorTools
             {
                 foreach (var collider in temporary.Values) Object.DestroyImmediate(collider);
             }
-            bool fine = bestRail == Lines && bestWindow >= windowNeed;
+            bool fine = bestRail >= Lines - RailSlack && bestWindow >= windowNeed;
             float down = Mathf.Atan2(floor + 1.6f - best.y, Vector2.Distance(new Vector2(cab.x, cab.z), new Vector2(best.x, best.z))) * Mathf.Rad2Deg;
             var message = $"[Radio] Target {id} at {best} ({Vector3.Distance(cab, best):0} m, {down:0} degrees down): " +
                           $"{bestRail}/{Lines} sight lines clear from the railing, {bestWindow}/{Lines} from the window." +

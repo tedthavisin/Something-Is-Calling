@@ -17,7 +17,7 @@ namespace SomethingIsCalling
         public Transform cordSocket;
         public LineRenderer cord;
         [Min(0f)] public float cordSag = 0.12f;
-        [Tooltip("Desktop: walking further than this from the radio puts the microphone back.")]
+        [Tooltip("How far the cord reaches from the radio. Desktop: walking further puts the microphone back. VR: pulling it further makes the hand let go.")]
         public float cordReach = 2.2f;
 
         [Header("Sound")]
@@ -35,14 +35,23 @@ namespace SomethingIsCalling
         [Tooltip("Shows who is talking and what they say.")]
         public TextMesh captionText;
 
-        [Tooltip("Caption lines shown at once; a longer line scrolls with the voice.")]
+        [Tooltip("Caption lines shown while the replies are on the monitor below them; a longer line scrolls with the voice.")]
         [Min(1)] public int captionRows = 3;
+        [Tooltip("Caption lines shown the rest of the time, with the whole screen free: what was said before (Ruth's " +
+                 "call above your answer) stays up until newer lines push it off the top.")]
+        [Min(1)] public int captionRowsAlone = 10;
+        [Tooltip("The replies' monitor, under the captions. Empty = found.")]
+        public ReplyPanel replies;
+        [Tooltip("Seconds the captions stay up after the radio goes quiet.")]
+        [Min(0f)] public float captionHoldSeconds = 30f;
 
         Vector3 _restPosition;
         Quaternion _restRotation;
-        string[] _captionLines;
-        float _captionStart, _captionLength;
-        int _captionShown = -1;
+        string[] _captionLines;                                         // the line being said
+        readonly System.Collections.Generic.List<string> _captionLog = new System.Collections.Generic.List<string>();   // lines said before it
+        const int CaptionLogMax = 60;
+        float _captionStart, _captionLength, _captionClearAt = -1f;
+        int _captionShownRows = -1, _captionShownCount = -1;
 
         protected override bool FillsHands => false;
         protected override Transform Leash => cordJack;
@@ -141,7 +150,8 @@ namespace SomethingIsCalling
                 source.clip = t.Clip;
                 source.Play();
             }
-            ShowCaption(t.Caption.Length == 0 ? null : $"{Speaker(t.line.voice)}: {t.Caption}", t.Length);
+            // no caption (a hallucination, the Echo playing you back): what's on the screen stays
+            if (t.Caption.Length > 0) ShowCaption($"{Speaker(t.line.voice)}: {t.Caption}", t.Length);
         }
 
         void OnStopped(Transmission t)
@@ -149,7 +159,7 @@ namespace SomethingIsCalling
             if (staticSource != null) staticSource.Stop();
             if (voiceSource != null) voiceSource.Stop();
             if (t.dry && replySource != null) replySource.Stop();
-            ShowCaption(null);
+            HoldCaption();
         }
 
         void OnReplied(RadioLine reply)
@@ -168,31 +178,73 @@ namespace SomethingIsCalling
             // the power going mid-reply cuts the player's voice too: the radio's dead, so is the mic
             if (how == TransmissionEnd.Lost) OnStopped(t);
             if (reply != null && replySource != null && how != TransmissionEnd.Replied) replySource.Stop();
-            ShowCaption(null);
+            if (how == TransmissionEnd.Lost) ShowCaption(null);    // the radio died: so did its screen's text
+            else HoldCaption();
+        }
+
+        /// <summary>The radio's gone quiet: the captions stay up for <see cref="captionHoldSeconds"/>, then clear.</summary>
+        void HoldCaption()
+        {
+            if (_captionLines == null) return;
+            _captionClearAt = Time.time + captionHoldSeconds;
+        }
+
+        void ClearCaptions()
+        {
+            _captionLines = null;
+            _captionLog.Clear();
+            _captionClearAt = -1f;
+            _captionShownRows = _captionShownCount = -1;
+            if (captionText != null) captionText.text = "";
         }
 
         static string Speaker(Voice v) => v == Voice.None ? "Radio" : v == Voice.Dispatch ? "Dispatch" : v.ToString();
 
-        /// <summary>Shows the text; if it's longer than <see cref="captionRows"/>, it scrolls over <paramref name="seconds"/>.</summary>
+        /// <summary>
+        /// Adds a line under the ones before it (null clears the screen). It appears with the voice over
+        /// <paramref name="seconds"/>, a row at a time once it's longer than the screen has room for.
+        /// </summary>
         void ShowCaption(string text, float seconds = 0f)
         {
-            _captionLines = string.IsNullOrEmpty(text) ? null : Wrap(text, 40).Split('\n');
+            if (string.IsNullOrEmpty(text)) { ClearCaptions(); return; }
+            if (_captionLines != null)
+            {
+                _captionLog.AddRange(_captionLines);
+                _captionLog.Add("");                                     // a gap between who said what
+                if (_captionLog.Count > CaptionLogMax) _captionLog.RemoveRange(0, _captionLog.Count - CaptionLogMax);
+            }
+            _captionLines = Wrap(text, 40).Split('\n');
             _captionStart = Time.time;
             _captionLength = seconds;
-            _captionShown = -1;
-            if (captionText != null && _captionLines == null) captionText.text = "";
+            _captionClearAt = -1f;
+            _captionShownRows = -1;
             ScrollCaption();
         }
 
         void ScrollCaption()
         {
             if (captionText == null || _captionLines == null) return;
-            int extra = Mathf.Max(0, _captionLines.Length - captionRows);
-            float f = _captionLength > 0f ? Mathf.Clamp01((Time.time - _captionStart) / _captionLength) : 0f;
-            int first = Mathf.Min(extra, Mathf.FloorToInt(f * (extra + 1)));
-            if (first == _captionShown) return;
-            _captionShown = first;
-            captionText.text = string.Join("\n", _captionLines, first, Mathf.Min(captionRows, _captionLines.Length - first));
+            if (_captionClearAt >= 0f && Time.time >= _captionClearAt)
+            {
+                ClearCaptions();
+                return;
+            }
+            if (replies == null) replies = FindAnyObjectByType<ReplyPanel>();
+            int rows = replies != null && replies.Showing ? captionRows : Mathf.Max(captionRows, captionRowsAlone);
+            // as much of the line as the voice has got to: the first few rows at once, then a row at a time
+            int n = _captionLines.Length;
+            int extra = Mathf.Max(0, n - captionRows);
+            float f = _captionLength > 0f ? Mathf.Clamp01((Time.time - _captionStart) / _captionLength) : 1f;
+            int count = Mathf.Min(n, captionRows + Mathf.FloorToInt(f * (extra + 1)));
+            if (count == _captionShownCount && rows == _captionShownRows) return;
+            _captionShownCount = count;
+            _captionShownRows = rows;
+            // the newest rows that fit, the earlier lines above them
+            int fromLog = Mathf.Min(_captionLog.Count, Mathf.Max(0, rows - count));
+            var shown = new System.Text.StringBuilder();
+            for (int i = _captionLog.Count - fromLog; i < _captionLog.Count; i++) shown.Append(_captionLog[i]).Append('\n');
+            for (int i = Mathf.Max(0, count - rows); i < count; i++) shown.Append(_captionLines[i]).Append('\n');
+            captionText.text = shown.ToString().Trim('\n');
         }
 
         public static string Wrap(string text, int width)

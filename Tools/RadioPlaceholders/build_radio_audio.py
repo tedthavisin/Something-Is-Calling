@@ -58,6 +58,12 @@ OCCURRENCE = {
     ("W02", "don't"): -1,  # "Don't even key up." rather than "you don't answer"
 }
 
+# A word that ends in a stop and then a hiss ("six") has a quiet gap inside it, which the end cut can land in. These
+# move the start of the search for the end cut later by this many seconds: (source, words) -> seconds.
+TAIL = {
+    ("I01", "six"): 0.08,  # keep the final "s": the dip at the "k" is quieter than the gap before "towers"
+}
+
 
 # ---------------------------------------------------------------- reading things in
 
@@ -161,7 +167,7 @@ def locate(piece, cid):
     # Scribe's word ends can be ~0.1 s early, so look a little past them for the dip between words.
     start = quietest(env, max(before - 0.08, first[2] - 0.15), first[2] + 0.04)
     end_hi = after + 0.08 if after is not None else last[3] + 0.3
-    end = quietest(env, last[3] - 0.04, min(end_hi, last[3] + 0.3))
+    end = quietest(env, last[3] - 0.04 + TAIL.get((cid, " ".join(want)), 0.0), min(end_hi, last[3] + 0.3))
     return start, end
 
 
@@ -213,6 +219,86 @@ def on_air(cid):
     return _on_air[cid]
 
 
+ECHO_PITCH = [(0.66, 0.84), (1.2, 1.45)]   # each word lands low or high, never near its own pitch
+ECHO_STUTTER = 0.22                          # chance a word catches and repeats its start
+ECHO_RING_MIX = 0.45                         # ring modulation: the metallic buzz under every word
+ECHO_GHOST_DB = -7                           # an octave-and-a-bit down copy, grainy, under the voice
+ECHO_CRUSH_MIX = 0.35                        # bit-crushed, sample-held copy blended in
+
+
+def tape(x, factor):
+    """Played faster (factor > 1: higher, shorter) or slower, like a tape at the wrong speed."""
+    n = max(2, int(len(x) / factor))
+    return np.interp(np.linspace(0, len(x) - 1, n), np.arange(len(x)), x)
+
+
+def grain_shift(x, factor, grain=0.04):
+    """Pitch-shifted by factor without changing length: overlapping grains, each played at the new speed."""
+    g = int(grain * SR)
+    hop = g // 2
+    win = np.hanning(g)
+    out = np.zeros(len(x) + g)
+    for at in range(0, len(x) - g, hop):
+        piece = tape(x[at:at + int(g * factor) + 1], factor)[:g]
+        if len(piece) < g:
+            piece = np.pad(piece, (0, g - len(piece)))
+        out[at:at + g] += piece * win
+    return out[:len(x)]
+
+
+def echo_voice(cut, bounds, rng):
+    """The Echo's way of saying it: every word at its own wrong pitch and speed, now and then catching on itself,
+    then ring-modulated, doubled far below and bit-crushed, so it's plainly not a person on the radio.
+    bounds: sample positions in cut between words."""
+    edges = [0] + [b for b in bounds if 0 < b < len(cut)] + [len(cut)]
+    words = []
+    for a, b in zip(edges[:-1], edges[1:]):
+        w = cut[a:b]
+        if len(w) < int(0.03 * SR):
+            words.append(w)
+            continue
+        lo, hi = ECHO_PITCH[rng.integers(len(ECHO_PITCH))]
+        w = fades(tape(w, rng.uniform(lo, hi)), 3)
+        if rng.random() < ECHO_STUTTER and len(w) > int(0.2 * SR):
+            catch = fades(w[:int(rng.uniform(0.06, 0.11) * SR)], 2)
+            w = np.concatenate([catch, catch, w])
+        words.append(w * 10 ** (rng.uniform(-3, 3) / 20))
+    x = np.concatenate(words)
+    t = np.arange(len(x)) / SR
+    ring = np.sin(2 * np.pi * rng.uniform(38, 72) * t)
+    x = x * (1 - ECHO_RING_MIX) + x * ring * ECHO_RING_MIX
+    x = x + grain_shift(x, 0.55) * 10 ** (ECHO_GHOST_DB / 20)
+    held = np.repeat(x[::4], 4)[:len(x)]
+    crushed = np.round(held * 24) / 24
+    x = x * (1 - ECHO_CRUSH_MIX) + crushed * ECHO_CRUSH_MIX
+    return mp.band(x, 180, 4200, 2)
+
+
+def quiet_bounds(x, floor=0.12, min_gap=0.16):
+    """Sample positions of the dips between words, found from the loudness alone (for takes with no word times)."""
+    env = envelope(x)
+    quiet = env < floor * env.max()
+    bounds, i = [], 0
+    while i < len(quiet):
+        if quiet[i]:
+            j = i
+            while j < len(quiet) and quiet[j]:
+                j += 1
+            mid = (i + j) // 2
+            if (not bounds or mid - bounds[-1] > min_gap * SR) and 0 < i and j < len(quiet):
+                bounds.append(mid)
+            i = j
+        else:
+            i += 1
+    return bounds
+
+
+def word_bounds(cid, a, b, offset):
+    """Sample positions, in a cut taken from on_air(cid) between a and b seconds, halfway between its words."""
+    words = [w for w in spoken_words(cid) if w[2] >= a - 0.05 and w[3] <= b + 0.05]
+    return [int(((words[i][3] + words[i + 1][2]) / 2 - a) * SR) for i in range(len(words) - 1)]
+
+
 def build_fake(fid, pieces, report):
     rng = rng_for(fid)
     slow_at = len(pieces) // 2
@@ -223,10 +309,13 @@ def build_fake(fid, pieces, report):
         cut = clip[offset + int(a * SR): offset + int(b * SR)].copy()
         if k == slow_at:
             cut = mp.slow_tape(cut, SLOW_TAPE)
+        cut = echo_voice(cut, word_bounds(cid, a, b, offset) if k != slow_at else [], rng)
         cut = fades(cut) * 10 ** (PIECE_GAINS_DB[k % len(PIECE_GAINS_DB)] / 20)
         out += [cut] + ([np.zeros(int(PIECE_GAP * SR))] if k < len(pieces) - 1 else [])
         report.append(f"  {fid} {k + 1}: {cid} {a:6.2f}-{b:6.2f}  \"{text}\"")
-    return np.concatenate(out)
+    body = np.concatenate(out)
+    # the channel's hiss runs under the whole thing, joins and all
+    return mp.normalize(body + mp.hiss(len(body), rng, mp.HISS), 0.85)
 
 
 def dale_far_off(report):
