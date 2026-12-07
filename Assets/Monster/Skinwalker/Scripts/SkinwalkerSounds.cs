@@ -50,7 +50,14 @@ namespace SomethingIsCalling
         [Range(0f, 1f)] public float bangVolume = 1f;
         [Range(0f, 1f)] public float scratchVolume = 0.7f;
 
+        /// <summary>It has started climbing (stairs, ladder or tower face) after a while not climbing: the first sounds
+        /// of it coming up.</summary>
+        public event System.Action<RouteKind> StartedClimbing;
+        [Tooltip("Seconds without climbing before a new climb counts as starting again.")]
+        public float climbGap = 8f;
+
         RouteKind _kind;
+        float _lastClimbStep = -999f;
         float _speed;
         bool _moving, _hushed, _hidden = true;
         float _nextBeat;
@@ -129,6 +136,11 @@ namespace SomethingIsCalling
         void Footfall()
         {
             Vector3 feet = transform.position;
+            if (_kind == RouteKind.Stairs || _kind == RouteKind.Ladder || _kind == RouteKind.Climb)
+            {
+                if (Time.time - _lastClimbStep > climbGap) StartedClimbing?.Invoke(_kind);
+                _lastClimbStep = Time.time;
+            }
             float pace = Mathf.Clamp(stairReferenceSpeed / Mathf.Max(0.3f, _speed), 0.6f, 2.5f);
             switch (_kind)
             {

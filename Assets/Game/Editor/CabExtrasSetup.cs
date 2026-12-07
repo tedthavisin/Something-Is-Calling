@@ -117,6 +117,8 @@ namespace SomethingIsCalling.EditorTools
             thoughts.blackout = night != null ? night.blackoutThought : null;
             thoughts.patrol = night != null ? night.patrolThought : null;
             thoughts.ownVoiceReaction = night != null ? night.ownVoiceThought : null;
+            thoughts.climbing = night != null ? night.climbingThought : null;
+            thoughts.monster = Find<SkinwalkerSounds>(scene);
             thoughts.textMaterial = textMaterial;
             EditorUtility.SetDirty(thoughts);
 

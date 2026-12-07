@@ -310,6 +310,7 @@ clean, like the replies.
 | T02 | [to himself, quietly] Okay. Walk the catwalk. Check every side, not just the stairs. ... Anything out there, I put the light on it. She said they hate the light. | About twenty seconds after the briefing. |
 | T01 | [under his breath] Lights are out. ... [worried] That bolt's electric. The trapdoor's unlocked. [firm] Get the generator going, then lock it again. | The first time the generator quits. |
 | T05 | [barely a breath] That's... that's my voice. ... Don't answer it. Don't answer it. | After the first taunt in his own voice (not XY1, which Ruth answers). |
+| T06 | [startled, whispering] What was that sound? ... [scared, holding his breath] Is something... climbing the tower? | The first time he hears the Echo climbing (its gallop on the stairs, or its claws on the tower). |
 
 ## Radio hallucinations
 

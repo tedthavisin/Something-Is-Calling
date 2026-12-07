@@ -72,6 +72,8 @@ namespace SomethingIsCalling
         public RadioLine patrolThought;
         [Tooltip("Said in the cab after the first taunt in his own voice: that's my voice.")]
         public RadioLine ownVoiceThought;
+        [Tooltip("Said in the cab the first time he hears the Echo climbing the tower.")]
+        public RadioLine climbingThought;
 
         [Header("The Echo's taunts")]
         [Tooltip("When he looks at the stove while it burns low (EchoTaunts).")]

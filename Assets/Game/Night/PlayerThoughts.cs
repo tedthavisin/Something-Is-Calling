@@ -12,6 +12,7 @@ namespace SomethingIsCalling
     /// <item><b>Patrol</b>, a little after the briefing: walk the catwalk, check every side, put the light on anything.</item>
     /// <item><b>Blackout</b>, the first time the generator quits: the trapdoor bolt is electric, so it let go; get the
     /// power back and lock it again.</item>
+    /// <item><b>Climbing</b>, the first time he hears the Echo coming up the tower: what was that sound?</item>
     /// <item><b>His own voice</b>, after the first taunt in it: that's my voice, don't answer it. Not after a story
     /// fake (XY1 has Ruth to answer it).</item>
     /// </list>
@@ -26,6 +27,12 @@ namespace SomethingIsCalling
         public RadioLine patrol;
         [Tooltip("After the first taunt or pool fake in his own voice.")]
         public RadioLine ownVoiceReaction;
+        [Tooltip("The first time he hears it climbing the tower.")]
+        public RadioLine climbing;
+        [Tooltip("Whose climbing he hears.")]
+        public SkinwalkerSounds monster;
+        [Tooltip("Seconds after the climbing starts before he says it.")]
+        [Min(0f)] public float climbingDelay = 1.2f;
         [Tooltip("Seconds after the fake ends before he reacts.")]
         [Min(0f)] public float reactionDelay = 1.2f;
         [Tooltip("Seconds after the briefing ends before the patrol line.")]
@@ -42,6 +49,8 @@ namespace SomethingIsCalling
         public bool Said { get; private set; }
         /// <summary>He has said the patrol line.</summary>
         public bool SaidPatrol { get; private set; }
+        /// <summary>He has said the climbing line.</summary>
+        public bool SaidClimbing { get; private set; }
         /// <summary>He has reacted to his own voice on the radio.</summary>
         public bool ReactedToOwnVoice { get; private set; }
 
@@ -64,12 +73,21 @@ namespace SomethingIsCalling
         {
             Power.Changed += OnPower;
             if (director != null) director.FakeHeard += OnFake;
+            if (monster != null) monster.StartedClimbing += OnClimbing;
         }
 
         void OnDisable()
         {
             Power.Changed -= OnPower;
             if (director != null) director.FakeHeard -= OnFake;
+            if (monster != null) monster.StartedClimbing -= OnClimbing;
+        }
+
+        void OnClimbing(RouteKind kind)
+        {
+            if (SaidClimbing || climbing == null || Ended || director == null || !director.BriefingDone) return;
+            SaidClimbing = true;
+            Speak(climbing, climbingDelay);
         }
 
         void OnFake(RadioLine fake)

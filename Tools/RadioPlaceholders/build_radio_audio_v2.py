@@ -11,7 +11,7 @@ This uses the radio sound and the fake cutter from build_radio_audio.py, so the 
 - Ruth's lines: radio filter, mic click, hiss, squelch tail.
 - Player lines: dry (he's in the cab).
 - XY1, XD7 to XD11, XS1 and XC1 to XC4, the Echo's own words in a borrowed voice (Ruth's or the player's): performed whole, put through the Echo's voice, then sent over the radio like Ruth's lines.
-- T01, T02 and T05, the player talking to himself: dry, like his replies.
+- T01, T02, T05 and T06, the player talking to himself: dry, like his replies.
 - XD1 to XD6: cut from the takes named in their Pieced-from column, at the Scribe word times in takes_v2/words/<ID>.json,
   then put through the Echo's voice (build_radio_audio.echo_voice): each word at its own wrong pitch and speed, some
   catching on themselves, ring-modulated, doubled far below and bit-crushed.

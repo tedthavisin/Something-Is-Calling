@@ -327,6 +327,7 @@ MonoBehaviour:
   blackoutThought: {fileID: 11400000, guid: bbd604cf125864915a40b4e4ca39b256, type: 2}
   patrolThought: {fileID: 11400000, guid: c82041f47ad63481db73b2e2fcdb72b0, type: 2}
   ownVoiceThought: {fileID: 11400000, guid: df27d9735dced4bdcb2999bba32803e4, type: 2}
+  climbingThought: {fileID: 11400000, guid: 18e45e1e6e90f40b58487d29669816b6, type: 2}
   stoveTaunt: {fileID: 11400000, guid: 592ac4196d8ca4c369215281082665c9, type: 2}
   ignoredChain:
   - {fileID: 11400000, guid: 85c5404982bc74836b87618f42d12315, type: 2}
