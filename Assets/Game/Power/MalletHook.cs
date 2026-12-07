@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SomethingIsCalling
 {
     /// <summary>
-    /// The wall hook the ice mallet hangs on, by the door. Desktop: <b>E</b> takes the mallet, or hangs it back up.
+    /// The wall hook the ice mallet hangs on, on the outside of the cab beside the generator. Desktop: <b>E</b> takes the mallet, or hangs it back up.
     /// VR: the mallet is grabbed straight off the hook.
     /// </summary>
     public class MalletHook : MonoBehaviour, IInteractable

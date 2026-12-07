@@ -44,6 +44,8 @@ namespace SomethingIsCalling
                     if (!its.isTrigger) Physics.IgnoreCollision(mine, its);
         }
 
+        public override string DesktopHint => "[E] Put it in the open stove    [G] Drop the log";
+
         protected override void OnTaken()
         {
             _body.isKinematic = true;
@@ -79,7 +81,7 @@ namespace SomethingIsCalling
         {
             base.LateUpdate();
 #if ENABLE_INPUT_SYSTEM
-            if (HeldOnDesktop && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame) ReleaseDesktop();
+            if (DesktopKeys && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame) ReleaseDesktop();
 #endif
         }
 

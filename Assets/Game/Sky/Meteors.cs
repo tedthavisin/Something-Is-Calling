@@ -189,7 +189,7 @@ namespace SomethingIsCalling
                 _glow.gameObject.SetActive(true);
                 _glowStart = Time.time;
             }
-            if (Echo.Instance != null) Echo.Instance.Tempt(Lure.Out);
+            if (Echo.Instance != null) Echo.Instance.Lured(Lure.Out);
         }
 
         void Glow(Camera cam)

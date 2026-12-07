@@ -10,7 +10,7 @@ namespace SomethingIsCalling.EditorTools
 {
     /// <summary>
     /// Builds the generator task: the Prop_Generator prefab (ice, starter cord, engine sound, power cable) standing in
-    /// the SE corner of the catwalk, the mallet on its hook by the door, the electric lights (the desk lantern becomes a
+    /// the SE corner of the catwalk, the mallet on its hook on the outside wall beside it, the electric lights (the desk lantern becomes a
     /// work lamp, plus a ceiling light and a floodlight on the railing), the radio's dials on the power, and the scene's
     /// "GeneratorTask" object (blackout insanity). Safe to run again.
     /// </summary>
@@ -30,9 +30,9 @@ namespace SomethingIsCalling.EditorTools
         static readonly Quaternion GeneratorRot = Quaternion.Euler(0f, 135f, 0f);   // front faces the cab corner
         static readonly Vector3 PullRest = FromBlender(-0.12f, -0.165f, 0.15f);
         static readonly Vector3 Recoil = FromBlender(-0.12f, -0.13f, 0.15f);
-        // inside the west wall, south of the radio table: "Hammer's by the hatch" (Ruth, D03)
-        static readonly Vector3 HookPos = new Vector3(-3.53f, Floor + 0.82f, -1.6f);
-        static readonly Quaternion HookRot = Quaternion.Euler(0f, 270f, 0f);   // sticking out of the wall into the cab
+        // on the outside of the cab's south wall, between the last window and the corner, about a metre from the generator
+        static readonly Vector3 HookPos = new Vector3(3.3f, Floor + 0.82f, -3.69f);
+        static readonly Quaternion HookRot = Quaternion.Euler(0f, 0f, 0f);   // sticking out of the wall onto the catwalk
         static readonly Vector3 CeilingLightPos = new Vector3(0.55f, Floor + 2.75f, -0.55f);
         static readonly Vector3 FloodPos = new Vector3(3.25f, Floor + 1.1f, -4.59f);     // on the south rail cap
 
@@ -173,7 +173,7 @@ namespace SomethingIsCalling.EditorTools
                 engineT.localPosition = new Vector3(-0.12f, 0.2f, 0f);
                 var source = Get<AudioSource>(engineT.gameObject);
                 source.spatialBlend = 1f;
-                source.minDistance = 1.2f;
+                source.minDistance = 2.5f;    // heard at full volume across most of the cab
                 source.maxDistance = 30f;
                 source.rolloffMode = AudioRolloffMode.Logarithmic;
                 source.dopplerLevel = 0f;
@@ -295,7 +295,7 @@ namespace SomethingIsCalling.EditorTools
                 }
                 gen.SetLocalPositionAndRotation(GeneratorPos, GeneratorRot);
 
-                // mallet and hook (the hook sticks out of the wall into the cab)
+                // mallet and hook (the hook sticks out of the cab wall, beside the generator)
                 var hook = Child(props, "Mallet Hook");
                 hook.SetLocalPositionAndRotation(HookPos, HookRot);
                 Part(hook, "MalletHook");

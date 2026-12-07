@@ -1,0 +1,37 @@
+{
+  "about": "Raw takes behind the Echo's lure cries (Assets/Monster/Skinwalker/Audio/Lure). Build with ../build_lure_audio.py. lure_man_far_1 and lure_man_very_far_1 are cut from Tools/RadioPlaceholders/takes/H01.mp3 (the first script's hunter, Nav), names left out.",
+  "elevenlabs_flows": {
+    "speech": "JADHsGWiIYrLsUNr8PIc",
+    "screams": "fqKvX9XPrPMf0lLGj3qf"
+  },
+  "takes": {
+    "man_take1.mp3": {
+      "source": "ElevenLabs", "model": "eleven_v4", "voice": "Nav", "voice_id": "BAOICrHKJseZwwbJTrqi",
+      "generation_id": "cpKKChXJLUhhyvHEX2Me", "created": "2026-12-07",
+      "text": "[shouting, far away] Hello?! ... [shouting] Can anybody hear me?! ... [in pain] Help! ... Somebody help me! ... I can't move my leg! ... [shouting] Hey! ... Hey! Up there! ... [desperate] Please! ... [shouting] Over here! ... Over here! ... [weakly] Please... I'm hurt..."
+    },
+    "man_take2.mp3": {
+      "source": "ElevenLabs", "model": "eleven_v4", "voice": "Nav", "voice_id": "BAOICrHKJseZwwbJTrqi",
+      "generation_id": "IjMri4NWHfo5om4cjnHt", "created": "2026-12-07", "text": "same as man_take1.mp3"
+    },
+    "girl_lyra.mp3": {
+      "source": "ElevenLabs", "model": "eleven_v4", "voice": "Lyra", "voice_id": "ofWwoMxOYgLntvYlQLiB",
+      "generation_id": "Rsv80QZ6O0N8xCXhgH5H", "created": "2026-12-07",
+      "text": "[shouting, far away] Hello?! ... Is anybody out there?! ... [crying] Help! ... Help me, please! ... [scared] I'm lost... I can't find the trail... ... [shouting] Help! ... I'm over here! ... [sobbing] Please... don't leave me..."
+    },
+    "girl_emma.mp3": {
+      "source": "ElevenLabs", "model": "eleven_v4", "voice": "Emma", "voice_id": "dmWfLQZJq7wNPv9WmtiM",
+      "generation_id": "MX5IXn4GrclqYqRKUL8Q", "created": "2026-12-07", "text": "same as girl_lyra.mp3"
+    },
+    "girl_scream_sfx_1.mp3": {"source": "ElevenLabs", "model": "eleven_text_to_sound_v3", "generation_id": "AZGBmzBe2bnkxTVSDptf", "created": "2026-12-07",
+      "prompt": "A young woman's terrified scream, no words, heard from very far away across a dark forest at night, faint and echoing through the trees"},
+    "girl_scream_sfx_2.mp3": {"source": "ElevenLabs", "model": "eleven_text_to_sound_v3", "generation_id": "qOlxFC4ThBcuEu71QRhR", "created": "2026-12-07", "prompt": "as girl_scream_sfx_1.mp3"},
+    "girl_scream_sfx_3.mp3": {"source": "ElevenLabs", "model": "eleven_text_to_sound_v3", "generation_id": "tNRvzMDXszlU1RZAfQwd", "created": "2026-12-07", "prompt": "as girl_scream_sfx_1.mp3"},
+    "girl_scream_sfx_4.mp3": {"source": "ElevenLabs", "model": "eleven_text_to_sound_v3", "generation_id": "UTdBH6vPduedIsbxrIiN", "created": "2026-12-07", "prompt": "as girl_scream_sfx_1.mp3"},
+    "freesound_671198_girl_scream.mp3": {
+      "source": "Freesound", "title": "Horror movie scream, Female.wav", "author": "xl57",
+      "url": "https://freesound.org/people/xl57/sounds/671198/", "license": "Creative Commons 0 (public domain)",
+      "note": "Freesound's high-quality preview (128 kbps MP3), downloaded 2026-12-07; used from 0.9 s to 7.5 s"
+    }
+  }
+}

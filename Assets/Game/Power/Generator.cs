@@ -151,7 +151,7 @@ namespace SomethingIsCalling
 
         void Update()
         {
-            if (Running)
+            if (Running && !NightClock.Holding)     // no ice during the briefing
             {
                 ice = Mathf.Min(1f, ice + Time.deltaTime / freezeSeconds);
                 if (ice >= 1f) Stall();

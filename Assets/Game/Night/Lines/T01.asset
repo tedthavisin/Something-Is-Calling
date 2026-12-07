@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c605c068c724ca38821d57b2a370609, type: 3}
+  m_Name: T01
+  m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.RadioLine
+  id: T01
+  voice: 5
+  kind: 1
+  clip: {fileID: 8300000, guid: b18a130eb260b4ac583c65bf759794de, type: 3}
+  text: '[under his breath] Lights are out. ... [worried] That bolt''s electric.
+    The trapdoor''s unlocked. [firm] Get the generator going, then lock it again.'
+  caption: Lights are out. ... That bolt's electric. The trapdoor's unlocked. Get
+    the generator going, then lock it again.
+  piecedFrom: []
+  wants: 0
+  look: 0
+  tier: 0
+  unlockedBy: 
+  offeredFor: 0

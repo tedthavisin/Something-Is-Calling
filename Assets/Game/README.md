@@ -12,8 +12,12 @@ same insanity interface (see below). The night ends at dawn, or earlier if the p
 ## Radio
 
 Calls play from the radio's speaker, with a caption above it. After a call that expects an answer, up to three replies
-appear on the panel above the radio for 10 seconds. To say one, lift the microphone and pick it: the player says it
+appear on the panel above the radio for 20 seconds. To say one, lift the microphone and pick it: the player says it
 in their own voice. Picking nothing is staying silent.
+
+One voice at a time (`VoiceChannel`): a call waits for the player to finish a thought or a whisper to fade, the player
+only thinks aloud when the radio is quiet (a thought that waits more than a minute goes unsaid), and a whisper never
+starts over the radio or a thought.
 
 | Call | Player does | Result (insanity) |
 |---|---|---|
@@ -198,7 +202,17 @@ So the generator needs a visit every 3 to 4 minutes. From frozen solid it takes 
 | Pull the starter cord | **E** on the stalled generator, once per pull | Grab the T-handle and yank it out at least 35 cm |
 
 The player carries one thing at a time on the desktop: a log or the mallet (`HeldItem.DesktopHeld`). A mallet dropped
-in VR returns to its hook after 5 seconds, or at once if it falls off the catwalk.
+in VR returns to its hook after 5 seconds, or at once if it falls off the catwalk. In VR it's held upright by the bottom
+of its handle, a face of the head forward, however the hand closes on it (its `Grip`), and it can hang on the tool belt.
+
+### The tool belt (VR)
+
+A belt at the player's waist (`ToolBelt`, on the rig) with a holster on each hip (`ToolHolster`): the flashlight's
+sleeve on the left, the mallet's loop on the right. Let go of a tool by its holster and it slips in and hangs there
+(the flashlight lens down, the mallet head up), leaving both hands free; grab it to take it out. Each holster takes
+only its own tool. The belt follows the body, not the head: below the eyes at 60% of their height (lower when
+crouching), and turning only once the head has looked more than 40° away. A holstered tool stays put: the mallet doesn't
+go back to its hook, and the flashlight isn't taken for lost.
 
 The engine sound is made in code (`EngineHum`) because there's no engine recording yet; the ice knocks and the pull
 use trimmed door and ratchet sounds as stand-ins. `Power` (`Power.On`, `Power.Changed`) is what the lights
@@ -212,11 +226,15 @@ What Ruth tells the player about the tower is true:
   has power. **E** on it (VR: point and pull the trigger) locks or unlocks the trapdoor. It starts locked. When the
   generator stops, the bolt lets go, and it stays unlocked until the power is back and the player locks it again
   (`TrapdoorLock`).
-- **The missing plank (I04).** One plank is gone from the east catwalk, in line with the top of the stairs, so the
-  player can look (and shine the flashlight) down at the stairs. The cut is made in the tower's own meshes
-  (`Generated/Catwalk`). It's too narrow to fall through.
+- **The missing planks (I04).** One plank is gone from the east catwalk, in line with the top of the stairs, so the
+  player can look (and shine the flashlight) down at the stairs. Four more are gone around the catwalk (one west, one
+  north, one south, a second east) to look down through. The cuts are made in the tower's own meshes
+  (`Generated/Catwalk`). They're too narrow to fall through.
 - **The flashlight battery (I04).** About 3 minutes of light from full, dimming in the last fifth. A flat one won't
   switch on. It charges on its charger (a minute from flat), only while the generator runs (`FlashlightBattery`).
+- **The flashlight's beam.** A strong spot (intensity 6.5, a 30° hot spot in its 55° cone, reaching 28 m) with a beam
+  you can see in the air (`FlashlightBeamVisual`, shader `SomethingIsCalling/LightBeam`): a soft cone up to 10 m long
+  that stops where the light lands on something and dims with the battery.
 - **Comfort.** Within 2 m of the lit stove or a powered lamp, insanity falls by 0.2 a second (`Comfort`).
 
 ### The thing on the stairs
@@ -226,11 +244,20 @@ sooner after the player falls for a fake that wants them out or wants the trapdo
 opening or unlocking the trapdoor, within 20 s of it). Footsteps on the stairs carry up to the cab (`Echo` decides when, `EchoStairs` climbs).
 Once it's back down it returns to the forest.
 
-It runs in from the trees and gallops up all twenty flights, freezing now and then on a landing. Its own sounds
-(`SkinwalkerSounds`, clips in `Assets/Monster/Skinwalker/Audio`, made by `Tools/MonsterAudio/generate_skinwalker_audio.py`)
-are a fast, uneven four-limbed gallop with claws on the treads, a wet breath and a shriek when the light hits it.
+Between 1 and 5:30 AM, while it prowls, someone now and then cries out from deep in the trees, 70–110 m off the way the
+Echo is: a man or a girl calling for help, or a girl's wordless scream (`EchoLureCries`, 14 clips in
+`Assets/Monster/Skinwalker/Audio/Lure`). They're rare (one every 95–170 s at random, a little more often as insanity
+climbs, so a handful a night), never the same cry until each has been heard, never over the radio or another voice, and
+quiet: muffled, a little wrong, barely above the wind. It's the Echo drawing the player out, so stepping onto the
+catwalk within 20 s of one counts as falling for it, like a fake on the radio. The clips are built by
+`Tools/MonsterAudio/build_lure_audio.py` from the takes in `Tools/MonsterAudio/lure_takes/` (sources and licences in
+its `sources.json` and the folder's `CREDITS.md`).
 
-- **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it shrieks and runs back
+It runs in from the trees and gallops up all twenty flights, freezing silent on a landing three or four times on the way (2–4.5 s each, spread up the stairs; `EchoStairs.stops`), so the steps stop and the player is left wondering where it is. Its own sounds
+(`SkinwalkerSounds`, clips in `Assets/Monster/Skinwalker/Audio`, made by `Tools/MonsterAudio/generate_skinwalker_audio.py`)
+are a fast, uneven four-limbed gallop with claws on the treads, a deep thump of weight under every step (heaviest on the last beat of each gallop, and carrying further than the steps, so it's heard from well down the stairs), treads creaking under it (about one beat in three), a wet breath, and a hiss and a sinking growl when the light hits it.
+
+- **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it hisses and runs back
   down a few flights, lurks, then comes up again.
 - **At a locked trapdoor** it knocks for a few seconds (+5) and leaves. If the bolt lets go while it's there, it
   starts forcing.
@@ -242,7 +269,14 @@ are a fast, uneven four-limbed gallop with claws on the treads, a wet breath and
 
 From 2 AM, a player who stays out on the catwalk too long (30 s at 0 insanity, down to 10 s at 100) is hunted: it
 runs to the nearest tower leg away from them, climbs it and comes over the railing (`EchoCatwalk`, started by `Echo`;
-45 s before it'll do it again).
+45 s before it'll do it again). It climbs hand over hand (the Climb animation), in surges of a second or two with a
+moment's stillness between, and stops dead two or three times on the way up for 3–5 s, clinging to the leg and
+watching the player (the Cling animation). The climb is heard from where it is, in bursts with silence between: claws
+and hands slapping onto the steel, a heavy thump of its body hitting the leg under every grab, the leg booming low as it takes the weight at each surge, the frame groaning under its weight and old wood creaking at the start of a
+surge, and slow low creaks while it clings still, carried up to
+the catwalk and growing as it nears, so the player can tell which corner to lean over (`EchoCatwalk`, Climbing up;
+`SkinwalkerSounds`, Climbing the tower). 3D sounds go through Meta XR Audio (`com.meta.xr.sdk.audio`, the project's
+spatializer), so it's heard below and behind, not only left or right.
 
 - **Still outside:** it runs round the catwalk at them: caught (YOU STAYED OUT TOO LONG).
 - **Inside, door shut:** it creeps round the catwalk staring in for 20–35 s, then climbs back down.
@@ -334,7 +368,7 @@ like an eye (+1.5 insanity).
 **Meteors** (`Meteors`). Real ones from about 12:24, every few minutes: a quick streak that burns out. Once a night,
 between 2:30 and about 3:40 and only at Mid insanity or above with the Echo prowling, a fake one falls: slower,
 reddening, curving down into the trees 90-160 m out, where it keeps glowing for 25 s. It's a lure (`Lure.Out`, through
-the new `Echo.Tempt`): go out on the catwalk to look while it's up and the Echo comes up the stairs. To test, use
+`Echo.Lured`, as the cries from the trees use): go out on the catwalk to look while it's up and the Echo comes up the stairs. To test, use
 **Drop the fake meteor now** on the component's context menu.
 
 ## Setup tools (Tools ▸ Something Is Calling)
@@ -349,8 +383,8 @@ the new `Echo.Tempt`): go out on the catwalk to look while it's up and the Echo 
   adds the ceiling light and the railing floodlight, puts the radio's dials on the power, and rebuilds the scene's
   `GeneratorTask` object (`Blackout`).
 - **Set Up Night**: imports the radio script; in the `LookoutTower` prefab, moves the firewood pile by the door and
-  cuts the missing plank; and rebuilds the scene's `NightTask` object (`NightDirector`, `EchoPool`, `NightOutcome`, the
-  trapdoor bolt, the stalker's path up the stairs). It also puts the battery on the flashlight, makes the binoculars
+  cuts the missing planks; and rebuilds the scene's `NightTask` object (`NightDirector`, `EchoPool`, `NightOutcome`, the
+  trapdoor bolt, the stalker's path up the stairs). It also puts the battery and the visible beam on the flashlight, makes the binoculars
   usable, renders the daylight photo (`Generated/ValleyPhoto.png`) for the map board, and puts the Echo's signs and
   their spots under `RadioTask` (`EchoSightings`). The night clock no longer starts by itself: the director starts it
   after the briefing.
@@ -358,9 +392,14 @@ the new `Echo.Tempt`): go out on the catwalk to look while it's up and the Echo 
   `DawnAmbience`, a `Sunlight`, and the moon and sun discs; materials `M_MoonDisc`, `M_SunDisc`, `M_MeteorStreak` and
   `M_FallenStar`), which moves the sky with the night clock (see
   **The sky**). Run it any time.
-- **Set Up VR**: makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
-  and the reply rows pokeable, for the scene's `Player (VR Rig)`. Run it last, and again after
-  **Set Up Radio Task**, which rebuilds the buttons.
+- **Set Up VR**: puts the tool belt on the rig and gives the mallet its upright grip (`ToolBeltSetup`); makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
+  and the reply rows pokeable, for the scene's `Player (VR Rig)`. It also sets where the teleport arc can land
+  (`VR Teleport Floors`, a `StandableTeleportArea`): the tower's floors, stairs and the forest ground, but only where
+  the body fits (floor on both sides of the spot, room above it, a body's width from any wall or window). Aimed too
+  close to a wall, the glass, the railing or furniture, it lands up to 40 cm away where it fits, on the same side; the
+  railing tops, the window sills, the slab over the ceiling and the roof show the blocked arc. A slab under the cab
+  roof (`VR Roof Blocker`) stops arcs thrown up at it.
+  Run it last, and again after **Set Up Radio Task**, which rebuilds the buttons.
 
 Run them in this order: Radio, Stove, Generator, Night, VR.
 
