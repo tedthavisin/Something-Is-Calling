@@ -44,6 +44,9 @@ namespace SomethingIsCalling
         public float stalkSpeed = 0.75f;
         [Tooltip("How far it leans into the leg as it climbs (degrees).")]
         public float climbLean = 25f;
+        [Tooltip("How far out from the leg it hangs as it climbs (metres): its claws on the leg and its body on the " +
+                 "outside, where a player leaning over the railing can see it coming. 0 = the body inside the tower.")]
+        public float climbStandOff = 1.4f;
 
         [Header("On the catwalk")]
         [Tooltip("Seconds it creeps round staring in before it climbs down (no insanity / full bar).")]
@@ -109,6 +112,7 @@ namespace SomethingIsCalling
             Vector3 b = _routes.Pos(_legBase);
             Vector3 off = Flat(transform.position - b);
             if (off.magnitude > 40f) transform.position = Ground(b + off.normalized * 25f);
+            _climbOff = Vector3.zero;
             State = Phase.ToLeg;
             _atNode = -1;
             Debug.Log("[Echo] Climbing to the catwalk.");
@@ -346,16 +350,28 @@ namespace SomethingIsCalling
             return false;
         }
 
+        // where it's held out from the route while climbing (see climbStandOff); the route itself is the leg
+        Vector3 _climbOff;
+
         bool MoveTowards(Vector3 target, float speed, RouteKind kind, bool onGround)
         {
-            Vector3 p = transform.position;
+            Vector3 p = transform.position - _climbOff;
             Vector3 d = target - p;
             if (onGround) d.y = 0f;
             float dist = d.magnitude;
             float step = speed * Time.deltaTime;
             Vector3 np = dist <= step ? (onGround ? new Vector3(target.x, p.y, target.z) : target) : p + d / Mathf.Max(dist, 1e-5f) * step;
             if (onGround) np.y = EchoProwl.Ground(np);
-            transform.position = np;
+            // out on the leg's outside face; easing in over the last stretch, as it comes up over the railing
+            Vector3 wantOff = Vector3.zero;
+            if (kind == RouteKind.Climb && tower != null)
+            {
+                Vector3 outward = Flat(np - tower.position);
+                float overRail = TowerRoutes.CabFloorY + 1.25f - tower.InverseTransformPoint(np).y;
+                if (outward.sqrMagnitude > 1e-4f) wantOff = outward.normalized * climbStandOff * Mathf.Clamp01(overRail / 1.5f);
+            }
+            _climbOff = Vector3.MoveTowards(_climbOff, wantOff, 2f * Time.deltaTime);
+            transform.position = np + _climbOff;
             _moved = dist > 1e-4f;
             _kind = kind;
             _speed = speed;

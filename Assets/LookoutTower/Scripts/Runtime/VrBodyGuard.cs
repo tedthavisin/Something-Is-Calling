@@ -12,9 +12,11 @@ namespace LookoutTower
     /// player's own feet carry the camera anywhere.
     /// <para>
     /// It keeps a "body" point on the floor that follows the head. The head may lean up to <see cref="leanReach"/>
-    /// from the body (over a railing, out of a window, towards a map); past that the body steps after it, but only
-    /// where a capsule fits and there is floor to stand on. When the head pushes further than the body can follow,
-    /// or the head itself hits a wall, the whole rig slides back instead, so the world never lets the player through.
+    /// from the body (towards a map, a window); past that the body steps after it, but only where a capsule fits and
+    /// there is floor to stand on. Over something below the head that stops the feet (the catwalk railing, an open
+    /// window's sill) it may lean out to <see cref="overReach"/>, far enough to look down the tower. When the head
+    /// pushes further than that, or the head itself hits a wall, the whole rig slides back instead, so the world never
+    /// lets the player through.
     /// </para>
     /// The body is also what the locomotion system uses (<see cref="IXRBodyPositionEvaluator"/>): snap turns pivot on
     /// it, teleports land it, and the CharacterController stands on it.
@@ -26,6 +28,9 @@ namespace LookoutTower
     {
         [Tooltip("How far the head may lean away from where the body stands, in metres.")]
         public float leanReach = 0.45f;
+        [Tooltip("How far the head may lean out over something below it that stops the feet (the catwalk railing, an " +
+                 "open window's sill, the trapdoor hole): far enough to look down the outside of the tower.")]
+        public float overReach = 0.8f;
         [Tooltip("How fast the body creeps back under the head while the player stands still, in metres per second.")]
         public float recenterSpeed = 0.6f;
         [Tooltip("Radius of the body capsule, in metres.")]
@@ -46,6 +51,7 @@ namespace LookoutTower
         const float Skin = 0.02f;
 
         XROrigin _origin;
+        CharacterController _cc;
         Transform _space;           // XROrigin.Origin: body positions are kept local to it, so locomotion carries them
         Vector3 _body;              // feet, local to _space, y = 0
         Vector3 _lastHead;          // head, local to _space
@@ -56,6 +62,7 @@ namespace LookoutTower
         void Awake()
         {
             _origin = GetComponent<XROrigin>();
+            _cc = GetComponent<CharacterController>();
         }
 
         void Start()
@@ -106,8 +113,12 @@ namespace LookoutTower
             float length = move.magnitude;
             if (length < 1e-4f) return;
             Vector3 dir = move / length;
+            // Back towards the body is always open: that's the way it came. (Blocking it, with the head out over the
+            // railing and below its top, would shove the whole rig out past the railing.)
+            Vector3 feet = _space.TransformPoint(_body);
+            if (Vector3.Dot(dir, Vector3.ProjectOnPlane(from - feet, _space.up)) < 0f) return;
             int n = Physics.SphereCastNonAlloc(from, headRadius, dir, _hits, length + Skin, blocking, QueryTriggerInteraction.Ignore);
-            if (!Nearest(n, out var hit)) return;
+            if (!Nearest(n, out var hit, from, dir)) return;
             float allowed = Mathf.Max(0f, hit.distance - Skin);
             if (allowed < length) Shift(-dir * (length - allowed));
         }
@@ -126,9 +137,10 @@ namespace LookoutTower
             float step = Mathf.Min(dist, Mathf.Max(0f, dist - leanReach) + recenterSpeed * Time.deltaTime);
             if (step > 1e-4f)
             {
-                Vector3 bottom = feet + up * (stepUp + bodyRadius);
-                Vector3 top = feet + up * Mathf.Max(stepUp + bodyRadius, bodyHeight - bodyRadius);
-                int n = Physics.CapsuleCastNonAlloc(bottom, top, bodyRadius, dir, _hits, step + Skin, blocking, QueryTriggerInteraction.Ignore);
+                float radius = BodyRadius;
+                Vector3 bottom = feet + up * (stepUp + radius);
+                Vector3 top = feet + up * Mathf.Max(stepUp + radius, bodyHeight - radius);
+                int n = Physics.CapsuleCastNonAlloc(bottom, top, radius, dir, _hits, step + Skin, blocking, QueryTriggerInteraction.Ignore);
                 if (Nearest(n, out var wall)) step = Mathf.Min(step, Mathf.Max(0f, wall.distance - Skin));
 
                 Vector3 next = feet + dir * step;
@@ -141,11 +153,43 @@ namespace LookoutTower
                 }
             }
 
-            // However far the body got, the head may lean only leanReach from it.
+            // However far the body got, the head may lean only leanReach from it; overReach when what stops the feet is
+            // below the head (leaning over the railing to look down the tower).
             toHead = Vector3.ProjectOnPlane(_space.TransformPoint(headLocal) - feet, up);
             dist = toHead.magnitude;
-            if (dist > leanReach) Shift(-toHead / dist * (dist - leanReach));
+            float reach = dist > leanReach && LeaningOver(feet, _space.TransformPoint(headLocal)) ? overReach : leanReach;
+            if (dist > reach) Shift(-toHead / dist * (dist - reach));
         }
+
+        /// <summary>
+        /// Whether the head got where it is over the top of whatever stops the feet: clear across from above the body
+        /// (at head height, or the top of the body capsule if the head is lower) and clear down to the head. So once out
+        /// over the railing the head may drop below its top rail to look back under the deck, but never through it.
+        /// </summary>
+        bool LeaningOver(Vector3 feet, Vector3 head)
+        {
+            Vector3 up = _space.up;
+            float over = Mathf.Max(Vector3.Dot(head - feet, up), bodyHeight);
+            Vector3 a = feet + up * over;
+            Vector3 b = head + up * (over - Vector3.Dot(head - feet, up));
+            return Clear(a, b) && Clear(b, head);
+        }
+
+        bool Clear(Vector3 from, Vector3 to)
+        {
+            Vector3 d = to - from;
+            float length = d.magnitude;
+            if (length < 1e-4f) return true;
+            int n = Physics.SphereCastNonAlloc(from, headRadius * 0.5f, d / length, _hits, length, blocking, QueryTriggerInteraction.Ignore);
+            return !Nearest(n, out _);
+        }
+
+        /// <summary>
+        /// The body never gets closer to a wall than the rig's CharacterController will sit (its radius and skin).
+        /// Closer, and the controller's next move (gravity, every frame) pushes the whole rig back off the wall: the
+        /// body steps up again, gets pushed again, and the player is rubber-banded away from the railing.
+        /// </summary>
+        float BodyRadius => _cc != null ? Mathf.Max(bodyRadius, _cc.radius + _cc.skinWidth) : bodyRadius;
 
         /// <summary>Whether there is floor under <paramref name="feet"/> within a step up or a small drop.</summary>
         bool Ground(Vector3 feet, out float rise)
@@ -161,14 +205,21 @@ namespace LookoutTower
         }
 
         /// <summary>The nearest hit that blocks the player, ignoring ones the cast started inside.</summary>
-        bool Nearest(int count, out RaycastHit nearest)
+        bool Nearest(int count, out RaycastHit nearest) => Nearest(count, out nearest, Vector3.zero, Vector3.zero);
+
+        /// <summary>As above, for the head's sphere cast from <paramref name="from"/> along <paramref name="dir"/>: a hit
+        /// well below the sphere's centre is the top of something the head is passing over (the railing), not a wall.
+        /// </summary>
+        bool Nearest(int count, out RaycastHit nearest, Vector3 from, Vector3 dir)
         {
             nearest = default;
             float best = float.MaxValue;
+            bool head = dir != Vector3.zero;
             for (int i = 0; i < count; i++)
             {
                 var h = _hits[i];
                 if (h.distance <= 0f || h.distance >= best || !Blocks(h.collider)) continue;
+                if (head && Vector3.Dot(from + dir * h.distance - h.point, _space.up) > headRadius * 0.5f) continue;
                 best = h.distance;
                 nearest = h;
             }
