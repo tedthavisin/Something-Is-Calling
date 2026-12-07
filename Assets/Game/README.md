@@ -12,7 +12,7 @@ same insanity interface (see below). The night ends at dawn, or earlier if the p
 ## Radio
 
 Calls play from the radio's speaker, with a caption above it. After a call that expects an answer, up to three replies
-appear on the panel above the radio for 10 seconds. To say one, lift the microphone and pick it: the player says it
+appear on the panel above the radio for 20 seconds. To say one, lift the microphone and pick it: the player says it
 in their own voice. Picking nothing is staying silent.
 
 One voice at a time (`VoiceChannel`): a call waits for the player to finish a thought or a whisper to fade, the player
@@ -231,9 +231,18 @@ sooner after the player falls for a fake that wants them out or wants the trapdo
 opening or unlocking the trapdoor, within 20 s of it). Footsteps on the stairs carry up to the cab (`Echo` decides when, `EchoStairs` climbs).
 Once it's back down it returns to the forest.
 
-It runs in from the trees and gallops up all twenty flights, freezing now and then on a landing. Its own sounds
+Between 1 and 5:30 AM, while it prowls, someone now and then cries out from deep in the trees, 70–110 m off the way the
+Echo is: a man or a girl calling for help, or a girl's wordless scream (`EchoLureCries`, 14 clips in
+`Assets/Monster/Skinwalker/Audio/Lure`). They're rare (one every 95–170 s at random, a little more often as insanity
+climbs, so a handful a night), never the same cry until each has been heard, never over the radio or another voice, and
+quiet: muffled, a little wrong, barely above the wind. It's the Echo drawing the player out, so stepping onto the
+catwalk within 20 s of one counts as falling for it, like a fake on the radio. The clips are built by
+`Tools/MonsterAudio/build_lure_audio.py` from the takes in `Tools/MonsterAudio/lure_takes/` (sources and licences in
+its `sources.json` and the folder's `CREDITS.md`).
+
+It runs in from the trees and gallops up all twenty flights, freezing silent on a landing three or four times on the way (2–4.5 s each, spread up the stairs; `EchoStairs.stops`), so the steps stop and the player is left wondering where it is. Its own sounds
 (`SkinwalkerSounds`, clips in `Assets/Monster/Skinwalker/Audio`, made by `Tools/MonsterAudio/generate_skinwalker_audio.py`)
-are a fast, uneven four-limbed gallop with claws on the treads, a wet breath, and a hiss and a sinking growl when the light hits it.
+are a fast, uneven four-limbed gallop with claws on the treads, a deep thump of weight under every step (heaviest on the last beat of each gallop, and carrying further than the steps, so it's heard from well down the stairs), treads creaking under it (about one beat in three), a wet breath, and a hiss and a sinking growl when the light hits it.
 
 - **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it hisses and runs back
   down a few flights, lurks, then comes up again.
@@ -247,7 +256,14 @@ are a fast, uneven four-limbed gallop with claws on the treads, a wet breath, an
 
 From 2 AM, a player who stays out on the catwalk too long (30 s at 0 insanity, down to 10 s at 100) is hunted: it
 runs to the nearest tower leg away from them, climbs it and comes over the railing (`EchoCatwalk`, started by `Echo`;
-45 s before it'll do it again).
+45 s before it'll do it again). It climbs hand over hand (the Climb animation), in surges of a second or two with a
+moment's stillness between, and stops dead two or three times on the way up for 3–5 s, clinging to the leg and
+watching the player (the Cling animation). The climb is heard from where it is, in bursts with silence between: claws
+and hands slapping onto the steel, a heavy thump of its body hitting the leg under every grab, the leg booming low as it takes the weight at each surge, the frame groaning under its weight and old wood creaking at the start of a
+surge, and slow low creaks while it clings still, carried up to
+the catwalk and growing as it nears, so the player can tell which corner to lean over (`EchoCatwalk`, Climbing up;
+`SkinwalkerSounds`, Climbing the tower). 3D sounds go through Meta XR Audio (`com.meta.xr.sdk.audio`, the project's
+spatializer), so it's heard below and behind, not only left or right.
 
 - **Still outside:** it runs round the catwalk at them: caught (YOU STAYED OUT TOO LONG).
 - **Inside, door shut:** it creeps round the catwalk staring in for 20–35 s, then climbs back down.

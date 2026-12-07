@@ -348,6 +348,17 @@ namespace SomethingIsCalling.EditorTools
             if (shine != null) { shine.echo = echo; EditorUtility.SetDirty(shine); }
             if (echo.prowl == null) Debug.LogWarning("[Night] The skinwalker has no EchoProwl: it waits out of sight between visits.");
             EditorUtility.SetDirty(echo);
+
+            // now and then, a cry for help from deep in the trees (Tools/MonsterAudio/build_lure_audio.py)
+            var cries = Get<EchoLureCries>(walker.gameObject);
+            cries.director = director;
+            cries.echo = echo;
+            cries.towerCentre = new Vector3(tower.position.x, 0f, tower.position.z);
+            cries.cries = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Monster/Skinwalker/Audio/Lure" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<AudioClip>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(c => c != null).OrderBy(c => c.name).ToArray();
+            if (cries.cries.Length == 0) Debug.LogWarning("[Night] No lure cries in Monster/Skinwalker/Audio/Lure.");
+            EditorUtility.SetDirty(cries);
         }
 
         /// <summary>The skinwalker's generated noises (Tools/MonsterAudio/generate_skinwalker_audio.py).</summary>
@@ -362,6 +373,11 @@ namespace SomethingIsCalling.EditorTools
             sounds.bangs = new[] { A("sw_bang_1"), A("sw_bang_2") };
             sounds.scratch = A("sw_scratch");
             sounds.bite = A("sw_bite");
+            sounds.frameCreak = A("sw_frame_groan");
+            sounds.frameHits = new[] { A("sw_frame_1"), A("sw_frame_2"), A("sw_frame_3") };
+            sounds.woodCreak = Clip("creak_floor");
+            sounds.thuds = new[] { A("sw_thud_1"), A("sw_thud_2"), A("sw_thud_3") };
+            sounds.legBooms = new[] { A("sw_leg_boom_1"), A("sw_leg_boom_2"), A("sw_leg_boom_3") };
             var idle = walker.GetComponentInChildren<SkinwalkerIdle>();
             if (idle != null && idle.head != null) sounds.breathAnchor = idle.head;
             EditorUtility.SetDirty(sounds);

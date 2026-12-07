@@ -48,6 +48,9 @@ namespace LookoutTower
             voice.transform.position = position;
             var src = voice.Source;
             src.spatialBlend = spatial;
+            // through the project's spatializer (Meta XR Audio) when it's 3D: heard from above, below or behind, not
+            // just left or right
+            src.spatialize = spatial >= 0.5f;
             src.maxDistance = maxDistance;
             src.minDistance = minDistance > 0f ? minDistance : Mathf.Min(1f, maxDistance * 0.1f);
             src.rolloffMode = AudioRolloffMode.Logarithmic;

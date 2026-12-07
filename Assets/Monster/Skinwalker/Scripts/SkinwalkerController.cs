@@ -27,12 +27,15 @@ namespace SomethingIsCalling
         [Range(0f, 2f)] public float gait;
         [Tooltip("Seconds to blend between gaits.")]
         public float gaitBlendTime = 0.3f;
+        [Tooltip("On a tower leg: the climb (moving) and cling (still) animations instead of walking.")]
+        public bool climbing;
 
         [Tooltip("Raised when the jaws snap shut during the eat animation.")]
         public UnityEvent onBite = new UnityEvent();
 
         static readonly int SpeedId = Animator.StringToHash("Speed");
         static readonly int EatId = Animator.StringToHash("Eat");
+        static readonly int ClimbId = Animator.StringToHash("Climb");
 
         Animator _animator;
         bool _biteSent;
@@ -67,6 +70,7 @@ namespace SomethingIsCalling
         void Update()
         {
             _animator.SetFloat(SpeedId, gait, gaitBlendTime, Time.deltaTime);
+            _animator.SetBool(ClimbId, climbing);
 
             var state = _animator.GetCurrentAnimatorStateInfo(0);
             if (state.IsTag("Eat"))

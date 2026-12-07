@@ -394,10 +394,16 @@ namespace SomethingIsCalling
 
         // ------------------------------------------------------------------ lures
 
-        void OnFake(RadioLine fake)
+        void OnFake(RadioLine fake) => Lured(fake.wants);
+
+        /// <summary>
+        /// It just tried to draw the player out (a fake on the radio, a cry from the trees): doing what it wants within
+        /// <see cref="lureWindow"/> brings it sooner.
+        /// </summary>
+        public void Lured(Lure wants)
         {
-            if (fake.wants == Lure.None) return;
-            _lure = fake.wants;
+            if (wants == Lure.None) return;
+            _lure = wants;
             _lureUntil = Time.time + lureWindow;
         }
 

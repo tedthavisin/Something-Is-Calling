@@ -59,7 +59,7 @@ namespace SomethingIsCalling
     public class RadioController : MonoBehaviour
     {
         [Tooltip("Seconds the replies stay up once a line has played.")]
-        [Min(1f)] public float replyWindow = 10f;
+        [Min(1f)] public float replyWindow = 20f;
         [Tooltip("Pause between one transmission and the next.")]
         [Min(0f)] public float gap = 1.2f;
         [Tooltip("Dead air after a reply before the channel is free.")]

@@ -12,6 +12,11 @@ Every sound is generated from noise and oscillators with a fixed seed, so re-run
   sw_bang_1..2     a fist slamming the underside of the trapdoor, with the lid rattling in its frame
   sw_scratch       long claw drags on the underside of the trapdoor
   sw_bite          the jaws snapping shut
+  sw_frame_1..3    a hand landing on the tower's steel frame as it climbs: a dull knock, the ring damped at once
+  sw_frame_groan   the frame groaning under its weight: bolts creaking (stick-slip) through the steel's resonances,
+                   with a low strain under it
+  sw_thud_1..3     the weight under a footfall: a deep thump through the timbers, layered under the steps
+  sw_leg_boom_1..3 a tower leg taking its weight as it grabs on: a low, short steel boom
 """
 import math
 import os
@@ -287,6 +292,99 @@ def bite():
     return fade_ends(normalise(soft_clip(out, 1.8), 0.97), 0.001, 0.1)
 
 
+def frame_hit(seed):
+    """A hand landing on the tower's heavy steel frame: a dull knock, low and short, the ring damped almost at once
+    (a long, bell-like ring read as too clean). The knock is still sharp enough to tell where it came from."""
+    rng = random.Random(seed)
+    n = int(0.35 * SR)
+    out = [0.0] * n
+    f0 = rng.uniform(150, 200)
+    for ratio, amp, tau in ((1.0, 1.0, 0.07), (2.76, 0.35, 0.04), (5.40, 0.12, 0.02)):
+        f = f0 * ratio
+        ph = rng.uniform(0, 2 * math.pi)
+        mix_into(out, [math.sin(ph + 2 * math.pi * f * i / SR) * math.exp(-i / (tau * SR)) for i in range(n)], 0, amp)
+    thump = sweep_sine(int(0.12 * SR), 120, 55, curve=5.0)
+    mix_into(out, mul(thump, decay(len(thump), 0.04)), 0, 1.0)
+    kn = int(0.01 * SR)
+    mix_into(out, mul(biquad(noise(kn, rng), "bp", 1200, 1.0), decay(kn, 0.003, 0.0002)), 0, 0.8)
+    return fade_ends(normalise(biquad(soft_clip(out, 1.4), "lp", 2200, 0.7), 0.85), 0.001, 0.05)
+
+
+def frame_groan():
+    """The tower's frame creaking under its weight: a bolt slipping in its hole, stick-slip pulses that slow and
+    speed up, ringing through the steel's resonances, swelling and dying over a second."""
+    rng = random.Random(31)
+    total = 1.3
+    n = int(total * SR)
+    pulses = [0.0] * n
+    t, slow = 0.02, rng.uniform(0, 10)
+    while t < total - 0.05:
+        i = int(t * SR)
+        pulses[i] = rng.uniform(0.6, 1.0)
+        u = t / total
+        rate = 22 + 40 * math.sin(math.pi * u) ** 1.5 + 10 * math.sin(slow + t * 9)   # slips per second
+        t += 1.0 / max(8.0, rate) * rng.uniform(0.85, 1.15)
+    out = [0.0] * n
+    for fc, q, g in ((72, 4.0, 0.35), (150, 9.0, 1.0), (390, 12.0, 0.7), (860, 14.0, 0.35), (1720, 16.0, 0.15)):
+        mix_into(out, biquad(pulses, "bp", fc * rng.uniform(0.97, 1.03), q), 0, g)
+    env = [math.sin(math.pi * min(1.0, i / n)) ** 0.7 for i in range(n)]
+    out = mul(out, env)
+    rumble = biquad(biquad(noise(n, rng), "lp", 100, 0.7), "lp", 100, 0.7)
+    mix_into(out, mul(rumble, env), 0, 0.08)      # the whole leg straining: weight under the creak
+    return fade_ends(normalise(saturate(normalise(out, 1.0), 1.6, 0.15), 0.85), 0.01, 0.1)
+
+
+def saturate(x, drive=2.0, bias=0.25):
+    """Asymmetric saturation: adds 2nd and 3rd harmonics, so a fundamental too low for a headset's small speakers
+    is still heard (as its harmonics) and the hit reads as heavy, not just as quiet."""
+    off = math.tanh(bias)
+    return [math.tanh(v * drive + bias) - off for v in x]
+
+
+def thud(seed):
+    """The weight behind a footfall: a deep thump through the timbers, the air pushed out under the tread and the
+    boards settling a moment later. Played under the steps, not instead of them."""
+    rng = random.Random(seed)
+    n = int(0.7 * SR)
+    out = [0.0] * n
+    f0 = rng.uniform(58, 70)
+    body = sweep_sine(n, f0 * 1.9, f0 * 0.65, curve=5.0)
+    mix_into(out, mul(body, decay(n, rng.uniform(0.13, 0.17), 0.003)), 0, 1.0)
+    # the timbers' low resonances: what a headset's small speakers actually play, so the weight is heard
+    for f, amp, tau in ((rng.uniform(125, 145), 0.9, 0.09), (rng.uniform(185, 215), 0.6, 0.06), (rng.uniform(260, 300), 0.3, 0.04)):
+        ph = rng.uniform(0, 2 * math.pi)
+        mix_into(out, [math.sin(ph + 2 * math.pi * f * i / SR) * math.exp(-i / (tau * SR)) for i in range(n)], 0, amp)
+    grain = biquad(noise(n, rng), "bp", 160, 2.0)
+    mix_into(out, mul(grain, decay(n, 0.06, 0.002)), 0, 4.0)
+    air = biquad(biquad(noise(n, rng), "lp", 110, 0.7), "lp", 110, 0.7)
+    mix_into(out, mul(air, decay(n, 0.14, 0.004)), 0, 2.5)
+    settle = sweep_sine(int(0.3 * SR), f0 * 1.3, f0 * 0.7, curve=4.0)
+    mix_into(out, mul(settle, decay(len(settle), 0.06)), int(rng.uniform(0.06, 0.09) * SR), 0.35)
+    out = biquad(saturate(normalise(out, 1.0), 3.0), "lp", 800, 0.7)
+    return fade_ends(normalise(biquad(out, "hp", 28, 0.7), 0.95), 0.001, 0.15)
+
+
+def leg_boom(seed):
+    """A tower leg taking its weight as it grabs on: a low steel boom, heavier and slower than the knock of the hand
+    (sw_frame), with a little of the steel's ring so it reads as metal."""
+    rng = random.Random(seed)
+    n = int(1.1 * SR)
+    out = [0.0] * n
+    f0 = rng.uniform(46, 56)
+    for ratio, amp, tau in ((1.0, 1.0, 0.25), (2.03, 0.7, 0.22), (3.1, 1.0, 0.2), (4.2, 0.8, 0.16), (5.6, 0.4, 0.1)):
+        ph = rng.uniform(0, 2 * math.pi)
+        f = f0 * ratio
+        mix_into(out, [math.sin(ph + 2 * math.pi * f * i / SR) * math.exp(-i / (tau * SR)) for i in range(n)], 0, amp)
+    thump = sweep_sine(int(0.25 * SR), 110, 38, curve=5.0)
+    mix_into(out, mul(thump, decay(len(thump), 0.07)), 0, 1.2)
+    rumble = biquad(biquad(noise(n, rng), "lp", 140, 0.7), "lp", 140, 0.7)
+    mix_into(out, mul(rumble, decay(n, 0.25, 0.01)), 0, 1.5)
+    ring = biquad(noise(n, rng), "bp", rng.uniform(420, 520), 25.0)
+    mix_into(out, mul(ring, decay(n, 0.3, 0.005)), 0, 4.0)
+    out = biquad(saturate(normalise(out, 1.0), 2.6), "lp", 1100, 0.7)
+    return fade_ends(normalise(biquad(out, "hp", 25, 0.7), 0.92), 0.002, 0.2)
+
+
 def main():
     for i in range(4):
         write(f"sw_step_{i + 1}", step(100 + i))
@@ -298,6 +396,13 @@ def main():
         write(f"sw_bang_{i + 1}", bang(300 + i))
     write("sw_scratch", scratch())
     write("sw_bite", bite())
+    for i in range(3):
+        write(f"sw_frame_{i + 1}", frame_hit(700 + i))
+    write("sw_frame_groan", frame_groan())
+    for i in range(3):
+        write(f"sw_thud_{i + 1}", thud(800 + i))
+    for i in range(3):
+        write(f"sw_leg_boom_{i + 1}", leg_boom(900 + i))
 
 
 if __name__ == "__main__":
