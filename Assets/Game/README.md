@@ -298,7 +298,8 @@ through a wall), throws it open, waits for it to swing wide, stands in the doorw
 in, and that's the end (TOO FAR GONE). Holding the door shut doesn't help.
 
 - **The flashlight** on it drops it out of sight under the catwalk at the corner furthest from the player; 10–15 s
-  later it climbs back over the railing there and starts staring again (`siegeReturnSeconds`).
+  later it climbs back over the railing there (`siegeReturnSeconds`). That works once a siege
+  (`siegeLightRepels`): after that the light does nothing, and back over the railing it goes straight for the door.
 - **Calming down** below 62 (`Echo.siegeCalmBelow`) calls it off: it stares a while longer and leaves (or, if it was
   hiding under the catwalk, it's gone). It won't start another for 35 s after a catwalk visit (`Echo.siegeCooldown`).
 - **Out on the catwalk** when it comes over the railing (siege or not), it rushes the player at 8 m/s

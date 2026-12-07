@@ -89,6 +89,9 @@ namespace SomethingIsCalling
         [Tooltip("Seconds it stays out of sight under the catwalk after the flashlight drives it off, before it comes " +
                  "back over the railing at another corner.")]
         public Vector2 siegeReturnSeconds = new Vector2(10f, 15f);
+        [Tooltip("Times the flashlight can drive it off in one siege. After that the light does nothing: back over the " +
+                 "railing, it goes straight for the door.")]
+        [Min(0)] public int siegeLightRepels = 1;
         [Tooltip("Seconds it stands in the open doorway, looking in, before it steps through.")]
         public float doorwayPause = 0.7f;
         [Tooltip("Plays at the door as it throws it open. Empty = its shriek.")]
@@ -108,8 +111,10 @@ namespace SomethingIsCalling
 
         public float Patience => Mathf.Lerp(patience.x, patience.y, aggression);
         public float RepelSeconds => Mathf.Lerp(repelSeconds.x, repelSeconds.y, aggression);
-        public bool CanBeRepelled => State == Phase.ToLeg || State == Phase.Climbing || State == Phase.Hunting ||
-                                     State == Phase.Stalking || State == Phase.Entering;
+        public bool CanBeRepelled => (State == Phase.ToLeg || State == Phase.Climbing || State == Phase.Hunting ||
+                                      State == Phase.Stalking || State == Phase.Entering) && !LightSpent;
+        /// <summary>This siege has had all the flashlight it'll take: the light does nothing now.</summary>
+        public bool LightSpent => Siege && _siegeRepelled >= siegeLightRepels;
         public bool Busy => State != Phase.Away;
         /// <summary>This visit ends with it coming in, unless it's driven off or called off (<see cref="CallOff"/>).</summary>
         public bool Siege { get; private set; }
@@ -154,6 +159,7 @@ namespace SomethingIsCalling
             if (off.magnitude > 40f) transform.position = Ground(b + off.normalized * 25f);
             _climbOff = Vector3.zero;
             Siege = false;
+            _siegeRepelled = 0;
             PlanPauses();
             State = Phase.ToLeg;
             _atNode = -1;
@@ -328,6 +334,8 @@ namespace SomethingIsCalling
 
         void StartStalking()
         {
+            // back after the light drove it off: no more staring, it goes for the door
+            if (LightSpent) { BreakIn(); return; }
             State = Phase.Stalking;
             _pathIdx = -1;
             _waitUntil = 0f;
@@ -437,7 +445,8 @@ namespace SomethingIsCalling
             int leg = FarLeg();
             int edge = leg >= 0 ? NodeNamed($"Leg {leg} catwalk edge") : -1;
             if (edge < 0) { StartLeaving(); return; }
-            Debug.Log("[Echo] The light drove it off the catwalk. It'll be back.");
+            _siegeRepelled++;
+            Debug.Log("[Echo] The light drove it off the catwalk. It'll be back, and the light won't work again.");
             _climbOff = Vector3.zero;
             transform.position = _routes.Pos(edge);
             _atNode = edge;
@@ -449,7 +458,7 @@ namespace SomethingIsCalling
             State = Phase.Regrouping;
         }
 
-        int _regroupLeg = -1;
+        int _regroupLeg = -1, _siegeRepelled;
         bool _rush;
 
         void Regrouping()
