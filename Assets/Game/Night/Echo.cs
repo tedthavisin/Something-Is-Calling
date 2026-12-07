@@ -33,7 +33,7 @@ namespace SomethingIsCalling
     {
         public enum State { Prowling, Posing, Climbing, Inside, Gone, Catwalk }
         /// <summary>How it got the player.</summary>
-        public enum CaughtBy { Trapdoor, Catwalk, Door }
+        public enum CaughtBy { Trapdoor, Catwalk, Door, BrokeIn }
         public enum SeenBy { Flashlight, Binoculars, Eyes }
 
         public static Echo Instance { get; private set; }
@@ -81,6 +81,9 @@ namespace SomethingIsCalling
         [Header("Getting in")]
         [Tooltip("Seconds it stands in the cab, watching the player, before it lunges.")]
         public float stareSeconds = 2.5f;
+        [Tooltip("The same, once it's come in through the cab door or caught them on the catwalk: it's on the player " +
+                 "almost at once.")]
+        public float stareAtDoorSeconds = 0.4f;
 
         [Header("Watching it")]
         public float insanityPerSecond = 1.5f;
@@ -383,7 +386,8 @@ namespace SomethingIsCalling
 
         void OnCatwalkGotIn()
         {
-            How = catwalk.How == EchoCatwalk.Way.Door ? CaughtBy.Door : CaughtBy.Catwalk;
+            How = catwalk.How == EchoCatwalk.Way.Door ? CaughtBy.Door
+                : catwalk.How == EchoCatwalk.Way.BrokeIn ? CaughtBy.BrokeIn : CaughtBy.Catwalk;
             GetInside();
         }
 
@@ -405,8 +409,9 @@ namespace SomethingIsCalling
         IEnumerator StareThenEat()
         {
             if (_idle != null) { _idle.watchPlayer = true; _idle.turnSpeed = _idleTurn; }
-            yield return new WaitForSeconds(stareSeconds);
-            if (_walker != null) _walker.Eat();
+            yield return new WaitForSeconds(How == CaughtBy.Trapdoor ? stareSeconds : stareAtDoorSeconds);
+            // straight to the ending's lunge into the player's face: its own lunge-and-bite first would be two lunges
+            OnBite();
         }
 
         void OnBite()

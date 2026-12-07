@@ -291,11 +291,21 @@ spatializer), so it's heard below and behind, not only left or right.
 - **The flashlight** on it drives it back down a leg, away from the player.
 
 **At high insanity it comes anyway.** Once insanity reaches 75 (`Echo.siegeAt`), at any hour after the briefing, it
-climbs to the catwalk even with the player shut in the cab, creeps round staring in through the glass for 25 s (12 s at
-a full bar; `EchoCatwalk.siegeStareSeconds`), then throws the cab door open and comes in for them (THE DOOR WAS OPEN).
-Holding the door shut doesn't help. The flashlight still drives it down a leg; calming down below 62
-(`Echo.siegeCalmBelow`) before it's done staring calls it off and it leaves. It won't start another for 35 s after a
-catwalk visit (`Echo.siegeCooldown`).
+climbs to the catwalk even with the player shut in the cab (`EchoCatwalk`, the siege). It keeps to the stretch of
+catwalk right outside whichever window the player is nearest, moving round as they move and staring in at them the
+whole time, for 15 s (8 s at a full bar; `siegeStareSeconds`). Then it goes round the catwalk to the cab door (never
+through a wall), throws it open, waits for it to swing wide, stands in the doorway a moment (`doorwayPause`) and steps
+in, and that's the end (TOO FAR GONE). Holding the door shut doesn't help.
+
+- **The flashlight** on it drops it out of sight under the catwalk at the corner furthest from the player; 10–15 s
+  later it climbs back over the railing there and starts staring again (`siegeReturnSeconds`).
+- **Calming down** below 62 (`Echo.siegeCalmBelow`) calls it off: it stares a while longer and leaves (or, if it was
+  hiding under the catwalk, it's gone). It won't start another for 35 s after a catwalk visit (`Echo.siegeCooldown`).
+- **Out on the catwalk** when it comes over the railing (siege or not), it rushes the player at 8 m/s
+  (`EchoCatwalk.rushSpeed`): caught within a second or two unless the light stops it.
+
+Once it's in the cab or has caught the player on the catwalk, it's on them in 0.4 s (`Echo.stareAtDoorSeconds`; the
+trapdoor keeps its 2.5 s stare), and there's one lunge: the jumpscare, without its own bite animation first.
 
 ### Insanity makes it worse
 

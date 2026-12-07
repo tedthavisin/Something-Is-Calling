@@ -496,6 +496,7 @@ namespace SomethingIsCalling
                 var t = _hits[i].collider.transform;
                 if (t.IsChildOf(transform) || t.IsChildOf(flashlight.transform)) continue;
                 if (seeThrough.size != Vector3.zero && seeThrough.Contains(_hits[i].point)) continue;
+                if (t.name.StartsWith("Window")) continue;     // the cab's glass: the beam goes through it
                 return false;
             }
             return true;
