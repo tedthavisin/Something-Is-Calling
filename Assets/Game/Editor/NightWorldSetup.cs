@@ -425,8 +425,9 @@ namespace SomethingIsCalling.EditorTools
         const string PhotoPath = "Assets/Game/Generated/ValleyPhoto.png";
         const int PhotoTileW = 512, PhotoTileH = 384;
 
-        /// <summary>Where the binoculars lie, tower space: the front edge of the east desk (top at Floor + 0.76).</summary>
-        static readonly Vector3 BinocularsOnDesk = new Vector3(3.0f, Floor + 0.76f, -0.48f);
+        /// <summary>Where the binoculars lie, tower space: the front left of the east desk (top at Floor + 0.76),
+        /// left of the chair and well away from the lantern, so their prompt isn't lost in its light.</summary>
+        static readonly Vector3 BinocularsOnDesk = new Vector3(3.0f, Floor + 0.76f, 0.19f);
         /// <summary>The binoculars model's barrels point out through the objectives at this yaw, in its own space.</summary>
         public const float BinocularsBarrelYaw = -65f;
 

@@ -116,7 +116,7 @@ one. Other calls and fakes can come in meanwhile; the report lines come back onc
 | None by the half hour | Missed (+6) | M03: still waiting on that report |
 
 The photo is pinned to the map board on the south wall: the four sides as seen from the catwalk by day. The binoculars
-lie at the front of the desk under the east windows, eyepieces towards you. In VR they sit level in the hand with
+lie at the front left of the desk under the east windows, away from the lantern, eyepieces towards you. In VR they sit level in the hand with
 the eyepieces towards you however you pick them up (a fixed grip), so raising them puts the eyepieces at your eyes. All the numbers are on `NightDirector` (`reportRight`, `reportWrong`, `reportLate`,
 `reportChaseAfter`).
 
