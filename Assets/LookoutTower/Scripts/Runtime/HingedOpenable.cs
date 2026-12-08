@@ -146,8 +146,45 @@ namespace LookoutTower
         public void Unlock() => locked = false;
         public void SetLocked(bool value) => locked = value;
 
+        // ------------------------------------------------------------------ jolt
+        float _joltAt = -1f, _joltDegrees, _joltFlight, _joltBounce;
+
+        /// <summary>
+        /// The closed leaf jumps a little in its frame and bounces back down (a trapdoor whose bolt has just let go).
+        /// It stays closed: only the drawn angle moves. Each bounce is <paramref name="bounce"/> times as long as the
+        /// last and the square of that as high; Tools/TrapdoorAudio/make_trapdoor_audio.py times its rattle to the same.
+        /// </summary>
+        public void Jolt(float degrees, float flight = 0.16f, float bounce = 0.55f)
+        {
+            Init();
+            if (IsOpen || IsMoving) return;
+            _joltAt = Time.time;
+            _joltDegrees = degrees;
+            _joltFlight = flight;
+            _joltBounce = bounce;
+        }
+
+        float JoltAngle()
+        {
+            if (_joltAt < 0f) return 0f;
+            if (IsOpen || IsMoving) { _joltAt = -1f; return 0f; }
+            float t = Time.time - _joltAt, flight = _joltFlight, height = _joltDegrees;
+            for (int k = 0; k < 8; k++)
+            {
+                if (t < flight) { float u = t / flight; return height * 4f * u * (1f - u); }
+                t -= flight;
+                flight *= _joltBounce;
+                height *= _joltBounce * _joltBounce;
+            }
+            _joltAt = -1f;
+            return 0f;
+        }
+
+        public Vector3 LeafPoint => LeafCentre();
+
         void Update()
         {
+            if (_joltAt >= 0f) Apply();
             if (!IsMoving) { IsBlocked = false; return; }
             float prev = _current;
             float step = speed / Mathf.Max(1f, Mathf.Abs(openAngle)) * Time.deltaTime;
@@ -173,7 +210,8 @@ namespace LookoutTower
         {
             float eased = Mathf.SmoothStep(0f, 1f, _current);
             Vector3 axis = localAxis.sqrMagnitude > 1e-6f ? localAxis.normalized : Vector3.up;
-            transform.localRotation = _closedRotation * Quaternion.AngleAxis(openAngle * eased, axis);
+            float jolt = _joltAt >= 0f ? Mathf.Sign(openAngle) * JoltAngle() : 0f;
+            transform.localRotation = _closedRotation * Quaternion.AngleAxis(openAngle * eased + jolt, axis);
         }
 
         bool LeafHitsCharacter()

@@ -179,7 +179,11 @@ namespace LookoutTower
                 if (rigRoot != null && c.transform.IsChildOf(rigRoot)) continue;
                 if (_hits[i].distance < best) { best = _hits[i].distance; nearest = c; point = _hits[i].point; }
             }
-            return nearest != null ? nearest.GetComponentInParent<IInteractable>() : null;
+            if (nearest == null) return null;
+            // something small (binoculars, the trapdoor bolt): the label goes over the top of it, not into its side
+            var b = nearest.bounds;
+            if (Mathf.Max(b.size.x, b.size.y, b.size.z) < 0.35f) point.y = Mathf.Max(point.y, b.max.y + 0.01f);
+            return nearest.GetComponentInParent<IInteractable>();
         }
 
         readonly System.Collections.Generic.Dictionary<Transform, UnityEngine.XR.Interaction.Toolkit.Interactors.IXRSelectInteractor[]> _interactors =

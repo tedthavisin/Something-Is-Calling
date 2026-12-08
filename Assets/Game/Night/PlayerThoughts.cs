@@ -13,6 +13,8 @@ namespace SomethingIsCalling
     /// <item><b>Blackout</b>, the first time the generator quits: the trapdoor bolt is electric, so it let go; get the
     /// power back and lock it again.</item>
     /// <item><b>Climbing</b>, the first time he hears the Echo coming up the tower: what was that sound?</item>
+    /// <item><b>Binoculars</b>, the first report call he hasn't picked them up for within <see cref="binocularsAfter"/>
+    /// seconds: where they are. Not if he's used them before.</item>
     /// <item><b>His own voice</b>, after the first taunt in it: that's my voice, don't answer it. Not after a story
     /// fake (XY1 has Ruth to answer it).</item>
     /// </list>
@@ -33,6 +35,11 @@ namespace SomethingIsCalling
         public RadioLine ownVoiceReaction;
         [Tooltip("The first time he hears it climbing the tower.")]
         public RadioLine climbing;
+        [Tooltip("A report is waiting and he hasn't touched the binoculars (voice: You).")]
+        public RadioLine binocularsNudge;
+        public Binoculars binoculars;
+        [Tooltip("Seconds a report call waits, binoculars untouched, before he reminds himself where they are.")]
+        [Min(0f)] public float binocularsAfter = 20f;
         [Tooltip("Whose climbing he hears.")]
         public SkinwalkerSounds monster;
         [Tooltip("Seconds after the climbing starts before he says it.")]
@@ -57,6 +64,8 @@ namespace SomethingIsCalling
         public bool SaidClimbing { get; private set; }
         /// <summary>He has reacted to his own voice on the radio.</summary>
         public bool ReactedToOwnVoice { get; private set; }
+        /// <summary>He has reminded himself where the binoculars are.</summary>
+        public bool SaidBinoculars { get; private set; }
 
         TextMesh _caption;
         float _briefedAt = -1f;
@@ -64,11 +73,26 @@ namespace SomethingIsCalling
 
         void Update()
         {
+            NudgeBinoculars();
             if (SaidPatrol || patrol == null || director == null || !director.BriefingDone) return;
             if (_briefedAt < 0f) _briefedAt = Time.time;
             if (Time.time - _briefedAt < patrolAfter || Ended) return;
             SaidPatrol = true;
             Speak(patrol, 0f);
+        }
+
+        float _reportSince = -1f;
+
+        // a report call is waiting on him and the binoculars haven't left the desk: once a night, where they are
+        void NudgeBinoculars()
+        {
+            if (SaidBinoculars || binocularsNudge == null || director == null || Ended) return;
+            if (SomethingIsCalling.Binoculars.EverTaken || (binoculars != null && binoculars.IsHeld)) { SaidBinoculars = true; return; }
+            if (director.PendingReport == null) { _reportSince = -1f; return; }
+            if (_reportSince < 0f) _reportSince = Time.time;
+            if (Time.time - _reportSince < binocularsAfter || ChannelBusy) return;
+            SaidBinoculars = true;
+            Speak(binocularsNudge, 0f);
         }
 
         // the radio busy (talking, or waiting on his answer), or another voice in the air

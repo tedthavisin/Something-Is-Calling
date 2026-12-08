@@ -74,6 +74,8 @@ namespace SomethingIsCalling
         public RadioLine ownVoiceThought;
         [Tooltip("Said in the cab the first time he hears the Echo climbing the tower.")]
         public RadioLine climbingThought;
+        [Tooltip("T07: a report is waiting and the binoculars haven't left the desk.")]
+        public RadioLine binocularsThought;
 
         [Header("The Echo's taunts")]
         [Tooltip("When he looks at the stove while it burns low (EchoTaunts).")]

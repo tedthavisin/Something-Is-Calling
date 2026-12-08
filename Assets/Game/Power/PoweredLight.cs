@@ -19,6 +19,9 @@ namespace SomethingIsCalling
         [Tooltip("How long the light stutters when the power comes back.")]
         public float restoreFlickerSeconds = 1.1f;
 
+        /// <summary>How lit it is this frame, 0 to 1 (off, sputtering, stuttering back on).</summary>
+        public float Level { get; private set; }
+
         Material _glow;
         Color _emission, _base;
         float _seed;
@@ -38,6 +41,15 @@ namespace SomethingIsCalling
                 for (int i = 0; i < mats.Length; i++) if (mats[i] == glowMaterial) mats[i] = _glow;
                 r.sharedMaterials = mats;
             }
+        }
+
+        /// <summary>Recolours the glow and the light (the trapdoor bolt's lamp: red locked, green unlocked).</summary>
+        public void SetColour(Color colour, float glow)
+        {
+            _emission = colour * glow;
+            _base = colour;
+            if (lamp != null) lamp.color = colour;
+            if (_glow != null) _glow.EnableKeyword("_EMISSION");
         }
 
         void OnDestroy()
@@ -67,6 +79,7 @@ namespace SomethingIsCalling
             else if (on && Power.Sputter > 0f)
                 level = Mathf.PerlinNoise(Time.time * 28f, _seed) < 0.45f * Power.Sputter ? 0.1f : 1f;
 
+            Level = level;
             if (_glow != null)
             {
                 _glow.SetColor("_EmissionColor", _emission * level);

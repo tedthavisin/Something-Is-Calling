@@ -66,9 +66,11 @@ namespace SomethingIsCalling
         public float knockInsanity = 5f;
         public SoundCue knock;
         public SoundCue footstep;
-        [Tooltip("Bangs on an unlocked trapdoor before it forces it open.")]
+        [Tooltip("Seconds from one group of knocks to the next at a locked trapdoor (each clip is ~1 s of knocks).")]
+        public Vector2 knockGap = new Vector2(1.6f, 2.4f);
+        [Tooltip("Groups of knocks on an unlocked trapdoor before it forces it open.")]
         public int bangsBeforeForcing = 3;
-        public Vector2 bangGap = new Vector2(0.9f, 2f);
+        public Vector2 bangGap = new Vector2(1.5f, 2.6f);
         [Tooltip("Seconds it peers up through the open hatch before it climbs in.")]
         public Vector2 peekSeconds = new Vector2(1.2f, 2.5f);
         [Tooltip("Seconds of the player standing on the trapdoor before it gives up and goes.")]
@@ -259,7 +261,7 @@ namespace SomethingIsCalling
         void Knock()
         {
             FaceUp();
-            if (Time.time >= _nextKnock) Bang(UnityEngine.Random.Range(0.6f, 1.4f));
+            if (Time.time >= _nextKnock) Bang(UnityEngine.Random.Range(knockGap.x, knockGap.y));
             // the lock can fail while it's there
             if (!Locked) { StartForcing(); return; }
             if (Time.time >= _knockUntil) StartRetreat(0);
