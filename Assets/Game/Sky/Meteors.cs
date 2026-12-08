@@ -34,10 +34,10 @@ namespace SomethingIsCalling
         public Color realColor = new Color(0.8f, 0.9f, 1f) * 2.2f;
 
         [Header("The fake")]
-        [Tooltip("Hours of the day it can come in (2.5 = 2:30 AM).")]
-        public Vector2 fakeWindow = new Vector2(2.5f, 4.5f);
-        [Tooltip("Insanity it needs (34 is Mid).")]
-        public float fakeFromInsanity = 34f;
+        [Tooltip("Hours of the day it can come in (1 = 1 AM).")]
+        public Vector2 fakeWindow = new Vector2(1f, 4.5f);
+        [Tooltip("Insanity it needs (20 is Mid).")]
+        public float fakeFromInsanity = 20f;
         [Tooltip("Seconds it takes to fall: slower than any real one.")]
         public float fakeFall = 2.6f;
         [Tooltip("How far from the tower it lands, in metres.")]

@@ -35,7 +35,7 @@ namespace SomethingIsCalling
         public SoundCue footstep;
 
         [Header("When")]
-        [Range(0f, 100f)] public float fromInsanity = 80f;
+        [Range(0f, 100f)] public float fromInsanity = 40f;
         [Tooltip("Seconds between hallucinations (random in this range).")]
         public Vector2 every = new Vector2(9f, 18f);
         [Tooltip("Seconds after crossing the line before the first one.")]

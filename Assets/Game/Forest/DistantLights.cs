@@ -38,9 +38,9 @@ namespace SomethingIsCalling
 
         [Header("The Echo's")]
         [Tooltip("Hour of the day from which a light can be the Echo's.")]
-        public float fakeFromHour = 2f;
+        public float fakeFromHour = 1f;
         [Tooltip("Insanity it needs (34 is Mid).")]
-        public float fakeFromInsanity = 34f;
+        public float fakeFromInsanity = 20f;
         [Tooltip("Chance a light is the Echo's, once they can be.")]
         [Range(0f, 1f)] public float fakeChance = 0.5f;
         [Tooltip("Degrees from the centre of view that count as looking at it.")]

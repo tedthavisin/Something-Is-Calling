@@ -12,9 +12,9 @@ namespace SomethingIsCalling
     public class WoodStove : MonoBehaviour, IInteractable, IAimTarget
     {
         [Header("Fuel (0 = out, 1 = full)")]
-        [Range(0f, 1f)] public float fuel = 0.5f;
+        [Range(0f, 1f)] public float fuel = 0.45f;
         [Tooltip("Seconds a full stove burns for.")]
-        [Min(1f)] public float burnSeconds = 480f;
+        [Min(1f)] public float burnSeconds = 400f;
         [Tooltip("Fuel one log adds.")]
         [Range(0.05f, 1f)] public float fuelPerLog = 0.25f;
 
@@ -36,6 +36,13 @@ namespace SomethingIsCalling
         [Header("Letting the fire go out")]
         [Tooltip("Insanity change reported (as a failed task) each time the fire dies.")]
         public float onFireOut = 10f;
+        [Tooltip("Each time the fire dies after the first costs this many times the time before.")]
+        [Min(1f)] public float repeatGrowth = 1.35f;
+
+        /// <summary>Times the fire has gone out tonight.</summary>
+        public int TimesOut { get; private set; }
+        /// <summary>Real seconds until the fire dies, at the rate it burns.</summary>
+        public float SecondsLeft => fuel * burnSeconds;
 
         public const string TaskId = "Stove";
 
@@ -130,7 +137,10 @@ namespace SomethingIsCalling
                 if (fuel <= 0f)
                 {
                     fuel = 0f;
-                    TaskEvents.Report(new TaskResult(TaskId, TaskOutcome.Failed, "let the fire go out", onFireOut));
+                    float cost = onFireOut * Mathf.Pow(repeatGrowth, TimesOut);
+                    TimesOut++;
+                    TaskEvents.Report(new TaskResult(TaskId, TaskOutcome.Failed,
+                        TimesOut > 1 ? $"let the fire go out ({TimesOut} times)" : "let the fire go out", cost));
                 }
             }
             Warmth = Mathf.MoveTowards(Warmth, IsLit ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, IsLit ? warmUpTime : coolDownTime));

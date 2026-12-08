@@ -48,7 +48,7 @@ namespace SomethingIsCalling
         [Tooltip("Colour the moon turns as the player loses it.")]
         public Color bloodMoonColor = new Color(1f, 0.3f, 0.22f);
         [Tooltip("Insanity (0-100) where the moon starts turning, and where it's fully red.")]
-        public Vector2 bloodMoonRange = new Vector2(45f, 90f);
+        public Vector2 bloodMoonRange = new Vector2(25f, 70f);
         [Tooltip("Seconds for the moon's colour to catch up with the insanity, so it creeps rather than jumps.")]
         [Min(0.01f)] public float bloodMoonEase = 6f;
         [Tooltip("How much a cloud over the moon also darkens the ambient light at night.")]

@@ -206,6 +206,7 @@ namespace SomethingIsCalling
             }
             if (how == Echo.CaughtBy.Catwalk) ShowCard("YOU STAYED OUT TOO LONG", "It came over the railing.", false);
             else if (how == Echo.CaughtBy.Door) ShowCard("THE DOOR WAS OPEN", "It came in off the catwalk.", false);
+            else if (how == Echo.CaughtBy.BrokeIn) ShowCard("TOO FAR GONE", "It came in through the door.", false);
             else ShowCard("THE TRAPDOOR WAS OPEN", "It came up the stairs.", false);
         }
 

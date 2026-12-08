@@ -16,11 +16,16 @@ namespace SomethingIsCalling
     /// <item>Inside with the door open: it comes in (How = Door).</item>
     /// <item>The flashlight on it (Echo counts) drives it back down the leg.</item>
     /// </list>
+    /// A <b>siege</b> (<see cref="BeginSiege"/>, when the insanity bar is high) comes up the same way whether the
+    /// player is outside or not. With the player shut in, it keeps to the stretch of catwalk outside whichever window
+    /// they're nearest, staring in at them as they move, for <see cref="siegeStareSeconds"/>; then it goes round to the
+    /// door, throws it open and has them. The flashlight makes it drop out of sight under the catwalk, and
+    /// <see cref="siegeReturnSeconds"/> later it climbs back over the railing at another corner.
     /// </summary>
     public class EchoCatwalk : MonoBehaviour
     {
-        public enum Phase { Away, ToLeg, Climbing, Hunting, Stalking, Entering, Leaving, Inside }
-        public enum Way { Catwalk, Door }
+        public enum Phase { Away, ToLeg, Climbing, Hunting, Stalking, Entering, Leaving, Inside, Regrouping }
+        public enum Way { Catwalk, Door, BrokeIn }
 
         public SkinwalkerController walker;
         [Tooltip("Empty = on the same object.")]
@@ -63,12 +68,34 @@ namespace SomethingIsCalling
         [Header("On the catwalk")]
         [Tooltip("Seconds it creeps round staring in before it climbs down (no insanity / full bar).")]
         public Vector2 stalkSeconds = new Vector2(20f, 35f);
+        [Tooltip("Metres a second it rushes the player when they're out on the catwalk with it (no insanity): no " +
+                 "waiting about, it's on them in a second or two unless the light stops it.")]
+        public float rushSpeed = 8f;
         [Tooltip("Within this distance it stops following the catwalk and goes straight for the player.")]
         public float approachRange = 3f;
         [Tooltip("How far in front of the player it stands to eat them.")]
         public float eatDistance = 1.15f;
         [Tooltip("Seconds of flashlight on it before it climbs down (no insanity / full bar).")]
         public Vector2 repelSeconds = new Vector2(1f, 3f);
+
+        [Header("Siege (high insanity)")]
+        [Tooltip("Seconds it stares in through the glass before it breaks in (at the siege threshold / a full bar).")]
+        public Vector2 siegeStareSeconds = new Vector2(15f, 8f);
+        [Tooltip("Metres a second it keeps pace round the catwalk with the player inside (no insanity).")]
+        public float siegeStalkSpeed = 2.4f;
+        [Tooltip("How far out from the middle of the tower it walks round while it stalks (metres). The cab's walls are " +
+                 "3.62 out and the railing about 4.75: out here its head stays clear of the glass when it turns to stare in.")]
+        public float siegeStalkRadius = 4.4f;
+        [Tooltip("Seconds it stays out of sight under the catwalk after the flashlight drives it off, before it comes " +
+                 "back over the railing at another corner.")]
+        public Vector2 siegeReturnSeconds = new Vector2(10f, 15f);
+        [Tooltip("Times the flashlight can drive it off in one siege. After that the light does nothing: back over the " +
+                 "railing, it goes straight for the door.")]
+        [Min(0)] public int siegeLightRepels = 1;
+        [Tooltip("Seconds it stands in the open doorway, looking in, before it steps through.")]
+        public float doorwayPause = 0.7f;
+        [Tooltip("Plays at the door as it throws it open. Empty = its shriek.")]
+        public SoundCue breakInSound;
 
         [Header("Insanity")]
         [Tooltip("0 calm .. 1 frenzied. Echo sets it from the insanity bar.")]
@@ -84,9 +111,13 @@ namespace SomethingIsCalling
 
         public float Patience => Mathf.Lerp(patience.x, patience.y, aggression);
         public float RepelSeconds => Mathf.Lerp(repelSeconds.x, repelSeconds.y, aggression);
-        public bool CanBeRepelled => State == Phase.ToLeg || State == Phase.Climbing || State == Phase.Hunting ||
-                                     State == Phase.Stalking || State == Phase.Entering;
+        public bool CanBeRepelled => (State == Phase.ToLeg || State == Phase.Climbing || State == Phase.Hunting ||
+                                      State == Phase.Stalking || State == Phase.Entering) && !LightSpent;
+        /// <summary>This siege has had all the flashlight it'll take: the light does nothing now.</summary>
+        public bool LightSpent => Siege && _siegeRepelled >= siegeLightRepels;
         public bool Busy => State != Phase.Away;
+        /// <summary>This visit ends with it coming in, unless it's driven off or called off (<see cref="CallOff"/>).</summary>
+        public bool Siege { get; private set; }
 
         TowerRoutes _routes;
         readonly List<int> _path = new List<int>();
@@ -127,6 +158,8 @@ namespace SomethingIsCalling
             Vector3 off = Flat(transform.position - b);
             if (off.magnitude > 40f) transform.position = Ground(b + off.normalized * 25f);
             _climbOff = Vector3.zero;
+            Siege = false;
+            _siegeRepelled = 0;
             PlanPauses();
             State = Phase.ToLeg;
             _atNode = -1;
@@ -134,12 +167,30 @@ namespace SomethingIsCalling
             return true;
         }
 
+        /// <summary>A visit that ends with it coming in through the door (see <see cref="Siege"/>). False if it can't.</summary>
+        public bool BeginSiege()
+        {
+            if (!Begin()) return false;
+            Siege = true;
+            Debug.Log("[Echo] Siege: it's coming up for the player, inside or not.");
+            return true;
+        }
+
+        /// <summary>The player has calmed down: this visit goes back to an ordinary one (it stares a while and leaves).</summary>
+        public void CallOff()
+        {
+            if (!Siege || State == Phase.Entering || State == Phase.Inside) return;
+            Siege = false;
+            Debug.Log("[Echo] Siege called off.");
+        }
+
         /// <summary>The light drove it off: it shrieks and climbs back down.</summary>
         public void Repel()
         {
             if (!CanBeRepelled) return;
-            Debug.Log("[Echo] Driven off the catwalk by the light.");
             if (sounds != null) sounds.Shriek(transform.position + transform.up * 2f * Scale);
+            if (Siege) { Regroup(); return; }
+            Debug.Log("[Echo] Driven off the catwalk by the light.");
             StartLeaving();
         }
 
@@ -164,7 +215,8 @@ namespace SomethingIsCalling
                 case Phase.Climbing: if (!Holding() && Step()) StartHunting(); break;
                 case Phase.Hunting: Hunt(); break;
                 case Phase.Stalking: Stalk(); break;
-                case Phase.Entering: Hunt(); break;
+                case Phase.Entering: if (Siege) SiegeEnter(); else Hunt(); break;
+                case Phase.Regrouping: Regrouping(); break;
                 case Phase.Leaving: Leave(); break;
             }
             if (State == Phase.Away || State == Phase.Inside) return;
@@ -247,6 +299,7 @@ namespace SomethingIsCalling
             if (pz == TowerZone.Cab && !doorOpen && State != Phase.Entering) { StartStalking(); return; }
             if (pz != TowerZone.Cab && pz != TowerZone.Catwalk) { StartLeaving(); return; }   // went down the hatch
 
+            _rush = pz == TowerZone.Catwalk;
             Vector3 feet = PlayerFeet();
             var mz = _routes.ZoneAt(transform.position + Vector3.up * 0.1f);
             Vector3 d = feet - transform.position;
@@ -256,7 +309,7 @@ namespace SomethingIsCalling
             if (mz == pz && Flat(d).magnitude < approachRange && Mathf.Abs(d.y) < 1.5f && ClearLine(transform.position, stand, pz))
             {
                 _pathIdx = -1;
-                if (MoveTowards(stand, Speed(catwalkSpeed), RouteKind.Catwalk, false)) Eat(pz == TowerZone.Cab ? Way.Door : Way.Catwalk);
+                if (MoveTowards(stand, Speed(_rush ? rushSpeed : catwalkSpeed), RouteKind.Catwalk, false)) Eat(pz == TowerZone.Cab ? Way.Door : Way.Catwalk);
                 return;
             }
 
@@ -281,21 +334,25 @@ namespace SomethingIsCalling
 
         void StartStalking()
         {
+            // back after the light drove it off: no more staring, it goes for the door
+            if (LightSpent) { BreakIn(); return; }
             State = Phase.Stalking;
             _pathIdx = -1;
             _waitUntil = 0f;
             if (float.IsPositiveInfinity(_stalkUntil))
-                _stalkUntil = Time.time + Mathf.Lerp(stalkSeconds.x, stalkSeconds.y, aggression);
+                _stalkUntil = Time.time + (Siege ? Mathf.Lerp(siegeStareSeconds.x, siegeStareSeconds.y, aggression)
+                                                 : Mathf.Lerp(stalkSeconds.x, stalkSeconds.y, aggression));
         }
 
         void Stalk()
         {
+            if (Siege) { SiegeStalk(); return; }
             var pz = PlayerZone();
             if (pz == TowerZone.Catwalk || (pz == TowerZone.Cab && (cabDoor == null || cabDoor.OpenAmount > 0.6f))) { StartHunting(); return; }
             if (pz != TowerZone.Cab) { StartLeaving(); return; }
             if (Following) { if (Step()) _waitUntil = Time.time + UnityEngine.Random.Range(3f, 6f); return; }
             if (Time.time < _waitUntil) { FaceTowards(PlayerFeet()); return; }
-            if (Time.time >= _stalkUntil) { StartLeaving(); return; }
+            if (Time.time >= _stalkUntil) { if (Siege) BreakIn(); else StartLeaving(); return; }
             // creep one step round towards wherever the player is inside
             int here = _atNode >= 0 && _routes.nodes[_atNode].zone == TowerZone.Catwalk ? _atNode
                 : _routes.Nearest(transform.position, n => n.zone == TowerZone.Catwalk);
@@ -315,8 +372,180 @@ namespace SomethingIsCalling
             }
         }
 
+        // ------------------------------------------------------------------ the siege
+        /// <summary>
+        /// The siege, with the player shut in: it keeps to the catwalk right outside the window they're nearest, moving
+        /// round as they move and staring in the whole time, until it's done staring; then it goes for the door.
+        /// </summary>
+        void SiegeStalk()
+        {
+            var pz = PlayerZone();
+            if (pz == TowerZone.Catwalk || (pz == TowerZone.Cab && cabDoor != null && cabDoor.OpenAmount > 0.6f)) { StartHunting(); return; }
+            if (pz != TowerZone.Cab) { StartLeaving(); return; }
+            float speed = Speed(siegeStalkSpeed);
+            RingMove(RingS(PlayerFeet()), speed, 0.15f);
+            FaceTowards(PlayerFeet(), false, 10f);
+            if (Time.time >= _stalkUntil) BreakIn();
+        }
+
+        /// <summary>The siege's end: it goes round to the door.</summary>
+        void BreakIn()
+        {
+            _throughDoor = false;
+            Debug.Log("[Echo] It's done staring. It's going for the door.");
+            State = Phase.Entering;
+            _pathIdx = -1;
+            _stalkUntil = float.PositiveInfinity;
+        }
+
+        /// <summary>
+        /// Round the catwalk to the cab door (it never cuts through the cab's walls), throws it open, waits for it to
+        /// swing wide, then steps in through the doorway; once it's inside the door it has the player.
+        /// </summary>
+        void SiegeEnter()
+        {
+            var pz = PlayerZone();
+            if (!_throughDoor)
+            {
+                if (pz == TowerZone.Catwalk) { StartHunting(); return; }   // came out to it: the ordinary hunt
+                if (pz != TowerZone.Cab) { StartLeaving(); return; }
+                if (!RingMove(RingS(_routes.Pos(_routes.CatwalkSouth)), Speed(catwalkSpeed), 0.15f)) return;
+                _throughDoor = true;
+                if (cabDoor != null) { cabDoor.Unlock(); cabDoor.Open(); }
+                Vector3 at = cabDoor != null ? cabDoor.transform.position : transform.position;
+                if (breakInSound.clip != null) Sfx.Play(breakInSound, at, 1f, 20f);
+                else if (sounds != null) sounds.Shriek(transform.position + transform.up * 2f * Scale);
+                Debug.Log("[Echo] It throws the door open.");
+            }
+            Vector3 inside = _routes.Pos(_routes.CabDoorInside);
+            // the door swings all the way open first, then it stands in the doorway a moment, then it steps in
+            if (cabDoor != null && cabDoor.OpenAmount < 0.95f)
+            {
+                if (!cabDoor.IsOpen) cabDoor.Open();      // the player can't hold it shut against it
+                FaceTowards(inside, false, 10f);
+                _doorwayUntil = Time.time + doorwayPause;
+                return;
+            }
+            if (Time.time < _doorwayUntil) { FaceTowards(PlayerFeet(), false, 10f); return; }
+            if (MoveTowards(inside, Speed(rushSpeed), RouteKind.Door, false))
+            {
+                _throughDoor = false;
+                _atNode = _routes.CabDoorInside;
+                Eat(Way.BrokeIn);
+            }
+        }
+
+        bool _throughDoor;
+        float _doorwayUntil;
+
+        /// <summary>Driven off by the light mid-siege: it drops out of sight under the catwalk at the corner furthest
+        /// from the player, and comes back over the railing there a little later.</summary>
+        void Regroup()
+        {
+            int leg = FarLeg();
+            int edge = leg >= 0 ? NodeNamed($"Leg {leg} catwalk edge") : -1;
+            if (edge < 0) { StartLeaving(); return; }
+            _siegeRepelled++;
+            Debug.Log("[Echo] The light drove it off the catwalk. It'll be back, and the light won't work again.");
+            _climbOff = Vector3.zero;
+            transform.position = _routes.Pos(edge);
+            _atNode = edge;
+            _pathIdx = -1;
+            _pauseAt.Clear();
+            _holdUntil = _surgeUntil = 0f;
+            _regroupLeg = leg;
+            _waitUntil = Time.time + UnityEngine.Random.Range(siegeReturnSeconds.x, siegeReturnSeconds.y);
+            State = Phase.Regrouping;
+        }
+
+        int _regroupLeg = -1, _siegeRepelled;
+        bool _rush;
+
+        void Regrouping()
+        {
+            if (!Siege)
+            {
+                // called off while it was hidden: it's gone, back on the ground at the foot of that leg
+                transform.position = Ground(_routes.Pos(_routes.LegBases[Mathf.Clamp(_regroupLeg, 0, 3)]));
+                Done();
+                return;
+            }
+            if (Time.time < _waitUntil) return;
+            int corner = _routes.Nearest(_routes.Pos(_atNode), n => n.zone == TowerZone.Catwalk);
+            if (!PathTo(corner, e => e.kind == RouteKind.Climb || e.kind == RouteKind.Catwalk)) { StartLeaving(); return; }
+            Debug.Log("[Echo] Back over the railing.");
+            State = Phase.Climbing;
+        }
+
+        /// <summary>The leg whose top is furthest round the catwalk from the player.</summary>
+        int FarLeg()
+        {
+            Vector3 player = PlayerFeet();
+            int best = -1;
+            float bestD = -1f;
+            for (int i = 0; i < _routes.LegBases.Length; i++)
+            {
+                Vector3 top = _routes.Pos(_routes.Nearest(_routes.Pos(_routes.LegBases[i]), n => n.zone == TowerZone.Catwalk));
+                float d = Flat(top - player).sqrMagnitude;
+                if (d > bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        int NodeNamed(string n)
+        {
+            for (int i = 0; i < _routes.nodes.Count; i++) if (_routes.nodes[i].name == n) return i;
+            return -1;
+        }
+
+        // ---- moving round the catwalk as a square ring (it can't cut through the cab)
+        float R => siegeStalkRadius;
+
+        /// <summary>Where round the catwalk a point is, 0 .. 8R: along the north side west to east, then down the east,
+        /// back along the south, up the west.</summary>
+        float RingS(Vector3 world)
+        {
+            Vector3 p = tower.InverseTransformPoint(world);
+            float x = Mathf.Clamp(p.x, -R, R), z = Mathf.Clamp(p.z, -R, R);
+            if (Mathf.Abs(p.z) >= Mathf.Abs(p.x)) return p.z >= 0f ? x + R : 4f * R + (R - x);
+            return p.x >= 0f ? 2f * R + (R - z) : 6f * R + (z + R);
+        }
+
+        Vector3 RingPos(float s)
+        {
+            s = Mathf.Repeat(s, 8f * R);
+            Vector3 p;
+            if (s < 2f * R) p = new Vector3(s - R, 0f, R);
+            else if (s < 4f * R) p = new Vector3(R, 0f, R - (s - 2f * R));
+            else if (s < 6f * R) p = new Vector3(R - (s - 4f * R), 0f, -R);
+            else p = new Vector3(-R, 0f, (s - 6f * R) - R);
+            p.y = TowerRoutes.CabFloorY;
+            return tower.TransformPoint(p);
+        }
+
+        /// <summary>Moves round the ring the short way towards <paramref name="target"/>. True once within
+        /// <paramref name="close"/> metres of it.</summary>
+        bool RingMove(float target, float speed, float close)
+        {
+            float here = RingS(transform.position);
+            float d = Mathf.Repeat(target - here + 4f * R, 8f * R) - 4f * R;
+            float step = Mathf.Clamp(d, -speed * Time.deltaTime, speed * Time.deltaTime);
+            Vector3 np = RingPos(here + step);
+            Vector3 move = np - transform.position;
+            transform.position = np;
+            _climbOff = Vector3.zero;
+            _kind = RouteKind.Catwalk;
+            _speed = speed;
+            _moved = Mathf.Abs(d) > close;
+            if (_moved && move.sqrMagnitude > 1e-6f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(Flat(move), Vector3.up), 1f - Mathf.Exp(-8f * Time.deltaTime));
+            return Mathf.Abs(d) <= close;
+        }
+
         void StartLeaving()
         {
+            Siege = false;
+            _rush = false;
             State = Phase.Leaving;
             int start = StartNode();
             int leg = LegAwayFromPlayer();
@@ -346,7 +575,8 @@ namespace SomethingIsCalling
             How = how;
             State = Phase.Inside;
             FaceTowards(PlayerFeet(), true);
-            Debug.Log(how == Way.Door ? "[Echo] The cab door was open. It's in." : "[Echo] It caught the player on the catwalk.");
+            Debug.Log(how == Way.Door ? "[Echo] The cab door was open. It's in."
+                : how == Way.BrokeIn ? "[Echo] It came in through the door." : "[Echo] It caught the player on the catwalk.");
             GotIn?.Invoke();
         }
 
@@ -399,6 +629,7 @@ namespace SomethingIsCalling
                 : kind == RouteKind.Ground ? runSpeed
                 : State == Phase.Stalking ? stalkSpeed
                 : State == Phase.Leaving ? catwalkSpeed * 0.8f
+                : State == Phase.Hunting && _rush ? rushSpeed
                 : catwalkSpeed;
             if (MoveTowards(_routes.Pos(target), Speed(speed), kind, kind == RouteKind.Ground))
             {
@@ -452,12 +683,12 @@ namespace SomethingIsCalling
             return dist <= step;
         }
 
-        void FaceTowards(Vector3 point, bool snap = false)
+        void FaceTowards(Vector3 point, bool snap = false, float rate = 5f)
         {
             Vector3 h = Flat(point - transform.position);
             if (h.sqrMagnitude < 1e-4f) return;
             var want = Quaternion.LookRotation(h, Vector3.up);
-            transform.rotation = snap ? want : Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-5f * Time.deltaTime));
+            transform.rotation = snap ? want : Quaternion.Slerp(transform.rotation, want, 1f - Mathf.Exp(-rate * Time.deltaTime));
         }
 
         // ------------------------------------------------------------------ helpers

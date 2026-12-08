@@ -18,7 +18,7 @@ namespace SomethingIsCalling
         [Tooltip("Falls back to InsanityMeter.Instance.")]
         public InsanityMeter insanity;
         [Tooltip("Insanity (0-100) from which the moon misbehaves. 67 is High.")]
-        public float fromInsanity = 67f;
+        public float fromInsanity = 45f;
 
         [Header("Moved")]
         [Tooltip("Seconds between moves, while insanity is high enough.")]

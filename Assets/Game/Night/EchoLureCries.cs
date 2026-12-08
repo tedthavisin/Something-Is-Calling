@@ -19,8 +19,8 @@ namespace SomethingIsCalling
         public AudioClip[] cries;
 
         [Header("When")]
-        [Tooltip("In-game minute the first one can come (1 AM).")]
-        public int fromMinute = 60;
+        [Tooltip("In-game minute the first one can come (12:30 AM).")]
+        public int fromMinute = 30;
         [Tooltip("In-game minute the last one can come (5:30 AM).")]
         public int untilMinute = 330;
         [Tooltip("Real seconds between cries (random in this range); a frenzied Echo cries a little more often.")]

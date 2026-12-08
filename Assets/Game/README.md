@@ -22,9 +22,14 @@ starts over the radio or a thought.
 | Call | Player does | Result (insanity) |
 |---|---|---|
 | Real, expects an answer | Answers | Succeeded (-3) |
-| Real, expects an answer | Stays silent, or the radio is dead | Missed (+8), then Ruth's missed-call line (M01, then M02) |
+| Real, expects an answer | Stays silent, or the radio is dead | Missed (+8, growing with every miss, below), then Ruth's missed-call line (M01, then M02) |
 | Fake or hallucination | Answers | Failed (+12), and the Echo plays the reply back, cut up |
 | Fake or hallucination | Lets it play out | Succeeded (-2) |
+
+**Misses get worse.** Every miss (a call left unanswered, a report late or never made) costs 1.6 times the one before
+(`NightDirector.missGrowth`): an 8-point miss costs 8, then 13, 20, 33, 52, so four or five misses end the night. A
+wrong report is a smaller mistake: +4, then 1.3 times more each time (`wrongGrowth`), and never more than 60% of what
+the next miss would cost (`wrongAtMostOfMiss`). `NightDirector.Strikes` and `WrongReports` count them.
 
 The briefing doesn't count: the clock only starts once the player has answered each of Ruth's three calls (she
 asks again if they don't). A call cut off by a power failure is tried again once the generator is running.
@@ -33,7 +38,7 @@ asks again if they don't). A call cut off by a power failure is tried again once
 
 Story fakes play at their times in the script, but only if the Echo has heard every piece (XY1, the player's own voice
 at 5:15, is performed whole and needs none). Between real calls the `EchoPool` adds more: about 1 an in-game hour at Low
-insanity (below 34), 2 at Mid (below 67) and 3 at High, once XD1 has played, never twice. At High the
+insanity (below 20), 2 at Mid (below 45) and 3 at High, once XD1 has played, never twice. At High the
 radio hallucinations join them (N03 plays the player's last reply back clean). All the numbers are on `NightTask`
 (`NightDirector`, `EchoPool`).
 
@@ -74,7 +79,7 @@ twice running:
 
 | Sign | Where | When the player stares |
 |---|---|---|
-| The Echo itself, standing at the tree line, pale | any side, from 40 insanity (three times as likely above 70), when it's free | its head turns to the tower; gone when he looks away |
+| The Echo itself, standing at the tree line, pale | any side, from 25 insanity (three times as likely above 45), when it's free | its head turns to the tower; gone when he looks away |
 | Eyes low among the trunks, a dark shape behind them | any side, or the stairs | the eyes go out, come back a metre closer, go out for good |
 | A deer carcass, opened up, its head twisted back | any side | gone when he looks away or lowers the binoculars |
 | An antler-and-bone effigy on a post, a hide hung off it | any side | gone the same way |
@@ -149,16 +154,16 @@ windows are badly fogged. The cab windows don't open (only the door does), and t
 
 | Value | Default | Where |
 |---|---|---|
-| Full stove burns for | 480 s (8 min) | `WoodStove.burnSeconds` |
-| One log adds | 0.25 (2 min) | `WoodStove.fuelPerLog` |
-| Fuel at the start of the night | 0.5 | `WoodStove.fuel` |
+| Full stove burns for | 400 s (6 min 40 s) | `WoodStove.burnSeconds` |
+| One log adds | 0.25 (100 s) | `WoodStove.fuelPerLog` |
+| Fuel at the start of the night | 0.45 (3 min) | `WoodStove.fuel` |
 | Windows start fogging below fire level | 0.25 | `CabFog.fogBelowFire` |
 | Fog rises / clears | 1/240 per s (4 min to opaque) / 1/60 per s | `CabFog.risePerSecond` / `clearPerSecond` |
 | Insanity from fog | from opacity 0.5, up to 0.5 per s at full fog | `CabFog.insanityFrom` / `insanityPerSecond` |
 | Sightings through cab glass stop counting | opacity 0.85 | `CabFog.blockViewFrom` |
-| Insanity when the fire goes out | +10 (a failed `Stove` result) | `WoodStove.onFireOut` |
+| Insanity when the fire goes out | +10, then 1.35 times more each time it goes out again (a failed `Stove` result) | `WoodStove.onFireOut` / `repeatGrowth` |
 
-So a stove left alone from full goes out after 8 minutes. The windows start fogging 2 minutes before that, are half
+So a stove left alone from full goes out after 6 min 40 s. The windows start fogging 2 minutes before that, are half
 fogged as it dies, and are opaque about 2 minutes later. Relighting clears them within a minute.
 
 ### Stove controls
@@ -182,16 +187,18 @@ until it catches. Only the stove glow, the moon and the flashlight (**F**) are l
 
 | Value | Default | Where |
 |---|---|---|
-| Clear to frozen solid while running | 300 s (5 min) | `Generator.freezeSeconds` |
-| Sputters (lights flicker, engine misses) | from 0.75 ice (about 3¾ min) | `Generator.sputterFrom` |
-| Ice layers | 8; a new layer shows every 37.5 s of running | `GeneratorIce` |
+| Clear to frozen solid while running | 250 s (4 min 10 s) | `Generator.freezeSeconds` |
+| Sputters (lights flicker, engine misses) | from 0.75 ice (about 3 min) | `Generator.sputterFrom` |
+| Ice layers | 8; a new layer shows every 31 s of running | `GeneratorIce` |
 | One mallet hit | knocks off the outermost visible layer (0.125) | `IceMallet.iceLayersPerHit` |
 | Restart possible | at 0.25 ice or less (two layers); above that it coughs | `Generator.restartBelowIce` |
 | Pulls to start | 1 to 3 (random), one more if dead over 60 s | `minPulls` / `maxPulls` / `coldAfterSeconds` |
-| Stalling | +10 (a failed `Generator` result) | `Generator.onStall` |
+| Stalling | +10, then 1.35 times more each time it stalls again (a failed `Generator` result) | `Generator.onStall` / `repeatGrowth` |
+| Keeping clear of the stove | due at least 45 s after the fire needs wood: while they'd come due closer, the ice grows at 35% | `Generator.gapFromStove` / `holdBackRate` |
 | Blackout | +0.3 a second after 5 s of darkness | `Blackout.insanityPerSecond` / `graceSeconds` |
 
-So the generator needs a visit every 3 to 4 minutes. From frozen solid it takes six blows and a pull or three.
+So the generator needs a visit about every 3 minutes, and never in the same moment as the stove: it holds back until it's
+due well after the fire (not once it's sputtering, or while the fire is out). From frozen solid it takes six blows and a pull or three.
 
 ### Generator controls
 
@@ -244,7 +251,7 @@ sooner after the player falls for a fake that wants them out or wants the trapdo
 opening or unlocking the trapdoor, within 20 s of it). Footsteps on the stairs carry up to the cab (`Echo` decides when, `EchoStairs` climbs).
 Once it's back down it returns to the forest.
 
-Between 1 and 5:30 AM, while it prowls, someone now and then cries out from deep in the trees, 70–110 m off the way the
+Between 12:30 and 5:30 AM, while it prowls, someone now and then cries out from deep in the trees, 70–110 m off the way the
 Echo is: a man or a girl calling for help, or a girl's wordless scream (`EchoLureCries`, 14 clips in
 `Assets/Monster/Skinwalker/Audio/Lure`). They're rare (one every 95–170 s at random, a little more often as insanity
 climbs, so a handful a night), never the same cry until each has been heard, never over the radio or another voice, and
@@ -282,6 +289,29 @@ spatializer), so it's heard below and behind, not only left or right.
 - **Inside, door shut:** it creeps round the catwalk staring in for 20–35 s, then climbs back down.
 - **Inside, door open:** it comes in (THE DOOR WAS OPEN).
 - **The flashlight** on it drives it back down a leg, away from the player.
+
+**At high insanity it comes anyway.** Once insanity reaches 75 (`Echo.siegeAt`), at any hour after the briefing, it
+climbs to the catwalk even with the player shut in the cab (`EchoCatwalk`, the siege). It keeps to the stretch of
+catwalk outside whichever window the player is nearest (out by the railing, `siegeStalkRadius` 4.4 m, so it never clips the glass), moving round as they move and staring in at them the
+whole time, for 15 s (8 s at a full bar; `siegeStareSeconds`). Then it goes round the catwalk to the cab door (never
+through a wall), throws it open, waits for it to swing wide, stands in the doorway a moment (`doorwayPause`) and steps
+in, and that's the end (TOO FAR GONE). Holding the door shut doesn't help.
+
+- **The flashlight** on it drops it out of sight under the catwalk at the corner furthest from the player; 10–15 s
+  later it climbs back over the railing there (`siegeReturnSeconds`). That works once a siege
+  (`siegeLightRepels`): after that the light does nothing, and back over the railing it goes straight for the door.
+- **Calming down** below 62 (`Echo.siegeCalmBelow`) calls it off: it stares a while longer and leaves (or, if it was
+  hiding under the catwalk, it's gone). It won't start another for 35 s after a catwalk visit (`Echo.siegeCooldown`).
+- **Out on the catwalk** when it comes over the railing (siege or not), it rushes the player at 8 m/s
+  (`EchoCatwalk.rushSpeed`): caught within a second or two unless the light stops it.
+
+Once it's in the cab or has caught the player on the catwalk, it's on them in 0.4 s (`Echo.stareAtDoorSeconds`; the
+trapdoor keeps its 2.5 s stare), and there's one lunge: the jumpscare, without its own bite animation first.
+
+**Paced to the siege.** Because misses now escalate and the siege comes at 75, every insanity-driven sign is tuned
+to show up on the way there: Mid insanity starts at 20 and High at 45 (`EchoPool.tierFrom`), the moon starts reddening
+at 25 and is fully red at 70, hallucinations start at 40 (`Hallucinations.fromInsanity`), the moon moves at 45, the
+pale figure at the tree line at 25, and the fake meteor and fake distant lights from 1 AM at Mid.
 
 ### Insanity makes it worse
 
@@ -351,7 +381,7 @@ lights, inside the camera's 260 m far clip, so trees pass in front of them. They
 a little larger low on the horizon than high up (`horizonSwell`), and the sun's disc shows in full as soon as it clears
 the trees, even while its light is still weak.
 
-**Blood moon.** As insanity climbs from 45 to 90 the moon, and its light, turn red (`bloodMoonRange`, `bloodMoonColor`).
+**Blood moon.** As insanity climbs from 25 to 70 the moon, and its light, turn red (`bloodMoonRange`, `bloodMoonColor`).
 It eases over a few seconds, so it creeps up on the player rather than switching.
 
 **Dawn sounds.** `DawnAmbience` follows the sky: the owl stops calling once the sky starts to lighten, the wind calms to
@@ -365,12 +395,12 @@ one under them. When the Echo hushes the forest the birds go quiet too.
 tenth or so and the ambient dims, so the forest goes properly dark and the flashlight matters. No meteors while it's
 overcast.
 
-**The moon going wrong** (`MoonOmens`, High insanity, 67+). While the player isn't looking, the moon jumps 45-110° to
+**The moon going wrong** (`MoonOmens`, High insanity, 45+). While the player isn't looking, the moon jumps 45-110° to
 another part of the sky, light and shadows with it, and later goes back the same way. Stare at it and it may blink once,
 like an eye (+1.5 insanity).
 
 **Meteors** (`Meteors`). Real ones from about 12:24, every few minutes: a quick streak that burns out. Once a night,
-between 2:30 and about 3:40 and only at Mid insanity or above with the Echo prowling, a fake one falls: slower,
+between 1 and about 3:40 AM and only at Mid insanity or above with the Echo prowling, a fake one falls: slower,
 reddening, curving down into the trees 90-160 m out, where it keeps glowing for 25 s. It's a lure (`Lure.Out`, through
 `Echo.Lured`, as the cries from the trees use): go out on the catwalk to look while it's up and the Echo comes up the stairs. To test, use
 **Drop the fake meteor now** on the component's context menu.
@@ -385,7 +415,7 @@ midnight snow), clearing by 5:30 (`intensityByHour`). The snow's flake limit is 
 7000) and put back after. To see it, tick **Override Time** on Snowfall and drag **Preview Hour**.
 
 **Distant lights** (`Forest/DistantLights`). Every two or three minutes, a light far across the valley (140-235 m): a
-campfire on a ridge, headlights crawling along, someone's flashlight. Real ones don't mind being watched. From 2 AM at
+campfire on a ridge, headlights crawling along, someone's flashlight. Real ones don't mind being watched. From 1 AM at
 Mid insanity, about half are the Echo's: look straight at one for a moment and it goes out at once, and watching it costs
 insanity like the Echo's other signs. The Echo's flashlight blinks toward the tower. Test with **Light one now** and
 **Light one of the Echo's now** on the component's context menu. The glows ignore fog (`Shaders/DistantGlow`), like the

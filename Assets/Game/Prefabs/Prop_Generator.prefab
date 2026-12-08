@@ -1553,7 +1553,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.Generator
   ice: 0
-  freezeSeconds: 300
+  freezeSeconds: 250
   sputterFrom: 0.75
   restartBelowIce: 0.25
   minPulls: 1
