@@ -29,7 +29,8 @@ starts over the radio or a thought.
 **Misses get worse.** Every miss (a call left unanswered, a report late or never made) costs 1.6 times the one before
 (`NightDirector.missGrowth`): an 8-point miss costs 8, then 13, 20, 33, 52, so four or five misses end the night. A
 wrong report is a smaller mistake: +4, then 1.3 times more each time (`wrongGrowth`), and never more than 60% of what
-the next miss would cost (`wrongAtMostOfMiss`). `NightDirector.Strikes` and `WrongReports` count them.
+the next miss would cost (`wrongAtMostOfMiss`). A report that goes unmade after its call was already missed costs a flat
++6 and isn't another step up: one ignored call is one miss. `NightDirector.Strikes` and `WrongReports` count them.
 
 The briefing doesn't count: the clock only starts once the player has answered each of Ruth's three calls (she
 asks again if they don't). A call cut off by a power failure is tried again once the generator is running.
@@ -182,7 +183,8 @@ A full stove refuses the log. The pile never runs out (`FirewoodPile.stock = -1`
 
 A petrol generator in the SE corner of the catwalk powers the cab's electric lights (the work lamp on the desk, the
 ceiling light, the floodlight on the railing) and the radio. In the cold it ices up while it runs. Knock the ice off
-with the hammer (a rubber mallet) that hangs by the trapdoor; let it freeze solid and it stalls: the lights go out, the radio goes dead
+with the hammer (a rubber mallet) that hangs by the trapdoor; let it freeze solid and it stalls: the lights go out, the trapdoor's electric bolt lets go and the trapdoor falls open
+(`TrapdoorLock.openOnPowerLoss`; shut it and lock it again once the power's back), the radio goes dead
 (calls are lost, and Ruth tries again when it's back), and insanity creeps up in the dark. Knock the ice off and pull the starter cord
 until it catches. Only the stove glow, the moon and the flashlight (**F**) are left in a blackout.
 
@@ -233,9 +235,9 @@ What Ruth tells the player about the tower is true:
 - **The trapdoor bolt (I01, I08).** An electric bolt on the floor by the trapdoor, with a lamp that shows its state
   across the cab: red while locked, green while unlocked, dark without power, with a faint spill of the same colour on
   the floor just around it (`GlowPool` shader). **E** on it (VR: point and pull the
-  trigger) locks or unlocks the trapdoor. It starts locked. When the generator stops, the bolt lets go with a rattle:
-  the lid jumps in its frame and bounces back down (it stays shut, `HingedOpenable.Jolt`). It stays unlocked until the
-  power is back and the player locks it again (`TrapdoorLock`).
+  trigger) locks or unlocks the trapdoor. It starts locked. When the generator stops, the bolt lets go with a rattle and
+  the trapdoor falls open (`TrapdoorLock.openOnPowerLoss`; with it off, the lid only jumps in its frame and bounces back
+  down, `HingedOpenable.Jolt`). It stays unlocked until the power is back and the player shuts it and locks it again.
 - **The missing planks (I04).** One plank is gone from the east catwalk, in line with the top of the stairs, so the
   player can look (and shine the flashlight) down at the stairs. Four more are gone around the catwalk (one west, one
   north, one south, a second east) to look down through. The cuts are made in the tower's own meshes
@@ -313,7 +315,7 @@ trapdoor keeps its 2.5 s stare), and there's one lunge: the jumpscare, without i
 
 **Paced to the siege.** Because misses now escalate and the siege comes at 75, every insanity-driven sign is tuned
 to show up on the way there: Mid insanity starts at 20 and High at 45 (`EchoPool.tierFrom`), the moon starts reddening
-at 25 and is fully red at 70, hallucinations start at 40 (`Hallucinations.fromInsanity`), the moon moves at 45, the
+at 25 and is fully red at 70, hallucinations start at 40 (`Hallucinations.fromInsanity`; every 30–50 s at first, closing to 9–18 s by 80), the moon moves at 45, the
 pale figure at the tree line at 25, and the fake meteor and fake distant lights from 1 AM at Mid.
 
 ### Insanity makes it worse

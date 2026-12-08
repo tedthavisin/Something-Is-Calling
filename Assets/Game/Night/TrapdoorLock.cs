@@ -7,8 +7,9 @@ namespace SomethingIsCalling
     /// <summary>
     /// The electric bolt on the trapdoor. It starts locked (Ruth's rule five). <b>E</b> or the trigger on the bolt locks
     /// or unlocks it; it only locks with the trapdoor shut and the power on. When the generator quits, the bolt lets go
-    /// and the trapdoor stays unlocked until the power is back and the player locks it again. As it lets go the lid jumps
-    /// in its frame with a rattle (it stays shut). The lamp on the bolt shows the state across the cab: red while locked,
+    /// and the trapdoor falls open (<see cref="openOnPowerLoss"/>) with a rattle of the bolt: it stays unlocked until the
+    /// power is back and the player shuts it and locks it again. With <see cref="openOnPowerLoss"/> off, the lid only jumps
+    /// in its frame with the rattle and stays shut. The lamp on the bolt shows the state across the cab: red while locked,
     /// green while unlocked, dark without power.
     /// </summary>
     public class TrapdoorLock : MonoBehaviour, IInteractable, IAimTarget
@@ -21,6 +22,8 @@ namespace SomethingIsCalling
         public SoundCue lockSound;
         public SoundCue unlockSound;
         public SoundCue deadSound;
+        [Tooltip("When the power fails, the trapdoor swings open as the bolt lets go, not just unlocks.")]
+        public bool openOnPowerLoss = true;
 
         [Header("Lamp")]
         [Tooltip("The bolt's lamp: red while locked, green while unlocked, dark without power.")]
@@ -74,11 +77,16 @@ namespace SomethingIsCalling
 
         void OnPower(bool on)
         {
-            if (!on && Locked)
+            if (on) return;
+            bool wasLocked = Locked;
+            if (Locked) Set(false, true);
+            if (openOnPowerLoss && trapdoor != null && !trapdoor.IsOpen)
             {
-                Set(false, true);
-                Rattle();
+                if (wasLocked) Sfx.Play(rattleSound, trapdoor.LeafPoint, 1f, 18f);
+                trapdoor.Open();
+                Debug.Log("[Night] The power's out: the bolt let go and the trapdoor fell open.");
             }
+            else if (wasLocked) Rattle();
         }
 
         /// <summary>The bolt has just let go: the lid jumps in its frame and bounces to rest, still shut.</summary>

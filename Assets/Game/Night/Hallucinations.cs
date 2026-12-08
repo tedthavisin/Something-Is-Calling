@@ -36,8 +36,12 @@ namespace SomethingIsCalling
 
         [Header("When")]
         [Range(0f, 100f)] public float fromInsanity = 40f;
-        [Tooltip("Seconds between hallucinations (random in this range).")]
+        [Tooltip("Seconds between hallucinations at fullAt insanity and above (random in this range).")]
         public Vector2 every = new Vector2(9f, 18f);
+        [Tooltip("Seconds between hallucinations just over fromInsanity: they come rarely at first and closer together " +
+                 "as insanity climbs to fullAt.")]
+        public Vector2 everyAtStart = new Vector2(30f, 50f);
+        [Range(0f, 100f)] public float fullAt = 80f;
         [Tooltip("Seconds after crossing the line before the first one.")]
         public float firstAfter = 3f;
 
@@ -84,7 +88,10 @@ namespace SomethingIsCalling
             }
             if (_next < 0f) _next = Time.time + firstAfter;
             if (Time.time < _next) return;
-            _next = Time.time + Random.Range(every.x, every.y);
+            float k = Mathf.InverseLerp(fromInsanity, Mathf.Max(fromInsanity + 1f, fullAt),
+                                        InsanityMeter.Instance != null ? InsanityMeter.Instance.Value : fromInsanity);
+            Vector2 gap = Vector2.Lerp(everyAtStart, every, k);
+            _next = Time.time + Random.Range(gap.x, gap.y);
             // never the same twice running
             var kinds = new List<Kind> { Kind.Figure, Kind.Knocks, Kind.Whisper, Kind.Footsteps };
             kinds.Remove(_last);

@@ -149,7 +149,7 @@ namespace SomethingIsCalling
                 && (radio == null || radio.State != RadioState.Replying))
             {
                 _chased = true;
-                Report(PendingReport.line.id, TaskOutcome.Missed, "no report by the half hour", MissCost(reportLate));
+                Report(PendingReport.line.id, TaskOutcome.Missed, "no report by the half hour", ReportMissCost(PendingReport));
                 var chase = script.reportChase;
                 if (chase != null) Send(chase, null, true, 0f, (t, r, h) => Memory.Heard(chase.id));
             }
@@ -240,7 +240,7 @@ namespace SomethingIsCalling
             {
                 // a new report: the last one is over, reported or not
                 if (PendingReport != null && !_chased)
-                    Report(PendingReport.line.id, TaskOutcome.Missed, "never reported", MissCost(reportLate));
+                    Report(PendingReport.line.id, TaskOutcome.Missed, "never reported", ReportMissCost(PendingReport));
                 CloseReport();
                 if (sweep != null) sweep.Post(beat.look, !beat.nothingThere);
                 // a real report: whatever the Echo put out is gone
@@ -271,6 +271,7 @@ namespace SomethingIsCalling
                 else
                 {
                     Missed++;
+                    _callMissed.Add(beat);
                     Report(line.id, TaskOutcome.Missed, how == TransmissionEnd.Lost ? "the radio was dead" : "no answer", MissCost(missReal));
                     var missedLine = script.missed.Count == 0 ? null : script.missed[Mathf.Min(Missed - 1, script.missed.Count - 1)];
                     Send(missedLine, null, true, 0f, (t, r, h) => Memory.Heard(missedLine.id));
@@ -287,6 +288,11 @@ namespace SomethingIsCalling
         }
 
         readonly HashSet<NightScript.Beat> _retried = new HashSet<NightScript.Beat>();
+        readonly HashSet<NightScript.Beat> _callMissed = new HashSet<NightScript.Beat>();
+
+        /// <summary>A report not made. If the call that asked for it went unanswered, that miss was already counted:
+        /// the report costs its flat <see cref="reportLate"/> and isn't another step up the miss ladder.</summary>
+        float ReportMissCost(NightScript.Beat beat) => _callMissed.Contains(beat) ? reportLate : MissCost(reportLate);
 
         // ------------------------------------------------------------------ what a mistake costs
         /// <summary>What the next miss costs: <paramref name="baseCost"/> grown by <see cref="missGrowth"/> per earlier
