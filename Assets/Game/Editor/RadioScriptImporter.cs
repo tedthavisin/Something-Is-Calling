@@ -46,7 +46,7 @@ namespace SomethingIsCalling.EditorTools
             night.sightings.Clear();
             night.reportRight = night.reportNothing = night.reportWrong = night.reportChase = null;
             night.blackoutThought = night.patrolThought = null;
-            night.ownVoiceThought = night.climbingThought = null;
+            night.ownVoiceThought = night.climbingThought = night.binocularsThought = null;
             night.stoveTaunt = null;
             night.ignoredChain.Clear();
             _lastReport = "";
@@ -118,6 +118,7 @@ namespace SomethingIsCalling.EditorTools
                             else if (row["ID"] == "T02") night.patrolThought = line;
                             else if (row["ID"] == "T05") night.ownVoiceThought = line;
                             else if (row["ID"] == "T06") night.climbingThought = line;
+                            else if (row["ID"] == "T07") night.binocularsThought = line;
                         }
                         break;
                     case "The Echo's taunts":

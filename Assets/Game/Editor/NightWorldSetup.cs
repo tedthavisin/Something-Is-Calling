@@ -265,9 +265,27 @@ namespace SomethingIsCalling.EditorTools
             lockC.lockSound = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.15f, 0.6f, 0.7f);
             lockC.unlockSound = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.15f, 0.6f, 1.1f);
             lockC.deadSound = SoundCue.Of(Clip("ratchet_slow"), 0f, 0.05f, 0.3f, 0.5f);
-            var lamp = light.gameObject.AddComponent<PoweredLight>();
+            var lamp = Get<PoweredLight>(light.gameObject);
             lamp.glowRenderers = new[] { light.GetComponent<Renderer>() };
             lamp.glowMaterial = ProjectMaterial("M_BulbGlow");
+            // red while locked, green while unlocked: a bigger lens than the model's, and a soft pool of its colour on
+            // the floor so it reads across the dark cab (a real point light there loses out to the per-object light limit)
+            light.localScale = Vector3.one * 1.6f;
+            var oldLight = light.Find("Lamp Light");
+            if (oldLight != null) Object.DestroyImmediate(oldLight.gameObject);
+            var lampPool = Child(boltRoot, "Lamp Floor Glow");
+            lampPool.localPosition = new Vector3(light.localPosition.x, 0.004f - 0.012f, light.localPosition.z);
+            lampPool.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            lampPool.localScale = Vector3.one * 0.45f;    // a small lamp's spill: ~20 cm out from the bolt
+            Get<MeshFilter>(lampPool.gameObject).sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
+            var poolR = Get<MeshRenderer>(lampPool.gameObject);
+            poolR.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Game/Materials/M_LockLampPool.mat");
+            poolR.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            poolR.receiveShadows = false;
+            lockC.floorGlow = poolR;
+            lockC.lamp = lamp;
+            lockC.rattleSound = SoundCue.Of(AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Audio/Trapdoor/trapdoor_rattle.wav"),
+                                            0f, 0f, 0.9f, 1f, 0.04f);
 
             // the flashlight's battery
             var flashlight = all.Select(t => t.GetComponent<Flashlight>()).FirstOrDefault(f => f != null);
@@ -316,11 +334,13 @@ namespace SomethingIsCalling.EditorTools
                                             new Vector3(2.52f, Floor - 0.25f, 4.14f));
             stalker.climbFrom = 0;    // it runs in from the forest and climbs every flight
             stalker.knock = SoundCue.Of(Clip("door_close"), 0f, 0.25f, 0.9f, 0.7f, 0.1f);
+            stalker.knockGap = new Vector2(1.6f, 2.4f);     // each knock clip is a group of knocks, ~1 s
+            stalker.bangGap = new Vector2(1.5f, 2.6f);
             stalker.footstep = SoundCue.Of(Clip("creak_floor"), 0f, 0.35f, 0.5f, 0.9f, 0.15f);
             walker.transform.position = points[0].position;
             EditorUtility.SetDirty(stalker);
 
-            // its noises: the gallop and breathing on the stairs, claws on the legs, bangs under the trapdoor
+            // its noises: the gallop and breathing on the stairs, claws on the legs, knocks under the trapdoor
             var sounds = Get<SkinwalkerSounds>(walker.gameObject);
             SetUpSkinwalkerSounds(sounds, walker);
             stalker.sounds = sounds;
@@ -371,7 +391,7 @@ namespace SomethingIsCalling.EditorTools
             sounds.claws = new[] { A("sw_claw_1"), A("sw_claw_2"), A("sw_claw_3") };
             sounds.breathLoop = A("sw_breath_loop");
             sounds.shriek = A("sw_shriek");
-            sounds.bangs = new[] { A("sw_bang_1"), A("sw_bang_2") };
+            sounds.bangs = new[] { A("sw_knock_1"), A("sw_knock_2"), A("sw_knock_3") };
             sounds.scratch = A("sw_scratch");
             sounds.bite = A("sw_bite");
             sounds.frameCreak = A("sw_frame_groan");
@@ -405,6 +425,11 @@ namespace SomethingIsCalling.EditorTools
         const string PhotoPath = "Assets/Game/Generated/ValleyPhoto.png";
         const int PhotoTileW = 512, PhotoTileH = 384;
 
+        /// <summary>Where the binoculars lie, tower space: the front edge of the east desk (top at Floor + 0.76).</summary>
+        static readonly Vector3 BinocularsOnDesk = new Vector3(3.0f, Floor + 0.76f, -0.48f);
+        /// <summary>The binoculars model's barrels point out through the objectives at this yaw, in its own space.</summary>
+        public const float BinocularsBarrelYaw = -65f;
+
         static void SetUpBinoculars(List<Transform> all, Transform root)
         {
             var t = all.FirstOrDefault(x => x.name == "Prop_Binoculars");
@@ -425,6 +450,10 @@ namespace SomethingIsCalling.EditorTools
                     box.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z)) + Vector3.one * 0.02f;
                 }
             }
+            // on the front edge of the desk under the east windows, within easy reach of whoever stands at it, lying
+            // with the eyepieces towards them (the model's barrels run at -65 degrees, so turned 155 they point east)
+            var tower = all.First(x => x.name == "LookoutTower");
+            t.SetPositionAndRotation(tower.TransformPoint(BinocularsOnDesk), tower.rotation * Quaternion.Euler(0f, 155f, 0f));
             var body = Get<Rigidbody>(go);
             body.isKinematic = true;
             body.useGravity = false;
@@ -435,10 +464,12 @@ namespace SomethingIsCalling.EditorTools
             bino.lensMaterial = MakeMaterial("M_BinocularLens", "SomethingIsCalling/BinocularLens", null);
             bino.raise = SoundCue.Of(Clip("paper_handling"), 0f, 0.2f, 0.25f, 1.4f);
             bino.holdPosition = new Vector3(0.12f, -0.16f, 0.32f);
+            bino.holdRotation = new Vector3(0f, -BinocularsBarrelYaw, 0f);    // desktop: barrels pointing ahead
             bino.eyeDistance = 0.18f;
             bino.letGoDistance = 0.26f;
             bino.lensResolution = 1440;
             bino.viewDistance = 20f;
+            bino.textMaterial = AssetDatabase.LoadAssetAtPath<Material>(SetupUtil.MaterialDir + "/M_WorldText.mat");
             EditorUtility.SetDirty(bino);
         }
 

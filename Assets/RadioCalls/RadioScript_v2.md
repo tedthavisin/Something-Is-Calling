@@ -311,6 +311,7 @@ clean, like the replies.
 | T01 | [under his breath] Lights are out. ... [worried] That bolt's electric. The trapdoor's unlocked. [firm] Get the generator going, then lock it again. | The first time the generator quits. |
 | T05 | [barely a breath] That's... that's my voice. ... Don't answer it. Don't answer it. | After the first taunt in his own voice (not XY1, which Ruth answers). |
 | T06 | [startled, whispering] What was that sound? ... [scared, holding his breath] Is something... climbing the tower? | The first time he hears the Echo climbing (its gallop on the stairs, or its claws on the tower). |
+| T07 | [to himself] The binoculars... [remembering] on the desk, under the east window. | A report call is waiting, twenty seconds on, and he hasn't picked the binoculars up yet. Once a night. |
 
 ## Radio hallucinations
 

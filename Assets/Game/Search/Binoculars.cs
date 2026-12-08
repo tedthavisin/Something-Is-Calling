@@ -9,16 +9,17 @@ using UnityEngine.InputSystem;
 namespace SomethingIsCalling
 {
     /// <summary>
-    /// The binoculars on the east windowsill, for Ruth's reports ("take the binoculars, look, and tell me what
+    /// The binoculars at the front of the desk under the east windows, for Ruth's reports ("take the binoculars, look, and tell me what
     /// you see").
     /// Desktop: <b>E</b> takes them, hold <b>F</b> to look through them, <b>G</b> puts them back.
-    /// VR: grab them and raise them to your eyes. Let go and they go back to the sill.
+    /// VR: grab them and raise them to your eyes; they sit level in the hand, eyepieces towards you, however they were
+    /// picked up (a fixed grip, made by Set Up VR). Let go and they go back to the desk.
     /// Looking through them draws a second camera's narrow view on a quad far in front of the eyes (so both eyes rest
     /// near infinity), irised in and out. The lens camera follows the head through a one-euro filter, so the tremor of
     /// a held head isn't magnified but turning stays quick. A compass tape runs along the bottom of the view.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
-    public class Binoculars : HeldItem, IInteractable
+    public class Binoculars : HeldItem, IInteractable, IAimTarget
     {
         [Tooltip("Where they're put back. Made at their starting pose if empty.")]
         public Transform rest;
@@ -64,13 +65,32 @@ namespace SomethingIsCalling
         public bool lookInEditor;
         public SoundCue raise;
 
+        [Header("First time in VR")]
+        [Tooltip("Shown by the binoculars the first time they're picked up in VR, until they're raised or a few seconds pass.")]
+        public string vrHowTo = "Raise them to your eyes";
+        [Min(0f)] public float howToSeconds = 6f;
+        [Tooltip("Material for the label (SomethingIsCalling/WorldText).")]
+        public Material textMaterial;
+
         /// <summary>True while the player is looking through them.</summary>
         public static bool LookingThrough { get; private set; }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetLooking() => LookingThrough = false;
+        /// <summary>They've been picked up at least once this run (the player knows where they are).</summary>
+        public static bool EverTaken { get; private set; }
+        static bool s_ShownHowTo;
 
-        public string Prompt => IsHeld ? "" : "Take the binoculars";
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetLooking() { LookingThrough = false; EverTaken = false; s_ShownHowTo = false; }
+
+        public string Prompt => IsHeld ? "" : InVr ? "Grab the binoculars" : "Take the binoculars";
+
+        AimGlow _glow;
+        /// <summary>VR: a controller points at them (they brighten, and the prompt says to grab them).</summary>
+        public void SetAimed(bool aimed) => (_glow ??= AimGlow.On(this)).Set(aimed && !IsHeld);
+        public bool ShowsPrompt => true;
+
+        TextMesh _howTo;
+        float _howToUntil;
 
         /// <summary>The lens camera's (steadied) heading: 0 north, 90 east.</summary>
         public float Heading { get; private set; }
@@ -168,7 +188,50 @@ namespace SomethingIsCalling
 
         public override string DesktopHint => "[F] Look through (hold)    [G] Put the binoculars back";
 
-        protected override void OnTaken() => _body.isKinematic = true;
+        protected override void OnTaken()
+        {
+            _body.isKinematic = true;
+            EverTaken = true;
+            _glow?.Set(false);
+            if (InVr && !s_ShownHowTo && !string.IsNullOrEmpty(vrHowTo) && textMaterial != null)
+            {
+                s_ShownHowTo = true;
+                _howToUntil = Time.time + howToSeconds;
+            }
+        }
+
+        /// <summary>VR, the first time: a small label just above them saying what to do, facing the eyes.</summary>
+        void UpdateHowTo(Camera cam)
+        {
+            bool show = IsHeld && !LookingThrough && Time.time < _howToUntil && cam != null;
+            if (!show)
+            {
+                if (_howTo != null && _howTo.gameObject.activeSelf) _howTo.gameObject.SetActive(false);
+                if (_howTo != null && LookingThrough) _howToUntil = 0f;      // done: they found it
+                return;
+            }
+            if (_howTo == null)
+            {
+                var go = new GameObject("Binoculars How-To");
+                _howTo = go.AddComponent<TextMesh>();
+                _howTo.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                _howTo.fontSize = 64;
+                _howTo.characterSize = 0.0022f;
+                _howTo.anchor = TextAnchor.LowerCenter;
+                _howTo.alignment = TextAlignment.Center;
+                _howTo.color = new Color(1f, 0.9f, 0.65f);
+                var r = go.GetComponent<MeshRenderer>();
+                r.sharedMaterial = textMaterial;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                go.AddComponent<WorldLabel>();
+                r.material.renderQueue = 3100;
+                _howTo.text = vrHowTo;
+            }
+            if (!_howTo.gameObject.activeSelf) _howTo.gameObject.SetActive(true);
+            var eye = cam.transform.position;
+            var at = transform.position + Vector3.up * 0.12f;
+            _howTo.transform.SetPositionAndRotation(at, Quaternion.LookRotation(at - eye, Vector3.up));
+        }
 
         protected override void OnReleased()
         {
@@ -196,6 +259,7 @@ namespace SomethingIsCalling
         void Update()
         {
             var cam = Camera.main;
+            UpdateHowTo(cam);
             bool looking = false;
             if (cam != null && IsHeld)
             {
@@ -390,10 +454,12 @@ namespace SomethingIsCalling
             _open = 0f;
             if (_view != null) _view.SetActive(false);
             if (_lensCam != null) _lensCam.enabled = false;
+            if (_howTo != null) _howTo.gameObject.SetActive(false);
         }
 
         void OnDestroy()
         {
+            if (_howTo != null) Destroy(_howTo.gameObject);
             if (_lensCam != null) Destroy(_lensCam.gameObject);
             if (_view != null) Destroy(_view);
             if (_viewMat != null) Destroy(_viewMat);

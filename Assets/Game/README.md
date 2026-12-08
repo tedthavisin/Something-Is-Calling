@@ -116,7 +116,8 @@ one. Other calls and fakes can come in meanwhile; the report lines come back onc
 | None by the half hour | Missed (+6) | M03: still waiting on that report |
 
 The photo is pinned to the map board on the south wall: the four sides as seen from the catwalk by day. The binoculars
-sit on the east windowsill. All the numbers are on `NightDirector` (`reportRight`, `reportWrong`, `reportLate`,
+lie at the front of the desk under the east windows, eyepieces towards you. In VR they sit level in the hand with
+the eyepieces towards you however you pick them up (a fixed grip), so raising them puts the eyepieces at your eyes. All the numbers are on `NightDirector` (`reportRight`, `reportWrong`, `reportLate`,
 `reportChaseAfter`).
 
 Where things stand: setup tries spots 32 to 70 m out (farthest first, about 23 to 45 degrees down from the cab) within
@@ -129,7 +130,7 @@ hard to see.
 |---|---|---|
 | Take the binoculars | **E** on them | Grab them |
 | Look through them | Hold **F** | Raise them to your eyes |
-| Put them back | **G** | Let go (they return to the sill) |
+| Put them back | **G** | Let go (they return to the desk) |
 
 Looking through them draws a second camera's 12-degree view inside two lens circles (`Binoculars`,
 `Shaders/BinocularLens`):
@@ -229,10 +230,12 @@ use trimmed door and ratchet sounds as stand-ins. `Power` (`Power.On`, `Power.Ch
 
 What Ruth tells the player about the tower is true:
 
-- **The trapdoor bolt (I01, I08).** An electric bolt on the floor by the trapdoor, with a lamp that's lit while it
-  has power. **E** on it (VR: point and pull the trigger) locks or unlocks the trapdoor. It starts locked. When the
-  generator stops, the bolt lets go, and it stays unlocked until the power is back and the player locks it again
-  (`TrapdoorLock`).
+- **The trapdoor bolt (I01, I08).** An electric bolt on the floor by the trapdoor, with a lamp that shows its state
+  across the cab: red while locked, green while unlocked, dark without power, with a faint spill of the same colour on
+  the floor just around it (`GlowPool` shader). **E** on it (VR: point and pull the
+  trigger) locks or unlocks the trapdoor. It starts locked. When the generator stops, the bolt lets go with a rattle:
+  the lid jumps in its frame and bounces back down (it stays shut, `HingedOpenable.Jolt`). It stays unlocked until the
+  power is back and the player locks it again (`TrapdoorLock`).
 - **The missing planks (I04).** One plank is gone from the east catwalk, in line with the top of the stairs, so the
   player can look (and shine the flashlight) down at the stairs. Four more are gone around the catwalk (one west, one
   north, one south, a second east) to look down through. The cuts are made in the tower's own meshes
@@ -266,9 +269,9 @@ are a fast, uneven four-limbed gallop with claws on the treads, a deep thump of 
 
 - **Lit by the flashlight** (through the missing plank or the open trapdoor) for 1.5 s, it hisses and runs back
   down a few flights, lurks, then comes up again.
-- **At a locked trapdoor** it knocks for a few seconds (+5) and leaves. If the bolt lets go while it's there, it
+- **At a locked trapdoor** it knocks (knuckles on the wood, a real recording) for a few seconds (+5) and leaves. If the bolt lets go while it's there, it
   starts forcing.
-- **At an unlocked trapdoor** it bangs and scratches at it (3 times), then forces it open, peers up, and climbs in:
+- **At an unlocked trapdoor** it knocks and scratches at it (3 groups of knocks), then forces it open, peers up, and climbs in:
   the night is over (Caught). Standing on the trapdoor holds it shut (it gives up after about 9 s), locking the bolt
   sends it away, and the flashlight down the open hatch drives it back.
 
@@ -317,7 +320,7 @@ pale figure at the tree line at 25, and the fake meteor and fake distant lights 
 
 `Echo.Aggression` is the insanity (0 to 1, times `Echo.insanityInfluence`). At full it runs and climbs 1.4x as
 fast, freezes less on landings, needs twice as much light to be driven off and goes back fewer flights, lurks for
-less time, forces the trapdoor after 1 bang, peers up for less time, keeps pushing against a player holding the trapdoor twice as long,
+less time, forces the trapdoor after 1 group of knocks, peers up for less time, keeps pushing against a player holding the trapdoor twice as long,
 and comes up a leg after 10 s outside instead of 30 (all on `EchoStairs` and `EchoCatwalk`, the `…AtFull` fields).
 
 ## How the night ends
@@ -444,7 +447,7 @@ anomalies.
   **The sky**). Run it any time.
 - **Set Up Forest Events**: rebuilds the scene's `ForestEvents` object (`Snowfall`, `DistantLights`; material
   `M_DistantGlow`). Run it any time.
-- **Set Up VR**: puts the tool belt on the rig and gives the mallet its upright grip (`ToolBeltSetup`); makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
+- **Set Up VR**: puts the tool belt on the rig and gives the mallet its upright grip and the binoculars their level one (`ToolBeltSetup`); makes the microphone, the firewood log, the mallet, the starter handle and the binoculars XR Interaction Toolkit grabs,
   and the reply rows pokeable, for the scene's `Player (VR Rig)`. It also sets where the teleport arc can land
   (`VR Teleport Floors`, a `StandableTeleportArea`): the tower's floors, stairs and the forest ground, but only where
   the body fits (floor on both sides of the spot, room above it, a body's width from any wall or window). Aimed too

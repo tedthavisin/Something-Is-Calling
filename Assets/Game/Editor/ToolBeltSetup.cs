@@ -70,6 +70,25 @@ namespace SomethingIsCalling.EditorTools
             EditorUtility.SetDirty(grab);
         }
 
+        /// <summary>
+        /// VR: the binoculars are held level in the hand, barrels pointing the way the hand points and the eyepieces
+        /// towards the player, however they were picked up, so raising them puts the eyepieces at the eyes.
+        /// </summary>
+        public static void SetUpBinocularGrip(Binoculars binoculars)
+        {
+            if (binoculars == null) return;
+            var grab = binoculars.GetComponent<XRGrabInteractable>();
+            if (grab == null) return;
+            var grip = Child(binoculars.transform, "Grip");
+            // the hand under the middle of the hinge
+            grip.localPosition = new Vector3(-0.01f, 0.02f, 0f);
+            grip.localRotation = Quaternion.Euler(0f, NightWorldSetup.BinocularsBarrelYaw, 0f);
+            grab.attachTransform = grip;
+            grab.useDynamicAttach = false;
+            grab.snapToColliderVolume = false;
+            EditorUtility.SetDirty(grab);
+        }
+
         /// <summary>The belt on the VR rig, with the flashlight's holster on the left hip and the mallet's on the right.</summary>
         public static void SetUpToolBelt(GameObject rig, Flashlight flashlight, IceMallet mallet)
         {

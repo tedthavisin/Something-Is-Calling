@@ -86,7 +86,9 @@ namespace SomethingIsCalling.EditorTools
             MakeGrabbable(mallet);
             ToolBeltSetup.SetUpMalletGrip(mallet);      // held upright by its handle
             // night: the binoculars (raised to the eyes to look through them)
-            MakeGrabbable(Find<Binoculars>(scene));
+            var binoculars = Find<Binoculars>(scene);
+            MakeGrabbable(binoculars);
+            ToolBeltSetup.SetUpBinocularGrip(binoculars);   // held level, eyepieces towards the player
             var starter = Find<StarterCord>(scene);
             if (starter != null) Tethered(MakeGrabbable(starter.gameObject, starter.GrabStarted, starter.GrabEnded, false, followHand: false));
             // the reply rows stand upright, facing the player: the finger pushes into them
