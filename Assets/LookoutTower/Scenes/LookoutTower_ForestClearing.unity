@@ -15069,8 +15069,8 @@ MonoBehaviour:
   every: {x: 100, y: 240}
   distance: 230
   realColor: {r: 1.7600001, g: 1.98, b: 2.2, a: 2.2}
-  fakeWindow: {x: 2.5, y: 4.5}
-  fakeFromInsanity: 34
+  fakeWindow: {x: 1, y: 4.5}
+  fakeFromInsanity: 20
   fakeFall: 2.6
   landAt: {x: 90, y: 160}
   glowFor: 25
@@ -15090,7 +15090,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SomethingIsCalling.MoonOmens
   sky: {fileID: 593920468}
   insanity: {fileID: 335012278}
-  fromInsanity: 67
+  fromInsanity: 45
   moveEvery: {x: 70, y: 160}
   movedFor: {x: 20, y: 45}
   turn: {x: 45, y: 110}
@@ -15142,7 +15142,7 @@ MonoBehaviour:
   moonDisc: {fileID: 34983715}
   insanity: {fileID: 335012278}
   bloodMoonColor: {r: 1, g: 0.3, b: 0.22, a: 1}
-  bloodMoonRange: {x: 45, y: 90}
+  bloodMoonRange: {x: 25, y: 70}
   bloodMoonEase: 6
   cloudAmbientDim: 0.3
   sun: {fileID: 367676586}
@@ -33885,7 +33885,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 6814180c7b11648c18264d0b4bdf132b, type: 3}
   - {fileID: 8300000, guid: 144c0791d15dc4681849d7907931a866, type: 3}
   - {fileID: 8300000, guid: 71d10d52dea1a48168693e4d9475fb51, type: 3}
-  fromMinute: 60
+  fromMinute: 30
   untilMinute: 330
   every: {x: 95, y: 170}
   atFullAggression: 0.7
@@ -44311,7 +44311,7 @@ MonoBehaviour:
     reaction: 1
     sides: 00000000010000000200000003000000
     stairs: 0
-    minInsanity: 40
+    minInsanity: 25
     highWeight: 3
     watcher: {fileID: 1172319418}
     head: {fileID: 0}
@@ -44372,7 +44372,7 @@ MonoBehaviour:
     reaction: 1
     sides: 00000000010000000200000003000000
     stairs: 0
-    minInsanity: 20
+    minInsanity: 12
     highWeight: 1
     watcher: {fileID: 0}
     head: {fileID: 1257079294}
@@ -44404,7 +44404,7 @@ MonoBehaviour:
     m_Center: {x: -0.76, y: 15.125, z: -0.05}
     m_Extent: {x: 1.26, y: 15.125, z: 2.07}
   reactAfter: 2.5
-  highInsanity: 70
+  highInsanity: 45
 --- !u!1001 &1599913493
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -47470,7 +47470,7 @@ MonoBehaviour:
   director: {fileID: 1708785007}
   radio: {fileID: 1904469817}
   meter: {fileID: 0}
-  tierFrom: {x: 34, y: 67}
+  tierFrom: {x: 20, y: 45}
   perHour: {x: 1, y: 2, z: 3}
   clearOfCalls: 20
 --- !u!114 &1708785007
@@ -47616,7 +47616,7 @@ MonoBehaviour:
     volume: 0.5
     pitch: 0.9
     pitchJitter: 0.15
-  fromInsanity: 80
+  fromInsanity: 40
   every: {x: 9, y: 18}
   firstAfter: 3
   catwalkRadius: 4.45
@@ -53964,8 +53964,8 @@ MonoBehaviour:
   lastHour: 5.2
   distance: {x: 140, y: 235}
   size: 2.6
-  fakeFromHour: 2
-  fakeFromInsanity: 34
+  fakeFromHour: 1
+  fakeFromInsanity: 20
   fakeChance: 0.5
   lookAngle: 4
   stareFor: 1.2

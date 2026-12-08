@@ -38,7 +38,7 @@ asks again if they don't). A call cut off by a power failure is tried again once
 
 Story fakes play at their times in the script, but only if the Echo has heard every piece (XY1, the player's own voice
 at 5:15, is performed whole and needs none). Between real calls the `EchoPool` adds more: about 1 an in-game hour at Low
-insanity (below 34), 2 at Mid (below 67) and 3 at High, once XD1 has played, never twice. At High the
+insanity (below 20), 2 at Mid (below 45) and 3 at High, once XD1 has played, never twice. At High the
 radio hallucinations join them (N03 plays the player's last reply back clean). All the numbers are on `NightTask`
 (`NightDirector`, `EchoPool`).
 
@@ -79,7 +79,7 @@ twice running:
 
 | Sign | Where | When the player stares |
 |---|---|---|
-| The Echo itself, standing at the tree line, pale | any side, from 40 insanity (three times as likely above 70), when it's free | its head turns to the tower; gone when he looks away |
+| The Echo itself, standing at the tree line, pale | any side, from 25 insanity (three times as likely above 45), when it's free | its head turns to the tower; gone when he looks away |
 | Eyes low among the trunks, a dark shape behind them | any side, or the stairs | the eyes go out, come back a metre closer, go out for good |
 | A deer carcass, opened up, its head twisted back | any side | gone when he looks away or lowers the binoculars |
 | An antler-and-bone effigy on a post, a hide hung off it | any side | gone the same way |
@@ -251,7 +251,7 @@ sooner after the player falls for a fake that wants them out or wants the trapdo
 opening or unlocking the trapdoor, within 20 s of it). Footsteps on the stairs carry up to the cab (`Echo` decides when, `EchoStairs` climbs).
 Once it's back down it returns to the forest.
 
-Between 1 and 5:30 AM, while it prowls, someone now and then cries out from deep in the trees, 70–110 m off the way the
+Between 12:30 and 5:30 AM, while it prowls, someone now and then cries out from deep in the trees, 70–110 m off the way the
 Echo is: a man or a girl calling for help, or a girl's wordless scream (`EchoLureCries`, 14 clips in
 `Assets/Monster/Skinwalker/Audio/Lure`). They're rare (one every 95–170 s at random, a little more often as insanity
 climbs, so a handful a night), never the same cry until each has been heard, never over the radio or another voice, and
@@ -307,6 +307,11 @@ in, and that's the end (TOO FAR GONE). Holding the door shut doesn't help.
 
 Once it's in the cab or has caught the player on the catwalk, it's on them in 0.4 s (`Echo.stareAtDoorSeconds`; the
 trapdoor keeps its 2.5 s stare), and there's one lunge: the jumpscare, without its own bite animation first.
+
+**Paced to the siege.** Because misses now escalate and the siege comes at 75, every insanity-driven sign is tuned
+to show up on the way there: Mid insanity starts at 20 and High at 45 (`EchoPool.tierFrom`), the moon starts reddening
+at 25 and is fully red at 70, hallucinations start at 40 (`Hallucinations.fromInsanity`), the moon moves at 45, the
+pale figure at the tree line at 25, and the fake meteor and fake distant lights from 1 AM at Mid.
 
 ### Insanity makes it worse
 
@@ -376,7 +381,7 @@ lights, inside the camera's 260 m far clip, so trees pass in front of them. They
 a little larger low on the horizon than high up (`horizonSwell`), and the sun's disc shows in full as soon as it clears
 the trees, even while its light is still weak.
 
-**Blood moon.** As insanity climbs from 45 to 90 the moon, and its light, turn red (`bloodMoonRange`, `bloodMoonColor`).
+**Blood moon.** As insanity climbs from 25 to 70 the moon, and its light, turn red (`bloodMoonRange`, `bloodMoonColor`).
 It eases over a few seconds, so it creeps up on the player rather than switching.
 
 **Dawn sounds.** `DawnAmbience` follows the sky: the owl stops calling once the sky starts to lighten, the wind calms to
@@ -390,12 +395,12 @@ one under them. When the Echo hushes the forest the birds go quiet too.
 tenth or so and the ambient dims, so the forest goes properly dark and the flashlight matters. No meteors while it's
 overcast.
 
-**The moon going wrong** (`MoonOmens`, High insanity, 67+). While the player isn't looking, the moon jumps 45-110° to
+**The moon going wrong** (`MoonOmens`, High insanity, 45+). While the player isn't looking, the moon jumps 45-110° to
 another part of the sky, light and shadows with it, and later goes back the same way. Stare at it and it may blink once,
 like an eye (+1.5 insanity).
 
 **Meteors** (`Meteors`). Real ones from about 12:24, every few minutes: a quick streak that burns out. Once a night,
-between 2:30 and about 3:40 and only at Mid insanity or above with the Echo prowling, a fake one falls: slower,
+between 1 and about 3:40 AM and only at Mid insanity or above with the Echo prowling, a fake one falls: slower,
 reddening, curving down into the trees 90-160 m out, where it keeps glowing for 25 s. It's a lure (`Lure.Out`, through
 `Echo.Lured`, as the cries from the trees use): go out on the catwalk to look while it's up and the Echo comes up the stairs. To test, use
 **Drop the fake meteor now** on the component's context menu.
@@ -410,7 +415,7 @@ midnight snow), clearing by 5:30 (`intensityByHour`). The snow's flake limit is 
 7000) and put back after. To see it, tick **Override Time** on Snowfall and drag **Preview Hour**.
 
 **Distant lights** (`Forest/DistantLights`). Every two or three minutes, a light far across the valley (140-235 m): a
-campfire on a ridge, headlights crawling along, someone's flashlight. Real ones don't mind being watched. From 2 AM at
+campfire on a ridge, headlights crawling along, someone's flashlight. Real ones don't mind being watched. From 1 AM at
 Mid insanity, about half are the Echo's: look straight at one for a moment and it goes out at once, and watching it costs
 insanity like the Echo's other signs. The Echo's flashlight blinks toward the tower. Test with **Light one now** and
 **Light one of the Echo's now** on the component's context menu. The glows ignore fog (`Shaders/DistantGlow`), like the

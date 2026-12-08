@@ -17,7 +17,7 @@ namespace SomethingIsCalling
         public InsanityMeter meter;
 
         [Tooltip("Insanity at which the Mid and High tiers start.")]
-        public Vector2 tierFrom = new Vector2(34f, 67f);
+        public Vector2 tierFrom = new Vector2(20f, 45f);
         [Tooltip("Fakes per in-game hour at Low, Mid and High.")]
         public Vector3 perHour = new Vector3(1f, 2f, 3f);
         [Tooltip("Never within this many real seconds of a real call being due.")]

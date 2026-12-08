@@ -69,7 +69,7 @@ namespace SomethingIsCalling
         [Header("Watching")]
         public float reactAfter = 2.5f;
         [Tooltip("Above this insanity, signs with a high weight are picked more.")]
-        public float highInsanity = 70f;
+        public float highInsanity = 45f;
 
         public EchoSign Current { get; private set; }
         public EchoLook Where { get; private set; }

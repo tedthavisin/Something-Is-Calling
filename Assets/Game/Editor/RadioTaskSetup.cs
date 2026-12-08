@@ -737,7 +737,7 @@ namespace SomethingIsCalling.EditorTools
                 body.eyeMaterial = ProjectMaterial("M_Anomaly_Eyes");
                 body.bloodMaterial = ProjectMaterial("M_Anomaly_Blood");
                 EditorUtility.SetDirty(body);
-                echo.signs.Add(BodySign(body, "watcher", EchoReaction.Turn, all, minInsanity: 40f, highWeight: 3f));
+                echo.signs.Add(BodySign(body, "watcher", EchoReaction.Turn, all, minInsanity: 25f, highWeight: 3f));
             }
 
             var eyes = Child(root, "Eyes");
@@ -755,7 +755,7 @@ namespace SomethingIsCalling.EditorTools
 
             var fire = Part(root, "False Fire", "Echo_FalseFire");
             var head = NightPart(fire, "Head", "Echo_FalseFireHead", new Vector3(0.95f, 1.62f, 0.15f), false);
-            var fireSign = Sign(fire, "false_fire", EchoReaction.Turn, 1.1f, all, minInsanity: 20f);
+            var fireSign = Sign(fire, "false_fire", EchoReaction.Turn, 1.1f, all, minInsanity: 12f);
             fireSign.head = head;
             echo.signs.Add(fireSign);
 
